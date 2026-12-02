@@ -1,0 +1,45 @@
+name: Independent launch validation
+on:
+  push:
+    branches: [release/integrated-launch-validation-20261202]
+  pull_request:
+    branches: [release/rebuild-v2-full-stack-qa-20261104]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/release/integrated-launch-validation-20261202' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/integrated-launch-validation-20261202')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-fund --no-audit
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+        if: success() || failure()
+      - run: npm run type-check
+        if: success() || failure()
+      - name: Contract regression
+        if: success() || failure()
+        run: |
+          failed=0
+          for script in check:merchant-preview check:approval-workflow check:public-event-auth-isolation check:cookie-consent check:event-cards check:event-detail check:event-mobile-content check:production-e2e; do
+            npm run "$script" || failed=1
+          done
+          exit "$failed"
+      - name: Merchant email regression
+        if: success() || failure()
+        run: node scripts/test-merchant-email-contract.mjs
+      - name: Production build
+        if: success() || failure()
+        run: npm run build
+      - name: Verify dependency files unchanged
+        if: always()
+        run: git diff --exit-code -- package.json package-lock.json
