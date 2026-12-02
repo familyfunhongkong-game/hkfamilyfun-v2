@@ -2,12 +2,14 @@ name: Independent launch validation
 on:
   push:
     branches: [fix/security-dependency-audit-20261120]
+  pull_request:
+    branches: [fix/merchant-branded-email-admin-deeplink-20261118]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
-    if: github.ref == 'refs/heads/fix/security-dependency-audit-20261120'
+    if: github.ref == 'refs/heads/fix/security-dependency-audit-20261120' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/security-dependency-audit-20261120')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,6 +34,9 @@ jobs:
             npm run "$script" || failed=1
           done
           exit "$failed"
+      - name: Production build
+        if: success() || failure()
+        run: npm run build
       - name: Verify dependency files unchanged
         if: always()
         run: git diff --exit-code -- package.json package-lock.json
