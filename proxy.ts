@@ -30,6 +30,20 @@ export function proxy(request: NextRequest) {
     return response;
   };
 
+  // Opt-in public-only release: fail closed for non-reviewed application routes.
+  // Existing authentication and RLS remain mandatory; this is not an auth boundary.
+  if (process.env.PUBLIC_FIRST_RELEASE === "true") {
+    const publicPages = new Set(["/", "/today", "/calendar", "/events", "/events/map", "/about", "/contact", "/report", "/maintenance"]);
+    const normalized = pathname.replace(/\/$/, "") || "/";
+    const isPublicRead = request.method === "GET" || request.method === "HEAD";
+    const isPublicEvent = /^\/events\/[^/]+$/.test(normalized);
+    const isAdmin = normalized === "/admin" || normalized.startsWith("/admin/");
+    const isAsset = PUBLIC_ASSET_PREFIXES.some(p => normalized === p || normalized.startsWith(p + "/")) || normalized.startsWith("/icons/") || normalized === "/api/brand/family-fun-logo";
+    if (!isAdmin && !(isPublicRead && (publicPages.has(normalized) || PUBLIC_LEGAL_PATHS.has(normalized) || isPublicEvent || isAsset))) {
+      return new NextResponse("Temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
+    }
+  }
+
   if (process.env.MAINTENANCE_MODE !== "true") {
     return withPrivatePortalHeaders(NextResponse.next());
   }
