@@ -320,7 +320,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="rounded-[2rem] border border-purple-100 bg-slate-950 p-6 text-white shadow-sm">
+          {process.env.PUBLIC_FIRST_RELEASE !== "true" && <div className="rounded-[2rem] border border-purple-100 bg-slate-950 p-6 text-white shadow-sm">
             <p className="text-sm font-black text-purple-200">
               {p.merchantPortalKicker}
             </p>
@@ -359,7 +359,7 @@ export default async function HomePage() {
                 {p.merchantLogin}
               </Link>
             </div>
-          </div>
+          </div>}
         </div>
       </section>
     </main>
