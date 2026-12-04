@@ -74,6 +74,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const publicFirst = process.env.PUBLIC_FIRST_RELEASE === "true";
+
 const parentLinks = [
   { href: "/", key: "navHome", icon: "🏠", hoverClass: "hover:bg-blue-50 hover:text-blue-700" },
   { href: "/calendar", key: "navCalendar", icon: "🗓️", hoverClass: "hover:bg-blue-50 hover:text-blue-700" },
@@ -113,7 +115,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-0.5 text-[13px] font-bold text-slate-600 lg:flex">
-          {parentLinks.map((item) => (
+          {parentLinks.filter(item => !publicFirst || !["/planner", "/tips", "/favorites"].includes(item.href)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -125,6 +127,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {!publicFirst && <>
           <Link
             href="/merchant-join"
             className="hidden whitespace-nowrap text-[13px] font-bold text-slate-600 hover:text-purple-700 2xl:inline"
@@ -163,6 +166,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
               </Link>
             </div>
           </details>
+          </>}
           <LanguageSwitcher locale={locale} label={m.language} />
         </div>
       </div>
@@ -217,6 +221,7 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
             <Link href="/events/map" className="hover:text-purple-700">
               {m.navMap}
             </Link>
+            {!publicFirst && <>
             <Link href="/tips" className="hover:text-purple-700">
               {m.navTips}
             </Link>
@@ -229,10 +234,11 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
             <Link href="/account" className="hover:text-purple-700">
               {locale === "en" ? "My account" : locale === "zh-Hans" ? "会员中心" : "會員中心"}
             </Link>
+            </>}
           </div>
         </div>
 
-        <div>
+        {!publicFirst && <div>
           <h2 className="text-sm font-black text-slate-950">{m.merchantArea}</h2>
           <div className="mt-4 grid gap-3 text-sm font-semibold text-slate-600">
             <Link href="/merchant-join" className="hover:text-purple-700">
@@ -254,7 +260,7 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
               {m.smartImport}
             </Link>
           </div>
-        </div>
+        </div>}
 
         <div>
           <h2 className="text-sm font-black text-slate-950">{m.contactUs}</h2>
@@ -396,7 +402,7 @@ export default async function RootLayout({
           {children}
         </div>
         <SiteFooter m={m} locale={locale} />
-        <MemberSessionSync />
+        {!publicFirst && <MemberSessionSync />}
         <CookiePreferences locale={locale} />
         <Suspense fallback={null}>
           <SiteAnalyticsTracker />
