@@ -1,0 +1,67 @@
+name: Merchant Browser Smoke
+on:
+  pull_request:
+    branches: [release/integrated-launch-validation-20261202]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
+      MAINTENANCE_MODE: "false"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY"
+      - run: npm run build
+      - run: npm install --prefix /tmp/hkff-browser --no-save --package-lock=false playwright@1.56.1
+      - run: /tmp/hkff-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run actual browser smoke
+        run: |
+          mkdir -p browser-evidence
+          npm start -- --hostname 127.0.0.1 --port 3100 > browser-evidence/server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3100/merchant/account >/dev/null; then break; fi
+            sleep 2
+          done
+          node --input-type=module <<'JS'
+          import { chromium } from '/tmp/hkff-browser/node_modules/playwright/index.mjs';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch();
+          try {
+            for (const width of [320,375,390,768,1440]) {
+              const page = await browser.newPage({viewport:{width,height:900}});
+              const errors = [];
+              page.on('pageerror', e => errors.push(e.message));
+              try {
+                const response = await page.goto('http://127.0.0.1:3100/merchant/account?mode=login');
+                assert.equal(response.status(),200);
+                await page.getByRole('link',{name:'商戶登入',exact:true}).waitFor({state:'visible'});
+                await page.locator('input[type=password]').first().waitFor({state:'visible'});
+                await page.screenshot({path:'browser-evidence/login-'+width+'.png',fullPage:true});
+                await page.getByRole('link',{name:'免費登記',exact:true}).click();
+                await page.waitForURL('**/merchant/account?mode=register');
+                await page.locator('input[type=password]').first().waitFor({state:'visible'});
+                await page.screenshot({path:'browser-evidence/register-'+width+'.png',fullPage:true});
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
+                assert.deepEqual(errors,[]);
+                console.log('PASS merchant account navigation at '+width);
+              } finally { await page.close(); }
+            }
+          } finally { await browser.close(); }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: merchant-browser-smoke
+          path: browser-evidence/
+          retention-days: 7
