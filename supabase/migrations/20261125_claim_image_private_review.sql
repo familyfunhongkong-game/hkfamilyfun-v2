@@ -12,6 +12,14 @@ alter table public.event_claim_image_proposals
  add column published_image_url text,
  add column approval_cover_url text;
 
+-- A claimant can insert only an untouched publication record.
+create policy "claim proposal initial publication fields" on public.event_claim_image_proposals
+as restrictive for insert to authenticated
+with check (publication_status='not_started' and publication_attempts=0
+ and publication_token is null and publication_started_at is null and publication_error is null
+ and published_at is null and published_by is null and published_image_url is null
+ and approval_cover_url is null);
+
 create policy "super admins preview claim images" on storage.objects
 for select to authenticated
 using (bucket_id = 'event-claim-images' and (select public.is_super_admin()));
@@ -24,7 +32,9 @@ with check (
  bucket_id <> 'event-images' or split_part(name,'/',1) <> 'claim-approved'
  or ((select public.is_super_admin()) and exists (
   select 1 from public.event_claim_image_proposals p
-  where p.status='approved' and p.publication_status in ('publishing','failed')
+  where p.status='approved'
+    and p.publication_status='publishing'
+    and exists (select 1 from public.event_claim_requests c where c.id=p.claim_id and c.event_id=p.event_id and c.claimant_user_id=p.submitted_by and c.status='approved')
     and objects.name='claim-approved/' || p.id::text || '/' || split_part(p.image_url,'/',11)
  ))
 );
@@ -61,7 +71,9 @@ begin
    if not found then raise exception 'Event not found'; end if;
  end if;
  update public.event_claim_image_proposals set status=case when p_approve then 'approved' else 'rejected' end,
- reviewed_by=auth.uid(),reviewed_at=now(),review_note=left(coalesce(p_note,''),1000),approval_cover_url=v_cover where id=p_id;
+ reviewed_by=auth.uid(),reviewed_at=now(),review_note=left(coalesce(p_note,''),1000),approval_cover_url=v_cover,
+ publication_status='not_started',publication_attempts=0,publication_token=null,publication_started_at=null,
+ publication_error=null,published_at=null,published_by=null,published_image_url=null where id=p_id;
 end; $function$;
 
 create or replace function public.begin_claim_image_publication(p_id uuid)
