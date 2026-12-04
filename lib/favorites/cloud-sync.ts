@@ -4,6 +4,7 @@ export const SAVED_EVENT_KEY = "hkff_favorite_event_ids";
 export const SAVED_CHANGED = "hkff:favorites-changed";
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_IDS = 500;
+const guestOnly = process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE === "true";
 const importedKey = (userId: string) => "hkff:cloud-imported:" + userId;
 const lastMemberKey = "hkff:last-cloud-member";
 
@@ -38,6 +39,7 @@ export function invalidateCloudFavoriteSession() {
  * On future sign-ins, deleted cloud bookmarks are never resurrected from a
  * stale copy on another device. On logout clear the shared browser key. */
 export function synchronizeCloudFavorites(): Promise<CloudSyncResult> {
+  if (guestOnly) return Promise.resolve({ loggedIn: false, count: readSavedIds().length });
   if (running) return running;
   const generation = sessionGeneration;
   const task = async (): Promise<CloudSyncResult> => {
@@ -92,11 +94,11 @@ export function synchronizeCloudFavorites(): Promise<CloudSyncResult> {
 
 export async function changeSavedEvent(eventId: string, save: boolean): Promise<{ ok: boolean; error?: string }> {
   if (!idPattern.test(eventId)) return { ok: false, error: "活動 ID 無效" };
-  if (!supabase) {
+  if (guestOnly || !supabase) {
     const ids = readSavedIds();
     const next = save ? Array.from(new Set([...ids, eventId])) : ids.filter((id) => id !== eventId);
     if (next.length > MAX_IDS) return { ok: false, error: "收藏上限為 500 項" };
-    publishSavedIds(next);
+    try { publishSavedIds(next); } catch { return { ok: false, error: "收藏未能儲存，請檢查瀏覽器設定" }; }
     return { ok: true };
   }
   const changeGeneration = sessionGeneration;
