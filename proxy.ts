@@ -39,7 +39,9 @@ export function proxy(request: NextRequest) {
     const isPublicEvent = /^\/events\/[^/]+$/.test(normalized);
     const isAdmin = normalized === "/admin" || normalized.startsWith("/admin/");
     const isAsset = PUBLIC_ASSET_PREFIXES.some(p => normalized === p || normalized.startsWith(p + "/")) || normalized.startsWith("/icons/") || normalized === "/api/brand/family-fun-logo";
-    if (!isAdmin && !(isPublicRead && (publicPages.has(normalized) || PUBLIC_LEGAL_PATHS.has(normalized) || isPublicEvent || isAsset))) {
+    const isLocale = normalized === "/api/locale" && (isPublicRead || request.method === "POST");
+    const isAnalytics = normalized === "/api/analytics/track" && request.method === "POST";
+    if (!isAdmin && !isLocale && !isAnalytics && !(isPublicRead && (publicPages.has(normalized) || PUBLIC_LEGAL_PATHS.has(normalized) || isPublicEvent || isAsset))) {
       return new NextResponse("Temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });
     }
   }
