@@ -77,6 +77,7 @@ const js=ts.transpileModule(src("lib/favorites/cloud-sync.ts"),{compilerOptions:
 const exported={};
 runInNewContext(js,{
  exports:exported,module:{exports:exported},
+ process:{env:{NEXT_PUBLIC_PUBLIC_FIRST_RELEASE:"false"}},
  require(name){assert.equal(name,"@/lib/supabase/client");return {supabase:db}},
  localStorage:storage,
  window:{localStorage:storage,dispatchEvent(event){notifications.push(event.type)}},
