@@ -2,9 +2,9 @@ name: HK Family Fun CI
 
 on:
   push:
-    branches: ["main", "release/rebuild-v2-full-stack-qa-20261104", "release/integrated-launch-validation-20261202"]
+    branches: ["main", "release/rebuild-v2-full-stack-qa-20261104", "release/integrated-launch-validation-20261202", "release/public-first-20261203"]
   pull_request:
-    branches: ["main", "release/rebuild-v2-full-stack-qa-20261104", "release/integrated-launch-validation-20261202"]
+    branches: ["main", "release/rebuild-v2-full-stack-qa-20261104", "release/integrated-launch-validation-20261202", "release/public-first-20261203"]
   workflow_dispatch:
 
 permissions:
