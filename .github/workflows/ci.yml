@@ -128,4 +128,20 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
+          MAINTENANCE_MODE: "true"
         run: npm run build
+
+      - name: Public First actual HTTP and browser smoke (read-only catalogue)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
+          MAINTENANCE_MODE: "true"
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-public-first.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          node scripts/test-public-first-http.mjs
+
