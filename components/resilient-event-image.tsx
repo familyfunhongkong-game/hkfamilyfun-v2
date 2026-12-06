@@ -21,6 +21,7 @@ export default function ResilientEventImage({
   compactFallback?: boolean;
 }) {
   const normalizedSrc = String(src || "").trim();
+  const aiIllustration = /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(normalizedSrc);
   const [failedSrc, setFailedSrc] = useState("");
   const [loadedSrc, setLoadedSrc] = useState("");
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
@@ -38,7 +39,7 @@ export default function ResilientEventImage({
       <img
         key={normalizedSrc}
         src={normalizedSrc}
-        alt={imageLoaded ? alt : ""}
+        alt={imageLoaded ? (aiIllustration ? alt + " — AI illustration, not an event photograph" : alt) : ""}
         aria-hidden={!imageLoaded}
         loading={loading}
         fetchPriority={fetchPriority}
@@ -52,6 +53,7 @@ export default function ResilientEventImage({
         onLoad={() => setLoadedSrc(normalizedSrc)}
         onError={() => setFailedSrc(normalizedSrc)}
       />
+      {aiIllustration && imageLoaded && <span data-ai-cover-label="true" className="pointer-events-none absolute right-1 top-1 z-30 max-w-[90%] rounded bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold leading-tight text-white sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">AI 示意圖 · AI</span>}
     </div>
   );
 }
