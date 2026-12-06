@@ -277,7 +277,7 @@ function isHttpUrl(value: unknown): boolean {
 
 // Permit only the explicitly owned local fallback asset, never arbitrary relative URLs.
 function isPublicEventImageUrl(value: string): boolean {
-  return value === "/images/verified-event-placeholder.svg" || isHttpUrl(value);
+  return value === "/images/verified-event-placeholder.svg" || /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(value) || isHttpUrl(value);
 }
 
 function normalizeImageArray(value: unknown): string[] {
