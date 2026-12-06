@@ -10,7 +10,7 @@ const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
 const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
 const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
-const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));
+const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue has an invalid cover");
 assert.equal((await search("?q=HKFF%20E2E")).total,0);
 assert.equal((await response("/api/public/events/search?limit=101")).status,400);
 assert.equal((await response("/api/public/events/search?date=2026-02-30")).status,400);
@@ -23,7 +23,7 @@ for(const path of ["/api/tips/submit","/api/merchant/legal-acceptance","/api/imp
 for(const [locale,label] of [["en","More features are coming"],["zh-Hans","更多功能即将开放"]]){const r=await response("/merchant/account",{headers:{cookie:"hkff_locale="+locale}});assert.equal(r.status,503,locale);assert.ok(r.text.includes(label),locale);assert.match(r.headers.get("cache-control")||"",/no-store/,locale);}
 const head=await response("/merchant/account",{method:"HEAD"});assert.equal(head.status,503);assert.equal(head.text,"");
 console.log("PASS: public HTTP routes, held pages and APIs, 3 locales, HEAD");
-const home=await response("/");assert.ok(home.text.includes("活動查詢現已開放"));assert.ok(!home.text.includes('href="/merchant/account?mode=register"'));
+const home=await response("/");assert.ok(home.text.includes('aria-label="Promotions"'),"homepage hero missing");assert.ok(!home.text.includes('href="/merchant/account?mode=register"'));
 console.log("PASS: home content and hidden merchant CTA");
 const svg=await response("/images/verified-event-placeholder.svg");assert.equal(svg.status,200);assert.match(svg.headers.get("content-type")||"",/svg/);assert.match(svg.text,/Not an official event photo/);
 for(const path of ["/images/ai-event-covers/creative-chinese-characters.webp","/images/ai-event-covers/cambrian-party.webp","/images/ai-event-covers/conversing-colours.webp","/images/ai-event-covers/black-kites.webp","/images/ai-event-covers/everyday-wonders.webp","/images/ai-event-covers/unusual-drawing.webp","/images/ai-event-covers/sea-turtle.webp","/images/ai-event-covers/mini-figures.webp","/images/ai-event-covers/nature-palette.webp","/images/ai-event-covers/marine-biodiversity.webp","/images/ai-event-covers/ink-bamboo.webp","/images/ai-event-covers/prehistoric-life.webp","/images/ai-event-covers/library-storytime.webp"]){const r=await fetch(base+path);assert.equal(r.status,200,path);assert.match(r.headers.get("content-type")||"",/image\/webp/);const b=Buffer.from(await r.arrayBuffer());assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.toString("ascii",8,12),"WEBP");}
@@ -33,7 +33,7 @@ const robots=await response("/robots.txt");assert.equal(robots.status,200);asser
 console.log("PASS: generic image and SEO");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
 const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
-for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);assert.ok(dom.includes("/images/verified-event-placeholder.svg")||dom.includes("/images/ai-event-covers/"),"eligible event not loaded "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
+for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);const visibleDom=dom.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");assert.match(visibleDom,/<img\b[^>]*src="(?:\/images\/ai-event-covers\/|https:\/\/)[^"]+"/,"eligible cover not loaded "+size);assert.doesNotMatch(visibleDom,/<img\b[^>]*src="[^"]*(?:placeholder|fallback|generic)[^"]*"/i,"placeholder rendered "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
 console.log("PASS: eligible event mobile and desktop DOM");
 const held=inspect("/events/5e59f970-0223-48a9-a2d6-5bc5b1885f4e","390,844");assert.ok(held.includes("找不到此活動"),"unapproved event visible");
 console.log("PASS actual production-mode HTTP, browser mobile/desktop, allowlist, image, SEO, held event and API gates");
