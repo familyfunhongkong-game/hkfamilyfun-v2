@@ -145,5 +145,5 @@ jobs:
           npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-public-first.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
-          node scripts/test-public-first-http.mjs
+          node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
 
