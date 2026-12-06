@@ -5,6 +5,7 @@ const client = await readFile(
   "components/events/PublicEventsSearchClient.tsx",
   "utf8",
 );
+const api = await readFile("app/api/public/events/search/route.ts", "utf8");
 const loader = await readFile("lib/events/public-event-records.ts", "utf8");
 
 let failed = false;
@@ -36,7 +37,7 @@ for (const signal of [
   "initialEvents: EventRecord[]",
   "initialLocale: AppLocale",
   "initialEvents.filter(canShowPublic)",
-  'from("public_events_i18n")',
+  'fetch("/api/public/events/search?limit=100&offset="',
   "if (initialEvents.length > 0) return",
 ]) {
   requireSignal("client search", client, signal);
@@ -50,6 +51,7 @@ for (const signal of [
   requireSignal("server loader", loader, signal);
 }
 
+for (const signal of ['publicSupabase.from("public_events_i18n")','.eq("status","published")','nextOffset','catalogue_unavailable']) requireSignal("anonymous search API",api,signal);
 const preloadIndex = route.indexOf("getPublicEventRecords()");
 const renderIndex = route.indexOf("initialEvents={initialEvents}");
 if (preloadIndex < 0 || renderIndex < 0 || preloadIndex > renderIndex) {
