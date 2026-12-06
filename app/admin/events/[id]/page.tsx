@@ -1,4 +1,5 @@
 "use client";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -874,8 +875,13 @@ export default function AdminEventReviewPage() {
       return;
     }
 
+    if (nextStatus === "published" && !isCoverCandidate(event.cover_image_url)) {
+      setMessage("活動必須有有效封面圖片先可以公開；請補上已獲授權的圖片或清楚標示的 AI 示意圖。");
+      return;
+    }
+
     if ((nextStatus === "approved" || nextStatus === "published") && blocked) {
-      setMessage("仍有發布必需資料未完成，請先補齊活動名稱、日期、完整地址、收費、報名方式、年齡及主辦方。官方活動圖片如未有可靠來源，可保留空白並使用品牌 placeholder。");
+      setMessage("仍有發布必需資料未完成，請先補齊活動名稱、日期、完整地址、收費、報名方式、年齡及主辦方。沒有合格封面不得公開。");
       return;
     }
 
