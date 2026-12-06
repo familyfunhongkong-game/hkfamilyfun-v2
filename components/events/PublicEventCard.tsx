@@ -17,6 +17,7 @@ import {
 import type { Event } from "@/lib/types";
 import type { AppLocale } from "@/lib/i18n/config";
 import ResilientEventImage from "@/components/resilient-event-image";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
 import { displayTag, tagTone } from "@/lib/events/tag-tone";
 import { formatEventCardDate } from "@/lib/events/card-date";
 import { formatWeeklyDays } from "@/lib/events/weekly-label";
@@ -276,7 +277,8 @@ export default function PublicEventCard({
 
   if (compact) {
     return (
-      <article className={`group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md ${className}`}>
+      <PublicCoverGate src={event.image} locale={locale}>
+<article className={`group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md ${className}`}>
         <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 p-3">
           <Link
             href={`/events/${event.id}`}
@@ -379,11 +381,13 @@ export default function PublicEventCard({
           </div>
         </div>
       </article>
+</PublicCoverGate>
     );
   }
 
   return (
-    <article
+    <PublicCoverGate src={event.image} locale={locale}>
+<article
       className={`group flex h-full flex-col overflow-hidden border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-purple-200 hover:shadow-xl ${
         featured ? "rounded-[2rem]" : "rounded-3xl"
       } ${className}`}
@@ -571,5 +575,6 @@ export default function PublicEventCard({
         </div>
       </div>
     </article>
+</PublicCoverGate>
   );
 }
