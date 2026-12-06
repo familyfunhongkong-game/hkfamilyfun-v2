@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import {publicFirstRelease} from "@/lib/public-first-release";
+import { publicFirstRelease, publicFirstRoute } from "@/lib/public-first-release";
 import Link from "next/link";
 import type { Event } from "@/lib/types";
 import { getPublishedEvents } from "@/lib/supabase/events";
@@ -33,17 +33,28 @@ export default async function HomePage() {
 
   const [events, homeTopBanners, homeMiddleBanners] = await Promise.all([
     getPublishedEvents(locale),
-    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_top", locale, 1),
-    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_middle", locale, 2),
+    getActivePromotionBanners("home_top", locale, 12),
+    getActivePromotionBanners("home_middle", locale, 12),
   ]);
 
   const latestSorted = [...events].sort(
     (a, b) => eventTimestamp(b) - eventTimestamp(a),
   );
 
-  const featuredEvents = latestSorted
-    .filter((event) => event.featured)
-    .slice(0, 4);
+  // Editorial selection; no claim of measured popularity.
+  const christmasIds = [
+    "540b9ed3-427a-42e7-8153-5e44cd63f7f7",
+    "a2b46df5-74ef-435e-ab4d-1cc143ecebc4",
+    "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
+    "77815425-8c26-48dc-a2c5-fb2f90c29b92",
+  ];
+  const christmasEvents = christmasIds.flatMap((id) =>
+    latestSorted.filter((event) => event.id === id),
+  );
+  const featuredEvents = [...new Map(
+    [...latestSorted.filter((event) => event.featured), ...christmasEvents, ...latestSorted]
+      .map((event) => [event.id, event] as const),
+  ).values()].slice(0, 4);
 
   const featuredGridClass =
     featuredEvents.length <= 1
@@ -136,9 +147,44 @@ export default async function HomePage() {
             isPaid: false,
           };
 
-  const topBanners = homeTopBanners.length
-    ? homeTopBanners
-    : [fallbackBanner];
+  // Never promote a held route in public-first mode.
+  function visiblePromotion(banner: PublicPromotionBanner) {
+    const target = banner.targetUrl;
+    if (!target || target.includes(String.fromCharCode(92)) || target !== target.trim()) return false;
+    try {
+      const url = new URL(target, "https://www.hkfamilyfun.com");
+      if (url.protocol !== "https:" || url.username || url.password) return false;
+      const sameSite = ["www.hkfamilyfun.com", "hkfamilyfun.com"].includes(url.hostname);
+      if (!sameSite) return target.startsWith("https://");
+      const eventLink = url.pathname.match(/^\/(events|featured)\/([0-9a-f-]{36})$/i);
+      if (eventLink && !events.some(event=>event.id===eventLink[2] && (eventLink[1]!=="featured" || event.featured))) return false;
+      return !publicFirstRelease || (url.pathname !== "/admin" && !url.pathname.startsWith("/admin/") && !url.pathname.startsWith("/api/") && publicFirstRoute(url.pathname, "GET") === "allow");
+    } catch { return false; }
+  }
+  const christmasLead = christmasEvents[0];
+  const seasonalBanner: PublicPromotionBanner = {
+    id: "home-house-fallback-seasonal",
+    placement: "home_top",
+    headline: locale === "en" ? "Christmas family adventures" : locale === "zh-Hans" ? "圣诞亲子好去处" : "聖誕親子好去處",
+    subheadline: locale === "en" ? "Discover festive outings and family activities." : locale === "zh-Hans" ? "探索节日好去处、圣诞市集及亲子活动。" : "探索節日好去處、聖誕市集及親子活動。",
+    imageUrl: "",
+    mobileImageUrl: "",
+    targetUrl: christmasLead ? `/events/${christmasLead.id}` : "/events",
+    ctaLabel: locale === "en" ? "Explore events" : locale === "zh-Hans" ? "探索活动" : "探索活動",
+    badgeText: locale === "en" ? "Editor's picks" : locale === "zh-Hans" ? "编辑精选" : "編輯精選",
+    sponsorName: "HK Family Fun",
+    isPaid: false,
+  };
+  const availableTop = homeTopBanners.filter(visiblePromotion).slice(0, 1);
+  const topBanners = availableTop.length ? availableTop : [
+    christmasLead ? seasonalBanner : publicFirstRelease ? {
+      ...seasonalBanner,
+      id: "home-house-fallback-discovery",
+      headline: locale === "en" ? "Find your next family adventure" : locale === "zh-Hans" ? "探索亲子好去处" : "探索親子好去處",
+      subheadline: locale === "en" ? "Find activities by date, location and age." : locale === "zh-Hans" ? "按日期、地区及年龄寻找活动。" : "按日期、地區及年齡尋找活動。",
+      badgeText: "HK Family Fun",
+    } : fallbackBanner,
+  ];
 
   const labels =
     locale === "en"
@@ -175,12 +221,11 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       {/* Highest-priority homepage inventory: Admin-managed horizontal ad banner. */}
-      {!publicFirstRelease && <div className="border-b border-slate-100 bg-white">
-        <PromotionSlot banners={topBanners} variant="horizontal" />
-      </div>}
-      {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
+      <div className="border-b border-slate-100 bg-white">
+        <PromotionSlot banners={topBanners} variant="horizontal" trackingEnabled={!publicFirstRelease} />
+      </div>
 
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
+      {featuredEvents.length > 0 && <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-black text-purple-700">
@@ -210,7 +255,7 @@ export default async function HomePage() {
             {labels.featuredEmpty}
           </div>
         )}
-      </section>
+      </section>}
 
       <section className="border-y border-slate-100 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -249,7 +294,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
+      <PromotionSlot banners={homeMiddleBanners.filter(visiblePromotion).slice(0, 2)} trackingEnabled={!publicFirstRelease} />
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-3 sm:grid-cols-3">
