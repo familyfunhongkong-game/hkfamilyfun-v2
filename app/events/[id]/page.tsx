@@ -275,6 +275,11 @@ function isHttpUrl(value: unknown): boolean {
   return /^https?:\/\//i.test(value.trim());
 }
 
+// Permit only the explicitly owned local fallback asset, never arbitrary relative URLs.
+function isPublicEventImageUrl(value: string): boolean {
+  return value === "/images/verified-event-placeholder.svg" || isHttpUrl(value);
+}
+
 function normalizeImageArray(value: unknown): string[] {
   if (!value) return [];
 
@@ -304,7 +309,7 @@ function normalizeImageArray(value: unknown): string[] {
         return "";
       })
       .map((item) => item.trim())
-      .filter((item) => /^https?:\/\//i.test(item));
+      .filter((item) => isPublicEventImageUrl(item));
   }
 
   if (typeof value === "string") {
@@ -312,7 +317,7 @@ function normalizeImageArray(value: unknown): string[] {
 
     if (!trimmed) return [];
 
-    if (/^https?:\/\//i.test(trimmed)) {
+    if (isPublicEventImageUrl(trimmed)) {
       return [trimmed];
     }
 
@@ -323,7 +328,7 @@ function normalizeImageArray(value: unknown): string[] {
       return trimmed
         .split(/[,\n，、]/)
         .map((item) => item.trim())
-        .filter((item) => /^https?:\/\//i.test(item));
+        .filter((item) => isPublicEventImageUrl(item));
     }
   }
 
@@ -336,7 +341,7 @@ function uniqueImages(input: string[]): string[] {
 
   for (const raw of input) {
     const url = raw.trim();
-    if (!/^https?:\/\//i.test(url)) continue;
+    if (!isPublicEventImageUrl(url)) continue;
 
     const key = url.toLowerCase();
     if (seen.has(key)) continue;
@@ -351,7 +356,7 @@ function uniqueImages(input: string[]): string[] {
 function getBaseGalleryImages(event: EventRecord): GalleryImage[] {
   const cover =
     typeof event.cover_image_url === "string" &&
-    /^https?:\/\//i.test(event.cover_image_url.trim())
+    isPublicEventImageUrl(event.cover_image_url.trim())
       ? event.cover_image_url.trim()
       : "";
 
