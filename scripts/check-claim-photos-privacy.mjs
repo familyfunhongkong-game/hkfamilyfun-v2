@@ -9,7 +9,7 @@ assert.ok(sql.includes("event-claim-images"));
 assert.ok(sql.includes("public=false"));
 console.log("[claim-photos-privacy] PASS: pending claim uploads frozen with email review alternative.");
 
-const migration = await readFile("supabase/migrations/20261125_claim_image_private_review.sql","utf8");
+const migration = await readFile("supabase/migrations/20261206115134_claim_image_private_review_publication.sql","utf8");
 const admin = await readFile("app/admin/event-claim-images/page.tsx","utf8");
 const approval = migration.split("create or replace function public.review_event_claim_image")[1].split("create or replace function public.begin_claim_image_publication")[0];
 assert.ok(!approval.includes("update public.events"), "approval cannot publish");

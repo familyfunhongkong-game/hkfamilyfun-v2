@@ -2,7 +2,7 @@ name: Claim image isolated SQL QA
 on:
   pull_request:
     paths:
-      - 'supabase/migrations/20261125_claim_image_private_review.sql'
+      - 'supabase/migrations/20261206115134_claim_image_private_review_publication.sql'
       - 'tests/claim-publication/**'
       - '.github/workflows/claim-image-sql-qa.yml'
   workflow_dispatch:
@@ -33,5 +33,5 @@ jobs:
         run: |
           set -euo pipefail
           psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f tests/claim-publication/fixture.sql
-          psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261125_claim_image_private_review.sql
+          psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261206115134_claim_image_private_review_publication.sql
           psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f tests/claim-publication/assertions.sql
