@@ -19,6 +19,8 @@ export default function MobileBottomNav({
   ariaLabel: string;
 }) {
   const pathname = usePathname();
+  // Event detail has its own fixed action bar. Never stack two competing bottom bars.
+  if (/^\/events\/[0-9a-f-]{36}\/?$/i.test(pathname)) return null;
 
   return (
     <nav

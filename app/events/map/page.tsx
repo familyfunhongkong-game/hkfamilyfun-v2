@@ -730,7 +730,7 @@ export default function NearbyEventsMapPage() {
         </div>
       </section>
 
-      <div className="sticky top-[76px] z-30 border-b border-slate-200 bg-white p-2 lg:hidden">
+      <div className="sticky top-[60px] z-30 border-b border-slate-200 bg-white p-2 lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 rounded-2xl bg-slate-100 p-1">
           <button
             type="button"
@@ -758,7 +758,7 @@ export default function NearbyEventsMapPage() {
       </div>
 
       <section className="mx-auto max-w-[1600px] p-3 sm:p-4 lg:h-[calc(100vh-10rem)] lg:p-5">
-        <div className="grid gap-3 lg:h-full lg:grid-cols-[430px_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-3 lg:h-full lg:grid-cols-[minmax(300px,390px)_minmax(0,1fr)]">
           <aside
             className={
               mobileView === "list"
@@ -953,7 +953,7 @@ export default function NearbyEventsMapPage() {
                           : "border-slate-200 hover:border-teal-300 hover:shadow-sm"
                       }`}
                     >
-                      <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 p-3">
+                      <div className="grid min-w-0 grid-cols-[88px_minmax(0,1fr)] gap-2 p-3 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-3">
                         <div className="relative">
                           <div className="h-28 w-28 overflow-hidden rounded-xl">
                             <ResilientEventImage
@@ -1145,7 +1145,7 @@ export default function NearbyEventsMapPage() {
                 : "order-1 hidden lg:order-2 lg:block lg:h-full"
             }
           >
-            <div className="relative h-full overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
+            <div className="relative isolate h-full overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
               {!errorText ? (
                 <EventMapClient
                   events={mappedEvents}

@@ -56,18 +56,18 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     <input name="q" aria-label={tr("搜尋活動","搜索活动","Search events")} placeholder={tr("搜尋活動、地點或興趣","搜索活动、地点或兴趣","Search events, places or interests")} className="min-w-0 flex-1 bg-transparent px-1 text-base outline-none"/>
     <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-violet-700 px-4 text-sm font-bold text-white">{tr("搜尋","搜索","Search")}</button>
    </form>
-   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-6">
-    {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-2 text-center text-xs font-semibold text-slate-700"><span className={"grid h-12 w-12 place-items-center rounded-2xl "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
+   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-6 gap-x-1 gap-y-3">
+    {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[10px] font-semibold sm:text-xs text-slate-700"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
    </nav>
   </section>
   {lead&&<section data-editorial-placement="home_top" className="mx-auto max-w-7xl px-4 pb-5 sm:px-6 lg:px-8">
-   <Link href={"/events/"+lead.id} className="group relative grid min-w-0 overflow-hidden rounded-2xl bg-[#24163d] text-white sm:grid-cols-2">
-    <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
-    <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8">
+   <Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl bg-[#24163d] text-white">
+    <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
+    <div className="flex min-w-0 flex-col justify-center p-3 sm:p-8">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
-     <h2 className="mt-2 text-xl font-extrabold leading-snug sm:text-3xl">{lead.title}</h2>
-     <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/80">{lead.shortDescription}</p>
-     <span className="mt-4 inline-flex self-start items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
+     <h2 className="mt-2 text-base font-extrabold leading-snug sm:text-3xl">{lead.title}</h2>
+     <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/80 sm:text-sm">{lead.shortDescription}</p>
+     <span className="mt-3 inline-flex self-start items-center gap-1 rounded-full bg-white px-3 py-2 text-xs sm:text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
    </Link>
   </section>}

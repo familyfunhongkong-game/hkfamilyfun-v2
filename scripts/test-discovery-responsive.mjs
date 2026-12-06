@@ -43,5 +43,33 @@ try {
  await ready("document.readyState==='complete' && !!document.querySelector('form[action=\\\"/events\\\"]')");
  await evaluate(`(()=>{const form=document.querySelector('form[action="/events"]');form.querySelector('input[name=q]').value='物色對話';form.requestSubmit();return true;})()`);
  await ready("location.pathname==='/events' && new URLSearchParams(location.search).get('q')==='物色對話'");
- console.log("PASS home search form navigation");
+ await ready("!!document.querySelector('[data-search-keyword]') && document.querySelector('[data-search-keyword]').value==='物色對話'");
+ console.log("PASS home search form navigation and filter hydration");
+ const catalogue=await (await fetch(base+"/api/public/events/search?limit=100")).json();
+ const example=catalogue.events.find(e=>String(e.cover_image_url||"").startsWith("/images/ai-event-covers/"));
+ assert.ok(example,"real public event required");
+ const routes=["/events","/today","/calendar","/events/map","/events/"+example.id,"/favorites"];
+ for(const width of [320,375,390,768,1440]){
+  const mobile=width<768;
+  await cmd("Emulation.setDeviceMetricsOverride",{width,height:mobile?844:1000,deviceScaleFactor:1,mobile,screenWidth:width,screenHeight:mobile?844:1000});
+  for(const path of routes){
+   await cmd("Page.navigate",{url:base+path});
+   await ready("location.pathname==="+JSON.stringify(path)+" && document.readyState==='complete' && !!document.querySelector('main')");
+   if(path==="/events/"+example.id)await ready("!!document.querySelector('[data-event-detail] img') && document.querySelector('[data-event-detail] img').naturalWidth>0");
+   if(path==="/events")await ready("!!document.querySelector('[data-search-keyword]')");
+   await sleep(250);
+   const metrics=await evaluate(`(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,detailActions:!!document.querySelector('[data-detail-actions]'),bottomNav:!!document.querySelector('nav.fixed.bottom-0'),visibleImages:[...document.querySelectorAll('main img')].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().bottom>0).map(i=>({src:i.getAttribute('src'),width:i.naturalWidth})).slice(0,4)}))()`);
+   assert.ok(metrics.scroll<=metrics.width+2 && metrics.body<=metrics.width+2,JSON.stringify({width,path,...metrics}));
+   if(path==="/events/"+example.id){assert.ok(metrics.detailActions);assert.equal(metrics.bottomNav,false);}
+   const shot=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+   await writeFile("qa-screenshots/"+path.replaceAll("/","-").slice(1)+"-"+width+".png",Buffer.from(shot.data,"base64"));
+   console.log("PASS route viewport",width,path,JSON.stringify(metrics));
+  }
+ }
+ await cmd("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
+ await cmd("Page.navigate",{url:base+"/events"});
+ await ready("!!document.querySelector('[data-search-keyword]') && !!document.querySelector('article a[href^=\"/events/\"]')");
+ await evaluate(`(()=>{const link=document.querySelector('article a.absolute[href^="/events/"]');if(!link)throw Error("image link missing");link.scrollIntoView({block:"center"});const r=link.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(!link.contains(hit))throw Error("image link covered");link.click();return true})()`);
+ await ready("location.pathname.startsWith('/events/') && !!document.querySelector('[data-event-detail]')");
+ console.log("PASS clickable result image and detail navigation");
 }finally{socket?.close();proc.kill();await sleep(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});}

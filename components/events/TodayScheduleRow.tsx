@@ -33,7 +33,7 @@ export default function TodayScheduleRow({
       <Link
         href={`/events/${event.id}`}
         aria-label={`${event.title} · ${time.start ?? timeTbc} · ${location} · ${price}`}
-        className="group grid min-w-0 w-full max-w-full grid-cols-[3.25rem_4.25rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 sm:grid-cols-[6rem_8.5rem_minmax(0,1fr)_1.5rem] sm:gap-4 sm:p-3"
+        className="group grid min-w-0 w-full max-w-full grid-cols-[3.25rem_minmax(0,1fr)] min-[360px]:grid-cols-[3.25rem_4.25rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 sm:grid-cols-[6rem_8.5rem_minmax(0,1fr)_1.5rem] sm:gap-4 sm:p-3"
       >
         <div className="min-w-0 self-center text-center tabular-nums">
           {time.start ? (
@@ -52,7 +52,7 @@ export default function TodayScheduleRow({
           )}
         </div>
 
-        <div className="relative h-[5.1rem] min-w-0 overflow-hidden rounded-xl bg-purple-50 ring-1 ring-slate-100 sm:h-[5.75rem]">
+        <div className="relative hidden min-[360px]:block h-[5.1rem] min-w-0 overflow-hidden rounded-xl bg-purple-50 ring-1 ring-slate-100 sm:h-[5.75rem]">
           <ResilientEventImage
             src={event.image}
             alt={event.title}
@@ -65,11 +65,11 @@ export default function TodayScheduleRow({
           <h3 className="line-clamp-2 [overflow-wrap:anywhere] text-sm font-black leading-snug text-slate-900 transition group-hover:text-purple-800 sm:text-base">
             {event.title}
           </h3>
-          <div className="mt-2 flex min-w-0 items-center gap-1 text-[11px] font-medium text-slate-600 sm:text-xs">
+          <div className="mt-2 flex min-w-0 items-center gap-1 text-xs font-medium text-slate-600 sm:text-xs">
             <MapPin className="h-3 w-3 shrink-0 text-purple-600" aria-hidden="true"/>
             <span className="min-w-0 truncate">{location}</span>
           </div>
-          <div className="mt-1.5 flex min-w-0 items-start gap-1 text-[11px] sm:text-xs">
+          <div className="mt-1.5 flex min-w-0 items-start gap-1 text-xs">
             <Ticket className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" aria-hidden="true"/>
             <span className={`min-w-0 line-clamp-2 [overflow-wrap:anywhere] font-extrabold leading-4 ${free ? "text-emerald-700" : "text-slate-700"}`}>
               {price}

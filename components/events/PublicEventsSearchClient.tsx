@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ResilientEventImage from "@/components/resilient-event-image";
 import ClientPromotionSlot from "@/components/client-promotion-slot";
+import { publicFirstRelease } from "@/lib/public-first-release";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { getClientLocale } from "@/lib/i18n/client";
 import { localizedText, uiText, type AppLocale } from "@/lib/i18n/config";
 import { getEventListMessages } from "@/lib/i18n/event-page-messages";
@@ -940,7 +942,7 @@ function EventCard({
   return (
     <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
-        <Link href={`/events/${event.id}`} className="absolute inset-0 z-0">
+        <Link href={`/events/${event.id}`} className="absolute inset-0 z-[15]">
           <span className="sr-only">{m.details}: {title}</span>
         </Link>
 
@@ -1197,6 +1199,7 @@ export default function PublicEventsSearchClient({
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
 
   const [keyword, setKeyword] = useState("");
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
   const [specificDate, setSpecificDate] = useState("");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
@@ -1299,11 +1302,11 @@ export default function PublicEventsSearchClient({
     setCategoryFilter(
       queryCategory === "all" || queryCategory === "weekend"
         ? "all"
-        : categoryMap[queryCategory] || queryCategory,
+        : formatEventCategory(categoryMap[queryCategory] || queryCategory, initialLocale),
     );
     setSenOnly(params.get("sen") === "true" || legacySen);
     setIndoorOnly(params.get("indoor") === "true");
-  }, []);
+  }, [initialLocale]);
 
   const districtOptions = useMemo(() => getDistrictOptions(events), [events]);
   const categoryOptions = useMemo(() => getCategoryOptions(events, locale), [events, locale]);
@@ -1506,7 +1509,7 @@ export default function PublicEventsSearchClient({
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-white">
+      {publicFirstRelease ? <section className="border-b border-slate-100 bg-white"><div className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><p className="text-xs font-semibold text-violet-700">HK Family Fun</p><h1 className="mt-1 text-[28px] font-extrabold tracking-tight sm:text-4xl">{m.title}</h1><p className="mt-1 text-sm text-slate-600">{uiText(locale,"按日期、地區及興趣搜尋親子活動。","按日期、地区及兴趣搜索亲子活动。","Find family events by date, area and interest.")}</p></div></section> : <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-[1500px] px-4 py-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
             <div>
@@ -1549,12 +1552,12 @@ export default function PublicEventsSearchClient({
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <ClientPromotionSlot placement="events_top" locale={locale} limit={2} />
+      {!publicFirstRelease && <ClientPromotionSlot placement="events_top" locale={locale} limit={2} />}
 
-      <section className="mx-auto max-w-[1500px] px-4 py-6">
-        <div className="grid gap-4 md:grid-cols-4">
+      <section className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6">
+        {!publicFirstRelease && <div className="grid gap-4 md:grid-cols-4">
           <StatCard
             label={m.summaryPublic}
             value={events.length}
@@ -1579,21 +1582,24 @@ export default function PublicEventsSearchClient({
             note={m.summaryFavoritesDesc}
             tone="amber"
           />
-        </div>
+        </div>}
 
-        <div className="mt-5 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="grid gap-4 xl:grid-cols-[1fr_220px]">
-            <input
+        <div data-search-filters className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
+          <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)]">
+            <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-300 px-3 focus-within:border-violet-600"><Search size={20} className="shrink-0 text-slate-500"/><input
+              aria-label={m.placeholder}
+              data-search-keyword
               value={keyword}
               onChange={(changeEvent) => setKeyword(changeEvent.target.value)}
               placeholder={m.placeholder}
-              className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
-            />
+              className="min-w-0 w-full bg-transparent py-3 text-base outline-none"
+            /></div>
 
             <select
+              aria-label={uiText(locale,"排序","排序","Sort by")}
               value={sortMode}
               onChange={(changeEvent) => setSortMode(changeEvent.target.value as SortMode)}
-              className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
               <option value="recommended">{m.sortRecommended}</option>
               <option value="date_asc">{m.sortDateAsc}</option>
@@ -1607,10 +1613,11 @@ export default function PublicEventsSearchClient({
               <button
                 key={key}
                 type="button"
-                onClick={() => setDateFilter(key)}
+                onClick={() => {setDateFilter(key);setSpecificDate("");}}
+                aria-pressed={dateFilter === key && !specificDate}
                 className={[
                   "rounded-full px-4 py-2 text-sm font-black transition",
-                  dateFilter === key
+                  dateFilter === key && !specificDate
                     ? "bg-purple-700 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                 ].join(" ")}
@@ -1620,13 +1627,16 @@ export default function PublicEventsSearchClient({
             ))}
           </div>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {specificDate && <div className="mt-3 flex items-center gap-2 text-sm text-violet-800"><span>{specificDate}</span><button type="button" onClick={()=>setSpecificDate("")} className="rounded-lg border px-3 py-2">{uiText(locale,"取消指定日期","取消指定日期","Clear date")}</button></div>}
+          <button type="button" aria-expanded={showAdvanced} aria-controls="advanced-filters" onClick={()=>setShowAdvanced(v=>!v)} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700"><SlidersHorizontal size={17}/>{uiText(locale,"更多篩選","更多筛选","More filters")}</button>
+          <div id="advanced-filters" className={`${showAdvanced?"grid":"hidden"} mt-3 min-w-0 gap-3 md:grid md:grid-cols-3`}>
             <select
+              aria-label={uiText(locale,"收費","收费","Price")}
               value={priceFilter}
               onChange={(changeEvent) =>
                 setPriceFilter(changeEvent.target.value as PriceFilter)
               }
-              className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
               {priceFilterKeys.map((key) => (
                 <option key={key} value={key}>
@@ -1636,9 +1646,10 @@ export default function PublicEventsSearchClient({
             </select>
 
             <select
+              aria-label={uiText(locale,"地區","地区","District")}
               value={districtFilter}
               onChange={(changeEvent) => setDistrictFilter(changeEvent.target.value)}
-              className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
               <option value="all">{m.allDistricts}</option>
               {districtOptions.map((district) => (
@@ -1649,9 +1660,10 @@ export default function PublicEventsSearchClient({
             </select>
 
             <select
+              aria-label={uiText(locale,"活動分類","活动分类","Category")}
               value={categoryFilter}
               onChange={(changeEvent) => setCategoryFilter(changeEvent.target.value)}
-              className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+              className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
               <option value="all">{m.allCategories}</option>
               {categoryOptions.map((category) => (
@@ -1662,6 +1674,12 @@ export default function PublicEventsSearchClient({
             </select>
           </div>
 
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" aria-pressed={priceFilter==="free"} onClick={()=>setPriceFilter(priceFilter==="free"?"all":"free")} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${priceFilter==="free"?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{priceFilterLabel(locale,"free")}</button>
+            <button type="button" aria-pressed={indoorOnly} onClick={()=>setIndoorOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${indoorOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"室內活動","室内活动","Indoor")}</button>
+            <button type="button" aria-pressed={senOnly} onClick={()=>setSenOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${senOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}</button>
+            <Link href="/favorites" className="inline-flex min-h-10 items-center rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600">{m.savedCount(favoriteIds.length)}</Link>
+          </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-bold text-slate-500">
               {m.shown(filteredEvents.length, events.length)}
