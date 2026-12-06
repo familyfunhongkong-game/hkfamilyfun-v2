@@ -1,0 +1,37 @@
+name: Claim image isolated SQL QA
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261125_claim_image_private_review.sql'
+      - 'tests/claim-publication/**'
+      - '.github/workflows/claim-image-sql-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: claim_qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply actual migration and assert RLS and retry
+        env:
+          PGPASSWORD: disposable_test_only
+        run: |
+          set -euo pipefail
+          psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f tests/claim-publication/fixture.sql
+          psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261125_claim_image_private_review.sql
+          psql -h 127.0.0.1 -U postgres -d claim_qa -v ON_ERROR_STOP=1 -f tests/claim-publication/assertions.sql
