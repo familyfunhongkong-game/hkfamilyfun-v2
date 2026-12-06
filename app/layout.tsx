@@ -11,6 +11,7 @@ import { getMessages } from "@/lib/i18n/messages";
 import { getServerLocale } from "@/lib/i18n/server";
 import { localeHtmlLang } from "@/lib/i18n/config";
 import "./globals.css";
+import {publicFirstRelease} from "@/lib/public-first-release";
 
 export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get("host")?.toLowerCase() || "";
@@ -109,7 +110,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-0.5 text-[13px] font-bold text-slate-600 lg:flex">
-          {parentLinks.map((item) => (
+          {parentLinks.filter(item=>!publicFirstRelease||!["/tips","/planner"].includes(item.href)).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -121,6 +122,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {!publicFirstRelease && <>
           <Link
             href="/merchant-join"
             className="hidden whitespace-nowrap text-[13px] font-bold text-slate-600 hover:text-purple-700 2xl:inline"
@@ -152,6 +154,8 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
               </Link>
             </div>
           </details>
+          </>}
+          {publicFirstRelease && <Link href="/admin/login" className="hidden text-xs font-semibold text-slate-500 md:inline">Admin</Link>}
           <LanguageSwitcher locale={locale} label={m.language} />
         </div>
       </div>
@@ -206,9 +210,7 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
             <Link href="/events/map" className="hover:text-purple-700">
               {m.navMap}
             </Link>
-            <Link href="/tips" className="hover:text-purple-700">
-              {m.navTips}
-            </Link>
+            {!publicFirstRelease && <Link href="/tips" className="hover:text-purple-700">{m.navTips}</Link>}
             <Link href="/favorites" className="hover:text-purple-700">
               {m.navFavorites}
             </Link>
@@ -218,6 +220,7 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
         <div>
           <h2 className="text-sm font-black text-slate-950">{m.merchantArea}</h2>
           <div className="mt-4 grid gap-3 text-sm font-semibold text-slate-600">
+            {!publicFirstRelease && <>
             <Link href="/merchant-join" className="hover:text-purple-700">
               {m.merchantJoin}
             </Link>
@@ -236,6 +239,8 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
             <Link href="/merchant/events/import" className="hover:text-purple-700">
               {m.smartImport}
             </Link>
+            </>}
+            {publicFirstRelease && <Link href="/coming-soon" className="hover:text-purple-700">{locale==="en"?"Coming soon":locale==="zh-Hans"?"即将开放":"即將開放"}</Link>}
           </div>
         </div>
 

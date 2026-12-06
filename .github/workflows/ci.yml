@@ -115,6 +115,9 @@ jobs:
           node scripts/check-social-provider-visibility.mjs
           node scripts/check-facebook-login-release-gate.mjs
 
+      - name: Public First Release route and revision checks
+        run: node --experimental-strip-types scripts/check-public-first-release.mjs
+
       - name: Lint
         run: npm run lint
 

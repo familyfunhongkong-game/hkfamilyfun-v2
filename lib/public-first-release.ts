@@ -1,0 +1,16 @@
+// A public, non-secret build flag. Keep MAINTENANCE_MODE available for emergency rollback.
+export const publicFirstRelease = process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE === "true";
+const PUBLIC_PAGES = new Set(["/","/today","/calendar","/events","/events/map","/favorites","/about","/contact","/report","/report/ip-complaint","/privacy","/cookies","/terms","/data-deletion","/merchant-terms","/disclaimer","/coming-soon"]);
+const PUBLIC_API = new Set(["/api/health","/api/brand/family-fun-logo","/api/locale","/api/privacy/cookie-choice","/api/analytics/track"]);
+const PUBLIC_ASSETS = new Set(["/favicon.ico","/logo.png","/robots.txt","/sitemap.xml","/images/verified-event-placeholder.svg"]);
+const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
+const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
+ const path=pathname.replace(/\/+$/,"")||"/";
+ // Existing protected admin operations and token-scoped review routes retain their own auth.
+ if(isPrefix(path,"/admin")||isPrefix(path,"/api/admin")||isPrefix(path,"/event-review")||path==="/api/event-review"||path==="/api/cron/archive-expired-events")return "allow";
+ if(isPrefix(path,"/api"))return PUBLIC_API.has(path)?"allow":"api-hold";
+ if(method!=="GET"&&method!=="HEAD")return "api-hold";
+ if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";
+ return "page-hold";
+}

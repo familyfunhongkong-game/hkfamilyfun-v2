@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getPublishedEvents } from "@/lib/supabase/events";
+import { publicFirstRelease } from "@/lib/public-first-release";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  if (process.env.MAINTENANCE_MODE === "true") {
+  if (!publicFirstRelease && process.env.MAINTENANCE_MODE === "true") {
     return [];
   }
 
@@ -23,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/disclaimer",
-  ].map((path) => ({
+  ].filter((path) => !publicFirstRelease || !["/tips","/merchant-join","/merchant-pricing"].includes(path)).map((path) => ({
     url: `${baseUrl}${path}`,
     changeFrequency:
       path === "/events" || path === "/today" || path === "/calendar"

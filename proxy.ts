@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicFirstRelease, publicFirstRoute } from "@/lib/public-first-release";
 
 const INTERNAL_PREFIXES = ["/admin", "/merchant", "/api"];
 const PUBLIC_ASSET_PREFIXES = ["/_next", "/favicon.ico", "/robots.txt", "/sitemap.xml"];
@@ -29,6 +30,19 @@ export function proxy(request: NextRequest) {
     }
     return response;
   };
+
+  if (publicFirstRelease) {
+    const decision = publicFirstRoute(pathname, request.method);
+    if (decision === "allow") return withPrivatePortalHeaders(NextResponse.next());
+    if (decision === "api-hold") return NextResponse.json({error:"feature_not_available",message:"Public catalogue only"}, {status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+    const destination=request.nextUrl.clone();
+    destination.pathname="/coming-soon";
+    destination.search="";
+    const response=NextResponse.rewrite(destination,{status:503});
+    response.headers.set("Cache-Control","no-store");
+    response.headers.set("X-Robots-Tag","noindex, nofollow");
+    return response;
+  }
 
   if (process.env.MAINTENANCE_MODE !== "true") {
     return withPrivatePortalHeaders(NextResponse.next());
