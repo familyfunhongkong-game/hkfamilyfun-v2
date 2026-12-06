@@ -69,7 +69,9 @@ assert.match(page, /timeZone: "Asia\/Hong_Kong"/, "Today must use Hong Kong date
 assert.match(page, /groupTodaySchedule\(todayEvents\)/);
 assert.match(page, /TODAY_PERIODS.filter\(/);
 assert.match(page, /href=\{`#today-\$\{period\}`\}/);
-assert.match(row, /grid-cols-\[3\.9rem_5rem_minmax\(0,1fr\)\]/, "Rows must fit mobile");
+assert.match(row, /grid-cols-\[3\.25rem_4\.25rem_minmax\(0,1fr\)\]/, "Rows must fit mobile");
+assert.match(row, /w-full max-w-full/);
+assert.match(row, /overflow-wrap:anywhere/);
 assert.match(row, /object-contain/, "Event posters must not be aggressively cropped");
 assert.match(row, /event.price/, "Display fees directly on today's list");
 assert.match(row, /event.venue/, "Actual venue names must be included");

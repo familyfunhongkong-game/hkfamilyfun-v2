@@ -10,6 +10,7 @@ export function publicFirstRoute(pathname:string,method:string): "allow"|"api-ho
  const path=pathname.replace(/\/+$/,"")||"/";
  // Existing protected admin operations and token-scoped review routes retain their own auth.
  if(isPrefix(path,"/admin")||isPrefix(path,"/api/admin")||isPrefix(path,"/event-review")||path==="/api/event-review"||path==="/api/cron/archive-expired-events")return "allow";
+ if(path==="/api/public/events/search")return method==="GET"||method==="HEAD"?"allow":"api-hold";
  if(isPrefix(path,"/api"))return PUBLIC_API.has(path)?"allow":"api-hold";
  if(method!=="GET"&&method!=="HEAD")return "api-hold";
  if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";

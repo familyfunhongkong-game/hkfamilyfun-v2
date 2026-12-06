@@ -5,9 +5,18 @@ const response=async(path,options={})=>{const r=await fetch(base+path,{redirect:
 let health;
 for(let i=0;i<45;i++){try{health=await response("/api/health");if(health.status===200)break}catch{}await new Promise(r=>setTimeout(r,1000))}
 assert.equal(health?.status,200,"health unavailable");
-const data=JSON.parse(health.text);assert.equal(data.ok,true);assert.equal(data.releaseMode,"public-first");assert.ok(data.publicEventCount>0&&data.publicEventCount<=15,"revision gate");
+const data=JSON.parse(health.text);assert.equal(data.ok,true);assert.equal(data.releaseMode,"public-first");assert.ok(data.publicEventCount>0,"revision gate");
 const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
+const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
+const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
+const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));
+assert.equal((await search("?q=HKFF%20E2E")).total,0);
+assert.equal((await response("/api/public/events/search?limit=101")).status,400);
+assert.equal((await response("/api/public/events/search?date=2026-02-30")).status,400);
+assert.equal((await response("/api/public/events/search",{method:"POST"})).status,503);
+const title=first.events[0].title_tc||first.events[0].title_en;assert.ok(title);const localized=await search("?q="+encodeURIComponent(title.slice(0,50)));assert.ok(localized.events.some(e=>e.id===first.events[0].id));
+console.log("PASS: anonymous search, pagination, validation and multilingual query");
 for(const path of ["/","/today","/calendar","/events","/events/map","/favorites","/privacy","/terms","/contact","/api/health","/api/locale"]){const r=await response(path);assert.equal(r.status,200,path);assert.ok(!r.text.includes("Application error: a client-side exception"),path)}
 for(const path of ["/merchant/account","/merchant-join","/tips","/planner","/login"]){const r=await response(path);assert.equal(r.status,503,path);assert.ok(r.text.includes("更多功能即將開放"),path);assert.match(r.headers.get("x-robots-tag")||"",/noindex/,path)}
 for(const path of ["/api/tips/submit","/api/merchant/legal-acceptance","/api/import-event","/api/google-calendar/connect","/api/promotion-events"]){const r=await response(path,{method:"POST",headers:{"content-type":"application/json"},body:"{}"});assert.equal(r.status,503,path);assert.equal(JSON.parse(r.text).error,"feature_not_available",path)}

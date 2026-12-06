@@ -6,6 +6,10 @@ for(const path of ["/merchant","/merchant/account","/merchant-join","/merchant-p
 for(const path of ["/api/tips/submit","/api/import-event","/api/merchant/legal-acceptance","/api/google-calendar/connect","/api/administer","/api/promotion-events"])assert.equal(publicFirstRoute(path,"POST"),"api-hold",path);
 assert.equal(publicFirstRoute("/events","POST"),"api-hold");
 assert.equal(publicFirstRoute("/api/privacy/cookie-choice","POST"),"allow");
+assert.equal(publicFirstRoute("/api/public/events/search","GET"),"allow");
+assert.equal(publicFirstRoute("/api/public/events/search","HEAD"),"allow");
+assert.equal(publicFirstRoute("/api/public/events/search","POST"),"api-hold");
+assert.equal(publicFirstRoute("/api/public/events/search/private","GET"),"api-hold");
 const sql=await readFile("supabase/migrations/20261206121216_public_first_verified_event_revisions.sql","utf8");
 assert.ok(sql.includes("as restrictive for select to anon"));
 assert.equal(new Set(sql.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g)).size,15);
