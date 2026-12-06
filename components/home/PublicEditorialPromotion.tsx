@@ -30,7 +30,7 @@ export default function PublicEditorialPromotion({events,banners,locale,placemen
   });
   const seasonal=seasonalIds.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]);
   const chosen=[...new Map([...approved,...seasonal,...eligible.filter(e=>e.featured),...eligible].map(e=>[e.id,e])).values()];
-  const picks=placement==="home_top"?chosen.slice(0,3):chosen.slice(3,5);
+  const picks=placement==="home_top"?chosen.slice(0,3):approved.length?[...new Map(approved.map(e=>[e.id,e])).values()].slice(0,2):chosen.slice(3,5);
   if(!picks.length)return null;
   return <section data-editorial-placement={placement} className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8" aria-label={tr("首頁推廣位置","首页推广位置","Homepage promotion placement")}>
     <div className="overflow-hidden rounded-[1.75rem] border border-emerald-900/15 bg-emerald-950 p-4 text-white shadow-sm sm:p-6">
