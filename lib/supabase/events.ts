@@ -1,3 +1,4 @@
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 import type { Event, PriceType } from "@/lib/types";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import { localizedText, type AppLocale } from "@/lib/i18n/config";
@@ -309,7 +310,7 @@ export async function getPublishedEvents(locale: AppLocale = "zh-Hant"): Promise
   }
 
   return ((data || []) as DatabaseEvent[])
-    .filter((event) => !isInternalTestEvent(event) && !isExpiredEvent(event))
+    .filter((event) => isCoverCandidate(event.cover_image_url) && !isInternalTestEvent(event) && !isExpiredEvent(event))
     .map((event) => mapDatabaseEvent(event, locale));
 }
 
@@ -337,7 +338,7 @@ export async function getPublishedEventById(
   if (!data) return null;
 
   const event = data as DatabaseEvent;
-  if (isInternalTestEvent(event) || isExpiredEvent(event)) return null;
+  if (!isCoverCandidate(event.cover_image_url) || isInternalTestEvent(event) || isExpiredEvent(event)) return null;
 
   return mapDatabaseEvent(event, locale);
 }
