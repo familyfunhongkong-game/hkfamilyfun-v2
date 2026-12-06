@@ -1,3 +1,4 @@
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { publicSupabase } from "@/lib/supabase/public-client";
 import { eventOccursOn } from "@/lib/events/recurrence";
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
     }
     const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
     const matches = rows.filter(e=>{
-      if (e.status!=="published" || !e.start_date || (e.end_date||e.start_date)<today) return false;
+      if (e.status!=="published" || !isCoverCandidate(e.cover_image_url) || !e.start_date || (e.end_date && e.end_date<today)) return false;
       if (normalize(e.title_tc||e.title).startsWith("hkff e2e") || normalize(e.venue_name).includes("hkff e2e test")) return false;
       if (q && ![e.title,e.title_tc,e.title_sc,e.title_en,e.short_description_tc,e.short_description_sc,e.short_description_en,e.description_tc,e.description_sc,e.description_en,e.organizer_name,e.merchant_name,e.venue_name,e.venue_name_sc,e.venue_name_en,e.address,e.address_sc,e.address_en,e.district,e.area,e.mtr_station,e.activity_category,e.category,e.tags].map(normalize).join(" ").includes(q)) return false;
       if(district && district!=="all" && normalize(e.district||e.area)!==district) return false;
