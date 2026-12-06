@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { publicFirstRelease, publicFirstRoute } from "@/lib/public-first-release";
+import { LOCALE_COOKIE, normalizeLocale, localeHtmlLang, uiText } from "@/lib/i18n/config";
 
 const INTERNAL_PREFIXES = ["/admin", "/merchant", "/api"];
 const PUBLIC_ASSET_PREFIXES = ["/_next", "/favicon.ico", "/robots.txt", "/sitemap.xml"];
@@ -29,6 +31,31 @@ export function proxy(request: NextRequest) {
     }
     return response;
   };
+
+  if (publicFirstRelease) {
+    const decision = publicFirstRoute(pathname, request.method);
+    if (decision === "allow") return withPrivatePortalHeaders(NextResponse.next());
+    if (decision === "api-hold") return NextResponse.json({error:"feature_not_available",message:"Public catalogue only"}, {status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
+    // A rewrite to a rendered App Router page can return HTTP 200 despite
+    // the supplied status. Respond directly so held features are never
+    // advertised as successful pages to browsers, caches, or crawlers.
+    const locale = normalizeLocale(request.cookies.get(LOCALE_COOKIE)?.value);
+    const heading = uiText(locale, "更多功能即將開放", "更多功能即将开放", "More features are coming");
+    const description = uiText(locale, "現已開放活動查詢。會員、商戶投稿及社區功能將於驗收後開放。", "现已开放活动查询。会员、商户投稿及社区功能将在验收后开放。", "Event discovery is available now. Member accounts, merchant submissions and community features will open after verification.");
+    const back = uiText(locale, "搜尋活動", "搜寻活动", "Explore events");
+    // All interpolated strings are fixed translations, not raw request data.
+    const html = `<!doctype html><html lang="${localeHtmlLang(locale)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>HK Family Fun | ${heading}</title><style>body{margin:0;background:#f8fafc;color:#0f172a;font:16px system-ui,sans-serif}main{max-width:38rem;margin:10vh auto;padding:2rem}article{background:#fff;border:1px solid #e2e8f0;border-radius:1.5rem;padding:2rem}a{color:#6d28d9;font-weight:700}p{line-height:1.7}h1{font-size:1.8rem}</style></head><body><main><article><p><a href="/">HK Family Fun</a></p><h1>${heading}</h1><p>${description}</p><p><a href="/events">${back}</a></p><p><a href="mailto:info@hkfamilyfun.com">info@hkfamilyfun.com</a></p></article></main></body></html>`;
+    return new NextResponse(request.method === "HEAD" ? null : html, {
+      status: 503,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store, max-age=0",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
+        "Vary": "Cookie",
+      },
+    });
+  }
 
   if (process.env.MAINTENANCE_MODE !== "true") {
     return withPrivatePortalHeaders(NextResponse.next());

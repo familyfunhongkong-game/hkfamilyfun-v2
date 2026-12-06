@@ -115,6 +115,9 @@ jobs:
           node scripts/check-social-provider-visibility.mjs
           node scripts/check-facebook-login-release-gate.mjs
 
+      - name: Public First Release route and revision checks
+        run: node --experimental-strip-types scripts/check-public-first-release.mjs
+
       - name: Lint
         run: npm run lint
 
@@ -124,5 +127,23 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # Intentionally public client key, constrained by anonymous RLS. Never use service_role here.
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_w2KLFSsWv5uKFEmUC4ABLA_DvHEAhdX' }}
+          NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
+          MAINTENANCE_MODE: "true"
         run: npm run build
+
+      - name: Public First actual HTTP and browser smoke (read-only catalogue)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
+          # Intentionally public client key, constrained by anonymous RLS. Never use service_role here.
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_w2KLFSsWv5uKFEmUC4ABLA_DvHEAhdX' }}
+          NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
+          MAINTENANCE_MODE: "true"
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-public-first.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+

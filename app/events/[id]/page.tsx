@@ -275,6 +275,11 @@ function isHttpUrl(value: unknown): boolean {
   return /^https?:\/\//i.test(value.trim());
 }
 
+// Permit only the explicitly owned local fallback asset, never arbitrary relative URLs.
+function isPublicEventImageUrl(value: string): boolean {
+  return value === "/images/verified-event-placeholder.svg" || isHttpUrl(value);
+}
+
 function normalizeImageArray(value: unknown): string[] {
   if (!value) return [];
 
@@ -304,7 +309,7 @@ function normalizeImageArray(value: unknown): string[] {
         return "";
       })
       .map((item) => item.trim())
-      .filter((item) => /^https?:\/\//i.test(item));
+      .filter((item) => isPublicEventImageUrl(item));
   }
 
   if (typeof value === "string") {
@@ -312,7 +317,7 @@ function normalizeImageArray(value: unknown): string[] {
 
     if (!trimmed) return [];
 
-    if (/^https?:\/\//i.test(trimmed)) {
+    if (isPublicEventImageUrl(trimmed)) {
       return [trimmed];
     }
 
@@ -323,7 +328,7 @@ function normalizeImageArray(value: unknown): string[] {
       return trimmed
         .split(/[,\n，、]/)
         .map((item) => item.trim())
-        .filter((item) => /^https?:\/\//i.test(item));
+        .filter((item) => isPublicEventImageUrl(item));
     }
   }
 
@@ -336,7 +341,7 @@ function uniqueImages(input: string[]): string[] {
 
   for (const raw of input) {
     const url = raw.trim();
-    if (!/^https?:\/\//i.test(url)) continue;
+    if (!isPublicEventImageUrl(url)) continue;
 
     const key = url.toLowerCase();
     if (seen.has(key)) continue;
@@ -351,7 +356,7 @@ function uniqueImages(input: string[]): string[] {
 function getBaseGalleryImages(event: EventRecord): GalleryImage[] {
   const cover =
     typeof event.cover_image_url === "string" &&
-    /^https?:\/\//i.test(event.cover_image_url.trim())
+    isPublicEventImageUrl(event.cover_image_url.trim())
       ? event.cover_image_url.trim()
       : "";
 
@@ -1664,7 +1669,7 @@ export default function PublicEventDetailPage() {
             </div>
           </div>
 
-          <Link href={`/merchant/claim-event/${encodeURIComponent(eventId)}`} className="mb-3 inline-flex w-full items-center justify-center rounded-2xl border border-purple-200 bg-purple-50 px-5 py-3 text-sm font-bold text-purple-800 hover:bg-purple-100">{uiText(locale, "主辦單位認領此活動／補充圖片", "主办单位认领此活动／补充图片", "Organizer: claim event or add images")}</Link>
+          {process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE !== "true" && <Link href={`/merchant/claim-event/${encodeURIComponent(eventId)}`} className="mb-3 inline-flex w-full items-center justify-center rounded-2xl border border-purple-200 bg-purple-50 px-5 py-3 text-sm font-bold text-purple-800 hover:bg-purple-100">{uiText(locale, "主辦單位認領此活動／補充圖片", "主办单位认领此活动／补充图片", "Organizer: claim event or add images")}</Link>}
           <Link
             href="/events"
             className="inline-flex w-full items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 py-4 text-sm font-black text-slate-700 transition hover:border-purple-300 hover:text-purple-700"

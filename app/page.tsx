@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {publicFirstRelease} from "@/lib/public-first-release";
 import Link from "next/link";
 import type { Event } from "@/lib/types";
 import { getPublishedEvents } from "@/lib/supabase/events";
@@ -32,8 +33,8 @@ export default async function HomePage() {
 
   const [events, homeTopBanners, homeMiddleBanners] = await Promise.all([
     getPublishedEvents(locale),
-    getActivePromotionBanners("home_top", locale, 1),
-    getActivePromotionBanners("home_middle", locale, 2),
+    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_top", locale, 1),
+    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_middle", locale, 2),
   ]);
 
   const latestSorted = [...events].sort(
@@ -174,9 +175,10 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       {/* Highest-priority homepage inventory: Admin-managed horizontal ad banner. */}
-      <div className="border-b border-slate-100 bg-white">
+      {!publicFirstRelease && <div className="border-b border-slate-100 bg-white">
         <PromotionSlot banners={topBanners} variant="horizontal" />
-      </div>
+      </div>}
+      {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
 
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -247,7 +249,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <PromotionSlot banners={homeMiddleBanners} />
+      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -320,7 +322,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="rounded-[2rem] border border-purple-100 bg-slate-950 p-6 text-white shadow-sm">
+          {!publicFirstRelease && <div className="rounded-[2rem] border border-purple-100 bg-slate-950 p-6 text-white shadow-sm">
             <p className="text-sm font-black text-purple-200">
               {p.merchantPortalKicker}
             </p>
@@ -359,7 +361,7 @@ export default async function HomePage() {
                 {p.merchantLogin}
               </Link>
             </div>
-          </div>
+          </div>}
         </div>
       </section>
     </main>

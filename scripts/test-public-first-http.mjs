@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+const base="http://127.0.0.1:3001";
+const response=async(path,options={})=>{const r=await fetch(base+path,{redirect:"manual",...options,signal:AbortSignal.timeout(30000)});return {status:r.status,text:await r.text(),headers:r.headers}};
+let health;
+for(let i=0;i<45;i++){try{health=await response("/api/health");if(health.status===200)break}catch{}await new Promise(r=>setTimeout(r,1000))}
+assert.equal(health?.status,200,"health unavailable");
+const data=JSON.parse(health.text);assert.equal(data.ok,true);assert.equal(data.releaseMode,"public-first");assert.ok(data.publicEventCount>0&&data.publicEventCount<=15,"revision gate");
+const sample=data.samplePublicEventId;assert.ok(sample);
+console.log("Health count:",data.publicEventCount);
+for(const path of ["/","/today","/calendar","/events","/events/map","/favorites","/privacy","/terms","/contact","/api/health","/api/locale"]){const r=await response(path);assert.equal(r.status,200,path);assert.ok(!r.text.includes("Application error: a client-side exception"),path)}
+for(const path of ["/merchant/account","/merchant-join","/tips","/planner","/login"]){const r=await response(path);assert.equal(r.status,503,path);assert.ok(r.text.includes("更多功能即將開放"),path);assert.match(r.headers.get("x-robots-tag")||"",/noindex/,path)}
+for(const path of ["/api/tips/submit","/api/merchant/legal-acceptance","/api/import-event","/api/google-calendar/connect","/api/promotion-events"]){const r=await response(path,{method:"POST",headers:{"content-type":"application/json"},body:"{}"});assert.equal(r.status,503,path);assert.equal(JSON.parse(r.text).error,"feature_not_available",path)}
+for(const [locale,label] of [["en","More features are coming"],["zh-Hans","更多功能即将开放"]]){const r=await response("/merchant/account",{headers:{cookie:"hkff_locale="+locale}});assert.equal(r.status,503,locale);assert.ok(r.text.includes(label),locale);assert.match(r.headers.get("cache-control")||"",/no-store/,locale);}
+const head=await response("/merchant/account",{method:"HEAD"});assert.equal(head.status,503);assert.equal(head.text,"");
+console.log("PASS: public HTTP routes, held pages and APIs, 3 locales, HEAD");
+const home=await response("/");assert.ok(home.text.includes("活動查詢現已開放"));assert.ok(!home.text.includes('href="/merchant/account?mode=register"'));
+console.log("PASS: home content and hidden merchant CTA");
+const svg=await response("/images/verified-event-placeholder.svg");assert.equal(svg.status,200);assert.match(svg.headers.get("content-type")||"",/svg/);assert.match(svg.text,/Not an official event photo/);
+const sitemap=await response("/sitemap.xml");assert.equal(sitemap.status,200);assert.ok(sitemap.text.includes("/events/"+sample));assert.ok(!sitemap.text.includes("/merchant-join"));assert.ok(!sitemap.text.includes("/tips"));
+const robots=await response("/robots.txt");assert.equal(robots.status,200);assert.ok(robots.text.includes("Allow: /events"));assert.ok(robots.text.includes("Sitemap:"));
+console.log("PASS: generic image and SEO");
+const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
+const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
+for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);assert.ok(dom.includes("/images/verified-event-placeholder.svg"),"eligible event not loaded "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
+console.log("PASS: eligible event mobile and desktop DOM");
+const held=inspect("/events/5e59f970-0223-48a9-a2d6-5bc5b1885f4e","390,844");assert.ok(held.includes("找不到此活動"),"unapproved event visible");
+console.log("PASS actual production-mode HTTP, browser mobile/desktop, allowlist, image, SEO, held event and API gates");
