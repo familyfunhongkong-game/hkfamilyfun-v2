@@ -35,12 +35,12 @@ export default function TodayScheduleRow({
         aria-label={`${event.title} · ${time.start ?? timeTbc} · ${location} · ${price}`}
         className="group grid min-w-0 w-full max-w-full grid-cols-[3.25rem_minmax(0,1fr)] min-[360px]:grid-cols-[3.25rem_4.25rem_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 sm:grid-cols-[6rem_8.5rem_minmax(0,1fr)_1.5rem] sm:gap-4 sm:p-3"
       >
-        <div className="min-w-0 self-center text-center tabular-nums">
+        <div className="col-span-2 flex min-w-0 items-center gap-1 self-center text-left tabular-nums min-[360px]:col-span-1 min-[360px]:block min-[360px]:text-center">
           {time.start ? (
             <>
               <strong className="block text-sm font-black leading-tight text-purple-800 sm:text-lg">{time.start}</strong>
               {time.end ? (
-                <span className="mt-1 block text-[10px] font-bold leading-tight text-slate-500 sm:text-xs">
+                <span className="block text-[10px] font-bold leading-tight min-[360px]:mt-1 text-slate-500 sm:text-xs">
                   – {time.end}
                 </span>
               ) : null}
@@ -52,7 +52,7 @@ export default function TodayScheduleRow({
           )}
         </div>
 
-        <div className="relative hidden min-[360px]:block h-[5.1rem] min-w-0 overflow-hidden rounded-xl bg-purple-50 ring-1 ring-slate-100 sm:h-[5.75rem]">
+        <div className="relative h-[5.1rem] min-w-0 overflow-hidden rounded-xl bg-purple-50 ring-1 ring-slate-100 sm:h-[5.75rem]">
           <ResilientEventImage
             src={event.image}
             alt={event.title}

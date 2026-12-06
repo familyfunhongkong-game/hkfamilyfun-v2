@@ -1628,7 +1628,7 @@ export default function PublicEventsSearchClient({
           </div>
 
           {specificDate && <div className="mt-3 flex items-center gap-2 text-sm text-violet-800"><span>{specificDate}</span><button type="button" onClick={()=>setSpecificDate("")} className="rounded-lg border px-3 py-2">{uiText(locale,"取消指定日期","取消指定日期","Clear date")}</button></div>}
-          <button type="button" aria-expanded={showAdvanced} aria-controls="advanced-filters" onClick={()=>setShowAdvanced(v=>!v)} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700"><SlidersHorizontal size={17}/>{uiText(locale,"更多篩選","更多筛选","More filters")}</button>
+          <button type="button" aria-expanded={showAdvanced} aria-controls="advanced-filters" onClick={()=>setShowAdvanced(v=>!v)} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 md:hidden"><SlidersHorizontal size={17}/>{uiText(locale,"更多篩選","更多筛选","More filters")}</button>
           <div id="advanced-filters" className={`${showAdvanced?"grid":"hidden"} mt-3 min-w-0 gap-3 md:grid md:grid-cols-3`}>
             <select
               aria-label={uiText(locale,"收費","收费","Price")}
