@@ -28,17 +28,19 @@ export default function PromotionTracker({
   bannerId,
   placement,
   trackClick = false,
+  enabled = true,
   className = "",
   children,
 }: {
   bannerId: string;
   placement: string;
   trackClick?: boolean;
+  enabled?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   useEffect(() => {
-    if (bannerId.startsWith("home-house-fallback")) return;
+    if (!enabled || bannerId.startsWith("home-house-fallback")) return;
 
     const key =
       "hkff:promo:impression:" +
@@ -56,13 +58,13 @@ export default function PromotionTracker({
     }
 
     sendPromotionEvent(bannerId, placement, "impression");
-  }, [bannerId, placement]);
+  }, [bannerId, placement, enabled]);
 
   return (
     <div
       className={className}
       onClick={
-        trackClick && !bannerId.startsWith("home-house-fallback")
+        enabled && trackClick && !bannerId.startsWith("home-house-fallback")
           ? () => sendPromotionEvent(bannerId, placement, "click")
           : undefined
       }
