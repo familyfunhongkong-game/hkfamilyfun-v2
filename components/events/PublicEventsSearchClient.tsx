@@ -3,7 +3,6 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import ResilientEventImage from "@/components/resilient-event-image";
 import ClientPromotionSlot from "@/components/client-promotion-slot";
 import { getClientLocale } from "@/lib/i18n/client";
@@ -33,8 +32,7 @@ type PriceFilter = "all" | "free" | "paid";
 type DateFilter = "all" | "today" | "tomorrow" | "weekend" | "month";
 type SortMode = "recommended" | "date_asc" | "date_desc" | "newest";
 
-const FALLBACK_IMAGE =
-  "https://placehold.co/1200x675/f5f3ff/7c3aed?text=HK+Family+Fun";
+const FALLBACK_IMAGE = "/images/verified-event-placeholder.svg";
 
 const FAVORITES_STORAGE_KEY = "hkff_favorite_event_ids";
 
@@ -102,6 +100,10 @@ function isHttpUrl(value: unknown): boolean {
   return /^https?:\/\//i.test(value.trim());
 }
 
+function isPublicImageUrl(value: string): boolean {
+  return value === FALLBACK_IMAGE || /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(value) || isHttpUrl(value);
+}
+
 function normalizeImageArray(value: unknown): string[] {
   if (!value) return [];
 
@@ -131,7 +133,7 @@ function normalizeImageArray(value: unknown): string[] {
         return "";
       })
       .map((item) => item.trim())
-      .filter((item) => /^https?:\/\//i.test(item));
+      .filter((item) => isPublicImageUrl(item));
   }
 
   if (typeof value === "string") {
@@ -139,7 +141,7 @@ function normalizeImageArray(value: unknown): string[] {
 
     if (!trimmed) return [];
 
-    if (/^https?:\/\//i.test(trimmed)) {
+    if (isPublicImageUrl(trimmed)) {
       return [trimmed];
     }
 
@@ -150,7 +152,7 @@ function normalizeImageArray(value: unknown): string[] {
       return trimmed
         .split(/[,\n，、]/)
         .map((item) => item.trim())
-        .filter((item) => /^https?:\/\//i.test(item));
+        .filter((item) => isPublicImageUrl(item));
     }
   }
 
@@ -163,7 +165,7 @@ function uniqueImages(input: string[]): string[] {
 
   for (const raw of input) {
     const url = raw.trim();
-    if (!/^https?:\/\//i.test(url)) continue;
+    if (!isPublicImageUrl(url)) continue;
 
     const key = url.toLowerCase();
     if (seen.has(key)) continue;
@@ -178,7 +180,7 @@ function uniqueImages(input: string[]): string[] {
 function getGalleryImages(event: EventRecord): GalleryImage[] {
   const cover =
     typeof event.cover_image_url === "string" &&
-    /^https?:\/\//i.test(event.cover_image_url.trim())
+    isPublicImageUrl(event.cover_image_url)
       ? event.cover_image_url.trim()
       : "";
 
@@ -1210,36 +1212,35 @@ export default function PublicEventsSearchClient({
 
     if (initialEvents.length > 0) return;
 
-    const client = supabase;
-    if (!client) {
-      setErrorText("網站暫時未能連接資料庫，請稍後再試。");
-      setLoading(false);
-      return;
-    }
-
-    let cancelled = false;
-
-    void client
-      .from("public_events_i18n")
-      .select("*")
-      .eq("status", "published")
-      .order("start_date", { ascending: true })
-      .then(({ data, error }) => {
-        if (cancelled) return;
-
-        if (error) {
-          setErrorText(error.message || "讀取活動資料失敗。");
-          setEvents([]);
-        } else {
-          setEvents(((data || []) as EventRecord[]).filter(canShowPublic));
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const rows: EventRecord[] = [];
+        let offset = 0;
+        for (;;) {
+          const response = await fetch("/api/public/events/search?limit=100&offset=" + offset, {
+            cache: "no-store", signal: controller.signal,
+          });
+          if (!response.ok) throw new Error("catalogue unavailable");
+          const result = await response.json() as { events: EventRecord[]; nextOffset: number | null };
+          if (!Array.isArray(result.events)) throw new Error("invalid catalogue");
+          rows.push(...result.events);
+          if (result.nextOffset === null) break;
+          if (!Number.isInteger(result.nextOffset) || result.nextOffset <= offset) throw new Error("invalid pagination");
+          offset = result.nextOffset;
         }
-
-        setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+        if (!controller.signal.aborted) {
+          setEvents(rows.filter(canShowPublic));
+          setErrorText("");
+        }
+      } catch {
+        if (!controller.signal.aborted) setErrorText("網站暫時未能更新活動資料，請稍後再試。");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void refresh();
+    return () => controller.abort();
   }, [initialEvents]);
 
   useEffect(() => {
