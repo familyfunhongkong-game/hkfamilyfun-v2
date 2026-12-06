@@ -6,6 +6,7 @@ import { getPublishedEvents } from "@/lib/supabase/events";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
 import PromotionSlot from "@/components/promotion-slot";
+import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
 import PublicEventCard from "@/components/events/PublicEventCard";
 import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
 import {
@@ -33,8 +34,8 @@ export default async function HomePage() {
 
   const [events, homeTopBanners, homeMiddleBanners] = await Promise.all([
     getPublishedEvents(locale),
-    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_top", locale, 1),
-    publicFirstRelease ? Promise.resolve([]) : getActivePromotionBanners("home_middle", locale, 2),
+    getActivePromotionBanners("home_top", locale, publicFirstRelease ? 12 : 1, publicFirstRelease),
+    getActivePromotionBanners("home_middle", locale, publicFirstRelease ? 12 : 2, publicFirstRelease),
   ]);
 
   const latestSorted = [...events].sort(
@@ -180,6 +181,7 @@ export default async function HomePage() {
       </div>}
       {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
 
+      {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeTopBanners} locale={locale} placement="home_top" />}
       <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -250,6 +252,7 @@ export default async function HomePage() {
       </section>
 
       {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
+      {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-3 sm:grid-cols-3">

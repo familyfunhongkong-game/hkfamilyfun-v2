@@ -7,6 +7,7 @@ import { localizedText, type AppLocale } from "@/lib/i18n/config";
 import { getExtraPublicMessages } from "@/lib/i18n/public-extra-messages";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import PublicEventCard from "@/components/events/PublicEventCard";
+import ResilientEventImage from "@/components/resilient-event-image";
 import type { Event } from "@/lib/types";
 import { formatEventAge } from "@/lib/events/age-display";
 import { nextEventOccurrence } from "@/lib/events/recurrence";
@@ -419,7 +420,7 @@ export default function FavoritesPage() {
                   return (
                     <article key={event.id} className="flex items-center gap-3 border-b border-slate-100 p-3 last:border-0 sm:gap-4 sm:p-4">
                       <Link href={"/events/" + event.id} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-purple-50 sm:h-24 sm:w-28">
-                        {event.cover_image_url ? <img src={event.cover_image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-center text-xs font-bold text-purple-500">{t("親子活動", "亲子活动", "Family fun")}</div>}
+                        {event.cover_image_url ? <ResilientEventImage src={event.cover_image_url} alt="" loading="lazy" compactFallback className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-center text-xs font-bold text-purple-500">{t("親子活動", "亲子活动", "Family fun")}</div>}
                       </Link>
                       <div className="min-w-0 flex-1">
                         <Link href={"/events/" + event.id} className="line-clamp-2 text-sm font-black text-slate-900 hover:text-purple-700 sm:text-base">{publicEvent.title}</Link>

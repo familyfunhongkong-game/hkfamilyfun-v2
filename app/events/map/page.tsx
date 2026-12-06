@@ -1212,11 +1212,12 @@ export default function NearbyEventsMapPage() {
                 <div className="absolute bottom-4 left-4 right-4 z-[500] mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur lg:hidden">
                   <div className="flex gap-3">
                     {selectedEvent.cover_image_url ? (
-                      <img
+                      <div className="h-20 w-24 flex-none overflow-hidden rounded-2xl"><ResilientEventImage
                         src={selectedEvent.cover_image_url}
                         alt=""
-                        className="h-20 w-24 flex-none rounded-2xl object-cover"
-                      />
+                        compactFallback
+                        className="h-full w-full object-cover"
+                      /></div>
                     ) : null}
 
                     <div className="min-w-0 flex-1">
