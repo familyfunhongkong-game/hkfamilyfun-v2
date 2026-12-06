@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { publicFirstRelease } from "@/lib/public-first-release";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export async function GET() {
     {
       ok: true,
       service: "hkfamilyfun-v2",
+      releaseMode: publicFirstRelease ? "public-first" : process.env.MAINTENANCE_MODE === "true" ? "maintenance" : "full",
       publicEventCount: count ?? 0,
       samplePublicEventId: data?.[0]?.id || null,
       buildSha: process.env.VERCEL_GIT_COMMIT_SHA || null,
