@@ -7,7 +7,7 @@ const requiredSignals = [
   "event.is_sen_friendly",
   "event.is_indoor",
   "selectedImage?.url",
-  'value === "/images/verified-event-placeholder.svg" || isHttpUrl(value)',
+  'value === "/images/verified-event-placeholder.svg" || /^\\/images\\/ai-event-covers\\/[a-z-]+\\.webp$/.test(value) || isHttpUrl(value)',
   "isPublicEventImageUrl(event.cover_image_url.trim())",
   "if (!isPublicEventImageUrl(url)) continue;",
   "setSelectedImageIndex(index)",

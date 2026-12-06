@@ -1,0 +1,15 @@
+13 first-party AI-generated photographic illustrations, not actual event photographs. Baked-in bilingual labels. Use only when no licensed official photo exists.
+Deploy assets first, then update titles/cover URLs and revision gate atomically; never remove the gate.
+2a883fdf0b47445c25a8c483cbd3adb16691b06b creative-chinese-characters.webp
+f4b094350c99b5854b019ff26c438630f54891d8 cambrian-party.webp
+21a33098b51f117707c3d701370b69016c7b9594 conversing-colours.webp
+347a394d6341a4d87603fea9c6b28a071637a128 black-kites.webp
+224e29c889d88c0ab444aed9a3da5aa6881fbc9a everyday-wonders.webp
+a2dc96dafff6a450d972125d203a65e6e1b05b42 unusual-drawing.webp
+78396449fbad13ad0cdb3a68a9f41881c068020d sea-turtle.webp
+03a428a05050239a443bed05698305f0fd1325ee mini-figures.webp
+2c6d43c8cc2b1a0a0ee2ef63a0dae729885bdf06 nature-palette.webp
+7469ceab194eb46a8c635c6ac31fa75d3e9ba718 marine-biodiversity.webp
+774c02a4f9eec774394993e0b25ed94dbae6d115 ink-bamboo.webp
+e8b9ded6c0c7e123b0d60787ec10e0d9a6c72c2e prehistoric-life.webp
+92963a4324deccf962f1d098a3d4eff25355879b library-storytime.webp
