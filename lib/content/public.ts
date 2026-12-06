@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/client";
+import { publicSupabase } from "@/lib/supabase/public-client";
 import { localizedText, type AppLocale } from "@/lib/i18n/config";
 import { canShowPromotion } from "@/lib/business-model";
 
@@ -164,9 +165,9 @@ export async function getActivePromotionBanners(
   locale: AppLocale,
   limit = 3,
 ): Promise<PublicPromotionBanner[]> {
-  if (!supabase) return [];
+  if (!publicSupabase) return [];
 
-  const { data, error } = await supabase
+  const { data, error } = await publicSupabase
     .from("promo_banners")
     .select(
       "id,placement,headline_tc,headline_sc,headline_en,subheadline_tc,subheadline_sc,subheadline_en,image_url,mobile_image_url,target_url,cta_label_tc,cta_label_sc,cta_label_en,badge_text_tc,badge_text_sc,badge_text_en,sponsor_name,is_paid",
