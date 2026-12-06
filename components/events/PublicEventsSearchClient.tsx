@@ -103,7 +103,7 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 function isPublicImageUrl(value: string): boolean {
-  return value === FALLBACK_IMAGE || /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(value) || isHttpUrl(value);
+  return isCoverCandidate(value);
 }
 
 function normalizeImageArray(value: unknown): string[] {
