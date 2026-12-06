@@ -127,7 +127,8 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # Intentionally public client key, constrained by anonymous RLS. Never use service_role here.
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_w2KLFSsWv5uKFEmUC4ABLA_DvHEAhdX' }}
           NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
           MAINTENANCE_MODE: "true"
         run: npm run build
@@ -135,7 +136,8 @@ jobs:
       - name: Public First actual HTTP and browser smoke (read-only catalogue)
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # Intentionally public client key, constrained by anonymous RLS. Never use service_role here.
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_w2KLFSsWv5uKFEmUC4ABLA_DvHEAhdX' }}
           NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
           MAINTENANCE_MODE: "true"
         run: |
