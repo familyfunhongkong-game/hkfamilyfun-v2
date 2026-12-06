@@ -1,0 +1,31 @@
+-- DISPOSABLE PostgreSQL test fixture only. Never execute on hosted Supabase.
+create role anon nologin;
+create role authenticated nologin;
+create schema auth;
+create schema storage;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+create function public.is_super_admin() returns boolean language sql stable as $$select coalesce(auth.uid()='10000000-0000-4000-8000-000000000001'::uuid,false)$$;
+create table public.events(id uuid primary key,cover_image_url text);
+create table public.event_claim_requests(id uuid primary key,event_id uuid references public.events,claimant_user_id uuid references auth.users,status text);
+create table public.event_claim_image_proposals(id uuid primary key,claim_id uuid references public.event_claim_requests,event_id uuid references public.events,submitted_by uuid references auth.users,image_url text not null,copyright_confirmed boolean not null,status text default 'pending',reviewed_by uuid,reviewed_at timestamptz,review_note text);
+create table storage.objects(bucket_id text not null,name text not null,primary key(bucket_id,name));
+grant usage on schema auth,storage to anon,authenticated;
+grant select on public.event_claim_requests to authenticated;
+grant select,insert on public.event_claim_image_proposals to authenticated;
+grant select,insert,update,delete on storage.objects to authenticated;
+grant select on storage.objects to anon;
+alter table public.event_claim_requests enable row level security;
+alter table public.event_claim_image_proposals enable row level security;
+alter table storage.objects enable row level security;
+create policy claim_read on public.event_claim_requests for select to authenticated using(claimant_user_id=auth.uid() or public.is_super_admin());
+create policy proposal_read on public.event_claim_image_proposals for select to authenticated using(submitted_by=auth.uid() or public.is_super_admin());
+create policy proposal_insert on public.event_claim_image_proposals for insert to authenticated with check(submitted_by=auth.uid() and status='pending' and reviewed_by is null and reviewed_at is null and exists(select 1 from public.event_claim_requests c where c.id=claim_id and c.event_id=event_claim_image_proposals.event_id and c.claimant_user_id=auth.uid() and c.status='approved'));
+create policy public_read on storage.objects for select to anon,authenticated using(bucket_id='event-images');
+create policy admin_storage on storage.objects for all to authenticated using(bucket_id='event-images' and public.is_super_admin()) with check(bucket_id='event-images' and public.is_super_admin());
+-- Deliberately broad existing permissive merchant policy proves restrictive policy composition.
+create policy merchant_storage on storage.objects for insert to authenticated with check(bucket_id='event-images');
+insert into auth.users values ('10000000-0000-4000-8000-000000000001'),('20000000-0000-4000-8000-000000000002');
+insert into public.events values ('30000000-0000-4000-8000-000000000003','original');
+insert into public.event_claim_requests values ('40000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000002','approved');
+insert into storage.objects values ('event-claim-images','20000000-0000-4000-8000-000000000002/40000000-0000-4000-8000-000000000004/50000000-0000-4000-8000-000000000005.png');

@@ -8,3 +8,22 @@ const sql = await readFile("docs/CLAIM_IMAGE_BUCKET_PRIVACY_2026_10_28.md", "utf
 assert.ok(sql.includes("event-claim-images"));
 assert.ok(sql.includes("public=false"));
 console.log("[claim-photos-privacy] PASS: pending claim uploads frozen with email review alternative.");
+
+const migration = await readFile("supabase/migrations/20261206115134_claim_image_private_review_publication.sql","utf8");
+const admin = await readFile("app/admin/event-claim-images/page.tsx","utf8");
+const approval = migration.split("create or replace function public.review_event_claim_image")[1].split("create or replace function public.begin_claim_image_publication")[0];
+assert.ok(!approval.includes("update public.events"), "approval cannot publish");
+assert.ok(migration.includes("claim proposal initial publication fields"));
+assert.ok(migration.includes("as restrictive for insert to authenticated"));
+assert.ok(migration.includes("p.publication_status='publishing'"));
+assert.ok(migration.includes("publication_token is distinct from p_token"));
+assert.ok(migration.includes("interval '5 minutes'"));
+assert.ok(migration.includes("if v.publication_status='published' then return 'published'"));
+assert.ok(migration.includes("current_cover is distinct from v.approval_cover_url"));
+assert.ok(admin.includes("upsert:false"));
+assert.ok(admin.includes("!x.every((v,i)=>v===y[i])"));
+assert.ok(admin.includes('p_error:message'));
+assert.ok(admin.includes("createSignedUrl(claimPath(p.image_url),600)"));
+assert.ok(admin.includes("批准圖片（不發布）"));
+assert.ok(admin.includes("重新嘗試發布"));
+console.log("[claim-photos-publication] PASS: static separation, immutable copy, retry and privacy contracts.");
