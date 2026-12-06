@@ -7,6 +7,7 @@ import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
 import PromotionSlot from "@/components/promotion-slot";
 import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
+import DiscoveryHome from "@/components/home/DiscoveryHome";
 import PublicEventCard from "@/components/events/PublicEventCard";
 import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
 import {
@@ -37,6 +38,8 @@ export default async function HomePage() {
     getActivePromotionBanners("home_top", locale, publicFirstRelease ? 12 : 1, publicFirstRelease),
     getActivePromotionBanners("home_middle", locale, publicFirstRelease ? 12 : 2, publicFirstRelease),
   ]);
+
+  if (publicFirstRelease) return <DiscoveryHome events={events} top={homeTopBanners} middle={homeMiddleBanners} locale={locale}/>;
 
   const latestSorted = [...events].sort(
     (a, b) => eventTimestamp(b) - eventTimestamp(a),
