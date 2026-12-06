@@ -5,9 +5,11 @@ import PromotionTracker from "@/components/promotion-tracker";
 export default function PromotionSlot({
   banners,
   variant = "default",
+  trackingEnabled = true,
 }: {
   banners: PublicPromotionBanner[];
   variant?: "default" | "horizontal";
+  trackingEnabled?: boolean;
 }) {
   if (!banners.length) return null;
 
@@ -23,6 +25,7 @@ export default function PromotionSlot({
       <div className="grid gap-4 lg:grid-cols-12">
         {banners.map((banner, index) => {
           const isLead = index === 0;
+          const seasonal = banner.id === "home-house-fallback-seasonal";
           const image = banner.imageUrl || banner.mobileImageUrl;
           const isHouseBanner =
             banner.sponsorName === "HK Family Fun" &&
@@ -62,12 +65,15 @@ export default function PromotionSlot({
               ) : (
                 <div
                   className={[
-                    "bg-gradient-to-br from-purple-700 via-fuchsia-600 to-amber-400",
+                    seasonal ? "bg-gradient-to-br from-emerald-950 via-emerald-700 to-red-800" : "bg-gradient-to-br from-purple-700 via-fuchsia-600 to-amber-400",
                     variant === "horizontal"
                       ? "h-44 sm:h-52 lg:h-64"
                       : "h-64 sm:h-72",
                   ].join(" ")}
-                />
+                  aria-hidden="true"
+                >
+                  {seasonal && <div className="flex h-full items-center justify-end gap-6 overflow-hidden px-8 text-6xl sm:text-8xl"><span>✦</span><span>🎄</span><span>✧</span></div>}
+                </div>
               )}
 
               <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent sm:block" />
@@ -113,6 +119,7 @@ export default function PromotionSlot({
               key={banner.id}
               bannerId={banner.id}
               placement={banner.placement}
+              enabled={trackingEnabled}
               trackClick={Boolean(banner.targetUrl)}
               className={columnClass}
             >
