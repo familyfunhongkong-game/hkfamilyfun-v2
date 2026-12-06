@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import ResilientEventImage from "@/components/resilient-event-image";
 import {
   CircleMarker,
   MapContainer,
@@ -379,11 +380,7 @@ export default function EventMapClient({
               ) : (
                 <div className="min-w-[230px] max-w-[290px]">
                   {first.imageUrl ? (
-                    <img
-                      src={first.imageUrl}
-                      alt=""
-                      className="mb-3 h-28 w-full rounded-xl object-cover"
-                    />
+                    <div className="mb-3 h-28 w-full overflow-hidden rounded-xl"><ResilientEventImage src={first.imageUrl} alt={first.title} className="h-full w-full object-cover" /></div>
                   ) : null}
 
                   <strong className="text-sm leading-5">{first.title}</strong>

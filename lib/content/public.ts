@@ -164,10 +164,12 @@ export async function getActivePromotionBanners(
   placement: PromotionPlacement,
   locale: AppLocale,
   limit = 3,
+  anonymousOnly = false,
 ): Promise<PublicPromotionBanner[]> {
-  if (!publicSupabase) return [];
+  const client = anonymousOnly ? publicSupabase : supabase;
+  if (!client) return [];
 
-  const { data, error } = await publicSupabase
+  const { data, error } = await client
     .from("promo_banners")
     .select(
       "id,placement,headline_tc,headline_sc,headline_en,subheadline_tc,subheadline_sc,subheadline_en,image_url,mobile_image_url,target_url,cta_label_tc,cta_label_sc,cta_label_en,badge_text_tc,badge_text_sc,badge_text_en,sponsor_name,is_paid",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import ResilientEventImage from "@/components/resilient-event-image";
+import { verifyCoverImage } from "@/components/events/PublicCoverGate";
 import { getClientLocale } from "@/lib/i18n/client";
 import { localizedText, uiText, type AppLocale } from "@/lib/i18n/config";
 import type { MapBounds, MapEvent } from "./EventMapClient";
@@ -395,7 +396,9 @@ export default function NearbyEventsMapPage() {
         setErrorText(error.message || "讀取活動資料失敗。");
         setEvents([]);
       } else {
-        setEvents((data || []) as EventRecord[]);
+        const candidates=(data||[]) as EventRecord[];
+        const checks=await Promise.all(candidates.map(event=>verifyCoverImage(event.cover_image_url)));
+        setEvents(candidates.filter((_,i)=>checks[i]));
         setFitRequest((value) => value + 1);
       }
 
@@ -1212,11 +1215,12 @@ export default function NearbyEventsMapPage() {
                 <div className="absolute bottom-4 left-4 right-4 z-[500] mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur lg:hidden">
                   <div className="flex gap-3">
                     {selectedEvent.cover_image_url ? (
-                      <img
+                      <div className="h-20 w-24 flex-none overflow-hidden rounded-2xl"><ResilientEventImage
                         src={selectedEvent.cover_image_url}
                         alt=""
-                        className="h-20 w-24 flex-none rounded-2xl object-cover"
-                      />
+                        compactFallback
+                        className="h-full w-full object-cover"
+                      /></div>
                     ) : null}
 
                     <div className="min-w-0 flex-1">
