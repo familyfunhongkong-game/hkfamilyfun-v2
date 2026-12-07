@@ -23,7 +23,7 @@ function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
     <h3 className="mt-1 line-clamp-2 break-words text-sm font-bold leading-5 text-slate-950 sm:text-base">{event.title}</h3>
     <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{dates}</span></p>
     <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="truncate">{event.district}</span></p>
-    <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">{event.price||tr("收費詳情見官網","收费详情见官网","See official pricing")}</p>
+    <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">{event.price||(event.priceType==="free"?tr("免費","免费","Free"):tr("收費詳情見官網","收费详情见官网","See official pricing"))}</p>
    </div>
   </Link>
  </article></PublicCoverGate>
@@ -41,6 +41,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
  const curated=unique([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible]).slice(0,5);
  const lead=curated[0];
+ const heroEvents=curated.slice(0,3);
  const mid=unique(approved(middle)).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,2);
  const displayedIds=new Set([...curated,...mid].map(e=>e.id));
  const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!displayedIds.has(e.id)).slice(0,8);
@@ -70,7 +71,8 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
   {christmasSeason&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><div className="relative overflow-hidden rounded-[var(--hkff-hero-radius)] bg-gradient-to-br from-[#24163D] via-[#6D28D9] to-[#BE185D] p-5 text-white sm:p-8"><span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 text-5xl opacity-20 sm:text-8xl">❄</span><p className="text-sm font-bold text-amber-200">{tr("節日探索","节日探索","Seasonal discovery")}</p><h2 className="relative mt-2 text-2xl font-extrabold sm:text-4xl">{tr("聖誕親子好去處","圣诞亲子好去处","Christmas family outings")}</h2><p className="relative mt-2 text-sm text-white/90">{tr("發掘已公開的節日活動，計劃家庭時光。","发现已公开的节日活动，计划家庭时光。","Explore published seasonal events and plan family time.")}</p><Link href={"/events?q="+encodeURIComponent(tr("聖誕","圣诞","Christmas"))} className="relative mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[var(--hkff-deep)]">{tr("搜尋聖誕活動","搜索圣诞活动","Find Christmas events")}<ArrowUpRight size={16}/></Link></div></section>}
   {!eligible.length&&<section role="status" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{tr("暫未有符合首頁展示條件的活動，請查看活動搜尋頁。","暂未有符合首页展示条件的活动，请查看活动搜索页。","No events currently meet homepage display criteria. Please check the event search page.")}</p></section>}
   {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
-   <PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white">
+   <div tabIndex={0} aria-label={tr("精選推廣，可左右捲動","精选推广，可左右滚动","Featured promotions, scroll horizontally")} className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+   {heroEvents.map((lead)=><div key={lead.id} className="w-full min-w-0 shrink-0 snap-start"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white">
     <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
     <div className="flex min-w-0 flex-col justify-center p-3 sm:p-8">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
@@ -78,12 +80,14 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/80 sm:text-sm">{lead.shortDescription}</p>
      <span className="mt-3 inline-flex self-start items-center gap-1 rounded-full bg-white px-3 py-2 text-xs sm:text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
-   </Link></PublicCoverGate>
+   </Link></PublicCoverGate></div>)}
+   </div>
+   {heroEvents.length>1&&<p className="mt-1 text-center text-xs text-slate-500">{tr("左右滑動查看更多精選推廣","左右滑动查看更多精选推广","Swipe or scroll for more featured promotions")}</p>}
   </section>}
-  {curated.length>1&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8">
+  {curated.length>heroEvents.length&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8">
     <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("精選活動","精选活动","Handpicked events")}</h2><Link href="/events" className="flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div>
     <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-    {curated.slice(1).map(e=><div key={e.id} className="w-[76%] min-w-0 max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none"><HomeCard event={e} locale={locale}/></div>)}
+    {curated.slice(heroEvents.length).map(e=><div key={e.id} className="w-[76%] min-w-0 max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none"><HomeCard event={e} locale={locale}/></div>)}
     </div>
   </section>}
   {mid.length>0&&<section data-editorial-placement="home_middle" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8"><p className="mb-3 flex gap-2 text-sm font-semibold text-[var(--hkff-primary)]"><Sparkles size={18}/>{tr("編輯推介・非付費廣告","编辑推荐・非付费广告","Editorial picks · not paid ads")}</p><div className="grid grid-cols-2 gap-3">{mid.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
