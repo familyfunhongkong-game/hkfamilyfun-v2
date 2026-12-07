@@ -1254,8 +1254,11 @@
     "expectedUpdatedAt": "2026-12-06 22:38:33.52311+00",
     "previousCover": "/images/verified-event-placeholder.svg",
     "visualReview": "photorealistic_ai_candidate",
-    "sourceReview": "pending_exact_source_or_details",
-    "evidence": null,
+    "sourceReview": "core_date_venue_confirmed",
+    "evidence": {
+      "url": "https://www.childrensbookfair.com.hk/tc/Details",
+      "note": "Organizer details confirm Dec 11–13 and AsiaWorld-Expo; official ticket page confirms Hall 5. Online ticket redemption availability must not be assumed."
+    },
     "publication": "not_published",
     "sha256": "8ada7f2a644f68c21218a69315f33480a88af6fd5aa3e4d51cd61323327c884c"
   },
@@ -1272,8 +1275,11 @@
     "expectedUpdatedAt": "2026-12-06 22:38:33.52311+00",
     "previousCover": "/images/verified-event-placeholder.svg",
     "visualReview": "photorealistic_ai_candidate",
-    "sourceReview": "pending_exact_source_or_details",
-    "evidence": null,
+    "sourceReview": "secondary_source_confirmed_primary_pending",
+    "evidence": {
+      "url": "https://www.etnet.com.hk/www/tc/attraction/6120/%E7%B6%A0%E5%9C%A8%E9%BB%83%E5%A4%A7%E4%BB%99%EF%BD%9C%E7%B6%A0%E5%9C%A8%E9%BB%83%E5%A4%A7%E4%BB%99%E5%A4%A7%E5%9E%8B%E5%98%89%E5%B9%B4%E8%8F%AF%E3%80%8C%E5%A1%91%E8%86%A0%E5%BE%AA%E7%92%B0%E7%B7%9A%E3%80%8D",
+      "note": "ETNet event listing confirms December 13; organizer-specific cancellation and availability not independently confirmed."
+    },
     "publication": "not_published",
     "sha256": "8139b941b29b4e3a5d0842fc830574016d0269ef3906bddced1c9fbb96e91c8f"
   },
@@ -1290,8 +1296,11 @@
     "expectedUpdatedAt": "2026-12-07 00:43:36.781833+00",
     "previousCover": "/images/verified-event-placeholder.svg",
     "visualReview": "photorealistic_ai_candidate",
-    "sourceReview": "pending_exact_source_or_details",
-    "evidence": null,
+    "sourceReview": "core_date_venue_confirmed",
+    "evidence": {
+      "url": "https://www.discoverhongkong.com/tc/events/event.id92482.%E8%A5%BF%E4%B9%9D%E5%9C%A3%E8%AF%9E-2026.html",
+      "note": "HKTB confirms Dec 4–Jan 3, 12m tree and festival theme."
+    },
     "publication": "not_published"
   },
   {
