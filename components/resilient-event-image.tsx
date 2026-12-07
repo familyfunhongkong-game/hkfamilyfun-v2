@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { isAiEventCover } from "@/lib/events/cover-gate";
 import EventImageFallback from "@/components/event-image-fallback";
 import { usePublicCoverContext } from "@/components/events/PublicCoverGate";
 
@@ -24,7 +25,7 @@ export default function ResilientEventImage({
   const normalizedSrc = String(src || "").trim();
   const publicCover = usePublicCoverContext();
   const verifiedCover = publicCover?.src === normalizedSrc;
-  const aiIllustration = /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(normalizedSrc);
+  const aiIllustration = isAiEventCover(normalizedSrc);
   const [failedSrc, setFailedSrc] = useState("");
 
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
