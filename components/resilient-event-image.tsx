@@ -35,8 +35,8 @@ export default function ResilientEventImage({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-
+    <div className={`relative h-full w-full overflow-hidden${aiIllustration ? " flex flex-col" : ""}`}>
+      <div className={aiIllustration ? "relative min-h-0 flex-1 overflow-hidden" : "contents"}>
       <img
         key={normalizedSrc}
         src={normalizedSrc}
@@ -51,7 +51,8 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute right-1 top-1 z-30 max-w-[90%] rounded bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold leading-tight text-white sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration · Not an event photo":publicCover?.locale==="zh-Hans"?"AI示意图 · 非活动实景":"AI示意圖 · 非活動實景"}</span>}
+      </div>
+      {aiIllustration && <span data-ai-cover-label="true" className="block shrink-0 bg-white px-2 py-1 text-right text-[10px] font-normal leading-tight text-slate-600 sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration · Not an event photo":publicCover?.locale==="zh-Hans"?"AI示意图 · 非活动实景":"AI示意圖 · 非活動實景"}</span>}
     </div>
   );
 }
