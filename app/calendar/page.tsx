@@ -118,9 +118,9 @@ export default async function CalendarPage({
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <section className="mx-auto max-w-6xl min-w-0 px-2 py-4 sm:px-6 lg:px-8">
-        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-2 sm:p-6">
+    <main className="min-h-screen bg-[var(--hkff-canvas)] text-[var(--hkff-ink)]">
+      <section className="mx-auto w-full max-w-[var(--hkff-content-width)] min-w-0 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="min-w-0 rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white p-2 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-2">
             <Link
               href={`/calendar?month=${shiftMonth(selectedMonth, -1)}`}
@@ -131,7 +131,7 @@ export default async function CalendarPage({
             </Link>
 
             <div className="text-center">
-              <p className="text-sm font-black text-purple-700">{p.calendarTitle}</p>
+              <p className="text-sm font-black text-[var(--hkff-primary)]">{p.calendarTitle}</p>
               <h1 className="mt-1 text-2xl font-black">
                 {locale === "en" ? `${new Intl.DateTimeFormat("en-HK", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1))}` : `${year}年${month}月`}
               </h1>
@@ -152,7 +152,7 @@ export default async function CalendarPage({
           <div className="mb-5 text-center">
             <Link
               href="/calendar"
-              className="rounded-full bg-blue-600 px-5 py-2 text-sm font-black text-white hover:bg-blue-700"
+              className="rounded-full bg-[var(--hkff-primary)] px-5 py-2 text-sm font-black text-white hover:bg-violet-800"
             >
               {p.currentMonth}
             </Link>
@@ -192,9 +192,9 @@ export default async function CalendarPage({
                   <div
                     key={day}
                     className={[
-                      "min-w-0 min-h-[74px] border-b border-r border-slate-100 p-1 text-left hover:bg-purple-50 sm:min-h-[96px] sm:p-2",
+                      "min-w-0 min-h-[74px] border-b border-r border-slate-100 p-1 text-left hover:bg-purple-50 sm:min-h-[108px] sm:p-2",
                       isToday
-                        ? "bg-blue-50"
+                        ? "bg-violet-50"
                         : isRedDay
                           ? "bg-rose-50/50"
                           : "bg-white",
@@ -207,8 +207,8 @@ export default async function CalendarPage({
                         "inline-flex h-8 w-full max-w-8 items-center justify-center rounded-full text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600",
                         isToday
                           ? isRedDay
-                            ? "bg-blue-600 text-white ring-2 ring-rose-400"
-                            : "bg-blue-600 text-white"
+                            ? "bg-[var(--hkff-primary)] text-white ring-2 ring-rose-400"
+                            : "bg-[var(--hkff-primary)] text-white"
                           : isRedDay
                             ? "text-rose-600"
                             : "text-slate-700",
@@ -233,7 +233,7 @@ export default async function CalendarPage({
                             <Link
                               href={`/events?date=${date}`}
                               aria-label={`${date}: ${dayEvents.length - MOBILE_DAY_ICON_LIMIT} more events`}
-                              className="text-[10px] font-black text-purple-700 underline-offset-2 hover:underline"
+                              className="text-[10px] font-black text-[var(--hkff-primary)] underline-offset-2 hover:underline"
                             >
                               +{dayEvents.length - MOBILE_DAY_ICON_LIMIT}
                             </Link>
@@ -248,7 +248,7 @@ export default async function CalendarPage({
                               <Link
                                 href={`/events?date=${date}`}
                                 aria-label={`${date}: ${dayEvents.length - DESKTOP_DAY_ICON_LIMIT} more events`}
-                                className="text-[10px] font-black text-purple-700 underline-offset-2 hover:underline"
+                                className="text-[10px] font-black text-[var(--hkff-primary)] underline-offset-2 hover:underline"
                               >
                                 +{dayEvents.length - DESKTOP_DAY_ICON_LIMIT}
                               </Link>
@@ -312,7 +312,7 @@ export default async function CalendarPage({
         <section className="mt-8">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-black text-purple-700">
+              <p className="text-sm font-black text-[var(--hkff-primary)]">
                 {locale === "en"
                   ? new Intl.DateTimeFormat("en-HK", {
                       month: "long",
@@ -348,7 +348,7 @@ export default async function CalendarPage({
               </p>
               <Link
                 href="/events"
-                className="mt-5 inline-flex rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white"
+                className="mt-5 inline-flex rounded-full bg-[var(--hkff-primary)] px-5 py-3 text-sm font-black text-white"
               >
                 {p.viewAll}
               </Link>
