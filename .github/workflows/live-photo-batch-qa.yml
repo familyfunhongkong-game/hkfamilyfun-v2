@@ -30,7 +30,17 @@ jobs:
             console.log('PASS live photo',x.eventId,x.cover,hash(bytes));
           }
           const r=await req('/api/public/events/search?limit=100');assert.equal(r.status,200);
-          const data=await r.json();assert.ok(data.events.length>0);
+          const data=await r.json();assert.equal(data.events.length,17);
+          assert.equal(health.publicEventCount,17);
+          for(const [id,cover] of [['ef678194-4882-419f-be81-bd1ffee5d438','winter-farm.webp'],['e6a7ad2a-0920-4048-bc42-397749ff8956','discovery-bay-christmas-market.webp']]){
+            const e=data.events.find(e=>e.id===id);assert.ok(e,id);
+            assert.equal(e.cover_image_url,'/images/ai-event-covers/'+cover);
+            const detail=await req('/events/'+id);assert.equal(detail.status,200,id);
+            console.log('PASS new public event and detail',id,cover);
+          }
+          for(const path of new Set(data.events.map(e=>e.cover_image_url))){
+            const cover=await req(path);assert.equal(cover.status,200,path);assert.match(cover.headers.get('content-type'),/image\/webp/i);await cover.arrayBuffer();
+          }
           assert.ok(data.events.every(e=>!/(placeholder|generic|fallback)/i.test(e.cover_image_url)));
           for(const p of ['/member/account','/merchant/login','/community'])assert.equal((await req(p)).status,503,p);
           console.log('PASS held routes and live catalogue',data.events.length);
