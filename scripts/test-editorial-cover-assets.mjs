@@ -6,7 +6,14 @@ const base="http://127.0.0.1:3001";
 const manifest=JSON.parse(await readFile("assets/editorial-cover-source/manifest.json","utf8"));
 const all=await (await fetch(base+"/api/public/events/search?limit=100")).json();
 assert.equal(all.events.length,all.total);
-const paths=[...new Set([...manifest.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
+assert.equal(candidates.length,10);
+const paths=[...new Set([...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
+ const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+ assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
+ assert.doesNotMatch(r.headers.get("content-type")||"",/^image\//,path);
+}
 const thumbs=[];
 for(const path of paths){
  assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
@@ -14,6 +21,8 @@ for(const path of paths){
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
+ const expected=candidates.find(e=>e.cover===path);
+ if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256)assert.equal(createHash("sha256").update(buf).digest("hex"),expected.sha256,path);}
  assert.ok(m.width>=480&&m.height>=250&&m.format==="webp",path);
  const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
  const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
@@ -23,8 +32,9 @@ for(const path of paths){
 assert.equal(manifest.length,71);
 assert.equal(new Set(manifest.map(e=>e.eventId)).size,71);
 assert.equal(new Set(manifest.map(e=>e.cover)).size,59);
+assert.equal(manifest.filter(e=>e.visualStatus==='vector_rejected').length,61);
 assert.ok(manifest.every(e=>e.title&&e.expectedUpdatedAt&&e.review==="private_pending"));
 const cols=4,rows=Math.ceil(thumbs.length/cols);
 await mkdir("qa-screenshots",{recursive:true});
 await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
-console.log("PASS every current public cover and 71 event mappings");
+console.log("PASS current public covers and 10 photo candidates; 61 rejected records remain held");

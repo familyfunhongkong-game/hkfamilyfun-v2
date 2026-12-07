@@ -1,0 +1,2 @@
+# Photo release policy — 2026-12-07
+Founder supersedes vector art approval. Actual event photo with reuse permission first, photorealistic AI illustration clearly labelled when unavailable. Ten photo-style candidates (four existing, six new); 49 vector covers remain rejected. All 71 event mappings remain unpublished. Verify complete official details, image rights/labels, deployed bytes and exact row revision before publication. No production changes in this commit.

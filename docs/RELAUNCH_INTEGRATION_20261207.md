@@ -1,0 +1,3 @@
+# Relaunch integration gate
+
+Combines the already-tested UI and role flows from PR 200 with only the ten photo-style candidate assets from PR 203. All rejected vector sources removed. Production migration 20261207151036 revoked authenticated TRUNCATE on both Community tables; RLS and INSERT preserved. No candidate assignment or public mode switch. Existing review ledger includes official book fair and HKTB Christmas evidence. Sixty-one records remain held for missing suitable cover. A new integrated CI and isolated E2E pass is required before release. Never expose held merchant/member/Community routes in Public First mode.
