@@ -28,8 +28,8 @@ export default function PublicCoverGate({src,locale,children,detail=false}:{src?
     return ()=>{active=false;};
   },[src]);
   if(!isCoverCandidate(src)||result?.src!==src||!result.ok){
-    if(!detail)return null;
     const failed=!isCoverCandidate(src)||(result?.src===src&&!result.ok);
+    if(!detail)return failed ? null : <div role="status" aria-label={locale==="en"?"Loading event image":locale==="zh-Hans"?"正在载入活动图片":"正在載入活動圖片"} className="min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white"><div className="aspect-[16/10] bg-slate-100 motion-safe:animate-pulse"/><div className="space-y-2 p-3"><div className="h-3 w-1/3 rounded bg-slate-100"/><div className="h-4 w-4/5 rounded bg-slate-100"/><div className="h-3 w-1/2 rounded bg-slate-100"/></div></div>;
     return <section className="mx-auto max-w-xl p-8" role="status"><p>{failed?(locale==="en"?"Event temporarily unavailable":locale==="zh-Hans"?"活动暂时未能显示":"活動暫時未能顯示"):(locale==="en"?"Loading event image…":locale==="zh-Hans"?"正在载入活动图片…":"正在載入活動圖片…")}</p>{failed&&<Link href="/events" className="mt-4 inline-block text-purple-700 underline">{locale==="en"?"Back to events":locale==="zh-Hans"?"返回活动列表":"返回活動列表"}</Link>}</section>;
   }
   return <CoverContext.Provider value={{src,locale,fail:()=>setResult({src,ok:false})}}><div className="relative h-full min-w-0">{children}</div></CoverContext.Provider>;
