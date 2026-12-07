@@ -239,7 +239,7 @@ export default function CookiePreferences({ locale }: { locale: AppLocale }) {
         </div>
 
         <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:w-[420px]" aria-label={c.title}>
-          <button type="button" onClick={() => apply("essential")} data-testid="cookie-reject" className={choiceButton}>{c.reject}</button>
+          <button type="button" data-testid="cookie-reject" onClick={() => apply("essential")} className={choiceButton}>{c.reject}</button>
           <button type="button" onClick={() => apply("analytics")} className={choiceButton}>{c.accept}</button>
           {customizing ? (
             <button
