@@ -50,7 +50,7 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-0 right-0 z-30 bg-gradient-to-tl from-black/75 via-black/45 to-transparent pb-1.5 pl-5 pr-2 pt-3 text-right text-[10px] font-normal leading-tight text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)] sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration":publicCover?.locale==="zh-Hans"?"AI 示意图":"AI 示意圖"}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-2 right-2 z-30 text-right text-[11px] font-normal leading-snug tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000,0_0_5px_#000] sm:bottom-3 sm:right-3 sm:text-xs" aria-label={publicCover?.locale==="en"?"AI illustration, not an event photograph":publicCover?.locale==="zh-Hans"?"AI 示意图，并非活动实拍":"AI 示意圖，並非活動實拍"} title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration":publicCover?.locale==="zh-Hans"?"AI 示意图":"AI 示意圖"}</span>}
     </div>
   );
 }
