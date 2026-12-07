@@ -133,6 +133,12 @@ jobs:
           MAINTENANCE_MODE: "true"
         run: npm run build
 
+      - name: Install CJK and emoji fonts for real visual regression
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+          fc-match ":lang=zh-hk"
+
       - name: Public First actual HTTP and browser smoke (read-only catalogue)
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
