@@ -13,13 +13,13 @@ function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
  const href="/events/"+event.id;
  const dates=event.date===event.endDate||!event.endDate?event.date:event.date+" – "+event.endDate;
- return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+ return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white">
   <Link href={href} className="block">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
     <ResilientEventImage src={event.image} alt={event.title} className="h-full w-full object-cover" compactFallback/>
    </div>
    <div className="min-w-0 p-3 sm:p-4">
-    <p className="text-xs font-semibold text-violet-700">{event.category}</p>
+    <p className="text-xs font-semibold text-[var(--hkff-primary)]">{event.category}</p>
     <h3 className="mt-1 line-clamp-2 break-words text-sm font-bold leading-5 text-slate-950 sm:text-base">{event.title}</h3>
     <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{dates}</span></p>
     <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="truncate">{event.district}</span></p>
@@ -42,28 +42,28 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const mid=unique(approved(middle)).filter(e=>e.id!==lead?.id).slice(0,2);
  const links=[
  {href:"/today",label:tr("今日","今日","Today"),icon:Clock3,tone:"bg-amber-50 text-amber-700"},
- {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-violet-700"},
+ {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-[var(--hkff-primary)]"},
  {href:"/events?price=free",label:tr("免費","免费","Free"),icon:Gift,tone:"bg-emerald-50 text-emerald-700"},
  {href:"/events?category=workshop",label:tr("工作坊","工作坊","Workshops"),icon:Palette,tone:"bg-rose-50 text-rose-700"},
  {href:"/events/map",label:tr("地點探索","地点探索","Explore map"),icon:MapPin,tone:"bg-sky-50 text-sky-700"},
  {href:"/events?indoor=true",label:tr("室內活動","室内活动","Indoor"),icon:Trees,tone:"bg-lime-50 text-lime-800"}
  ];
  return <main data-discovery-home className="w-full min-w-0 bg-white text-slate-950">
-  <section className="mx-auto max-w-7xl px-4 pb-5 pt-5 sm:px-6 lg:px-8">
-   <p className="flex items-center gap-1 text-xs font-semibold text-violet-700"><MapPin size={14}/>{tr("香港 · 親子好去處","香港 · 亲子好去处","Hong Kong · Family outings")}</p>
+  <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 pt-5 sm:px-6 lg:px-8">
+   <p className="flex items-center gap-1 text-xs font-semibold text-[var(--hkff-primary)]"><MapPin size={14}/>{tr("香港 · 親子好去處","香港 · 亲子好去处","Hong Kong · Family outings")}</p>
    <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">{tr("今日同小朋友去邊度？","今天和孩子去哪里？","Find your next family adventure")}</h1>
    <p className="mt-1.5 text-sm leading-6 text-slate-600">{tr("發掘適合一家大細的精彩活動。","发现适合全家的精彩活动。","Discover things to do together.")}</p>
    <form action="/events" method="get" className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-white p-2 shadow-sm focus-within:border-violet-600">
     <Search className="ml-2 shrink-0 text-slate-500" size={20}/>
     <input name="q" aria-label={tr("搜尋活動","搜索活动","Search events")} placeholder={tr("搜尋活動、地點或興趣","搜索活动、地点或兴趣","Search events, places or interests")} className="min-w-0 flex-1 bg-transparent px-1 text-base outline-none"/>
-    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-violet-700 px-4 text-sm font-bold text-white">{tr("搜尋","搜索","Search")}</button>
+    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-[var(--hkff-primary)] px-4 text-sm font-bold text-white">{tr("搜尋","搜索","Search")}</button>
    </form>
    <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-6 gap-x-1 gap-y-3">
     {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[10px] font-semibold sm:text-xs text-slate-700"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
    </nav>
   </section>
-  {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-7xl px-4 pb-5 sm:px-6 lg:px-8">
-   <PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl bg-[#24163d] text-white">
+  {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
+   <PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white">
     <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
     <div className="flex min-w-0 flex-col justify-center p-3 sm:p-8">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
@@ -73,14 +73,14 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     </div>
    </Link></PublicCoverGate>
   </section>}
-  {curated.length>1&&<section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("精選活動","精选活动","Handpicked events")}</h2><Link href="/events" className="flex shrink-0 items-center gap-1 text-sm font-bold text-violet-700">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div>
+  {curated.length>1&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8">
+    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("精選活動","精选活动","Handpicked events")}</h2><Link href="/events" className="flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div>
     <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4">
     {curated.slice(1).map(e=><div key={e.id} className="w-[76%] min-w-0 max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none"><HomeCard event={e} locale={locale}/></div>)}
     </div>
   </section>}
-  {mid.length>0&&<section data-editorial-placement="home_middle" className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8"><p className="mb-3 flex gap-2 text-sm font-semibold text-violet-700"><Sparkles size={18}/>{tr("編輯推介・非付費廣告","编辑推荐・非付费广告","Editorial picks · not paid ads")}</p><div className="grid grid-cols-2 gap-3">{mid.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
-  {latest.length>0&&<section className="mx-auto max-w-7xl border-t border-slate-100 px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("探索更多活動","探索更多活动","Explore more events")}</h2><Link href="/events" className="flex shrink-0 items-center text-sm font-bold text-violet-700">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div><div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">{latest.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
-  <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8"><Link href="/events" className="block rounded-xl border border-violet-200 py-3 text-center text-sm font-bold text-violet-700">{tr("搜尋所有已公開活動","搜索所有已公开活动","Browse all published events")}</Link><p className="mt-3 text-center text-xs leading-5 text-slate-500">{tr("活動安排以主辦方最新公布為準。","活动安排以主办方最新公布为准。","Check the organizer for current arrangements.")}</p></section>
+  {mid.length>0&&<section data-editorial-placement="home_middle" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8"><p className="mb-3 flex gap-2 text-sm font-semibold text-[var(--hkff-primary)]"><Sparkles size={18}/>{tr("編輯推介・非付費廣告","编辑推荐・非付费广告","Editorial picks · not paid ads")}</p><div className="grid grid-cols-2 gap-3">{mid.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
+  {latest.length>0&&<section className="mx-auto max-w-[var(--hkff-content-width)] border-t border-slate-100 px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("探索更多活動","探索更多活动","Explore more events")}</h2><Link href="/events" className="flex shrink-0 items-center text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div><div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">{latest.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
+  <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-8 sm:px-6 lg:px-8"><Link href="/events" className="block rounded-xl border border-violet-200 py-3 text-center text-sm font-bold text-[var(--hkff-primary)]">{tr("搜尋所有已公開活動","搜索所有已公开活动","Browse all published events")}</Link><p className="mt-3 text-center text-xs leading-5 text-slate-500">{tr("活動安排以主辦方最新公布為準。","活动安排以主办方最新公布为准。","Check the organizer for current arrangements.")}</p></section>
  </main>;
 }
