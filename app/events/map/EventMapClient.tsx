@@ -90,13 +90,14 @@ function FitMap({
     }
 
     if (points.length === 1) {
-      map.setView(points[0], 14);
+      map.setView(points[0], 14, { animate: false });
       return;
     }
 
     map.fitBounds(points as LatLngBoundsExpression, {
       padding: [48, 48],
       maxZoom: 14,
+      animate: false,
     });
   }, [enabled, fitRequest, map]);
 

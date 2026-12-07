@@ -121,9 +121,13 @@ try{
  if(merchantId){await clean("merchant notifications",()=>seed.from("platform_notifications").delete().eq("merchant_id",merchantId));await clean("orders",()=>seed.from("merchant_advertising_orders").delete().eq("merchant_id",merchantId));}
  if(storagePath)await clean("storage",()=>seed.storage.from("event-images").remove([storagePath]));
  if(eventId)await clean("event",()=>seed.from("events").delete().eq("id",eventId));
- if(merchantId){await clean("history",()=>seed.from("merchant_change_history").delete().eq("merchant_id",merchantId));await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));await clean("remaining history",()=>seed.from("merchant_change_history").delete().eq("entity_id",merchantId));}
- if(eventId)await clean("remaining event history",()=>seed.from("merchant_change_history").delete().eq("entity_id",eventId));
+ if(merchantId)await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));
+ // Audit history is intentionally append-only, even to the service API. Never weaken it for tests.
+ // Synthetic audit entries retain the QA tag and no real customer information.
+ if(merchantId){const denied=await seed.from("merchant_change_history").delete().eq("merchant_id",merchantId);if(!denied.error||denied.error.code!=="42501")cleanupErrors.push("Expected append-only audit permission denial");else pass("append-only synthetic audit retained");}
  if(ids.length){await clean("actors",()=>seed.from("platform_notifications").delete().in("actor_user_id",ids));await clean("admin membership",()=>seed.from("admin_users").delete().in("user_id",ids));await clean("profiles",()=>seed.from("profiles").delete().in("id",ids));}
  for(const id of ids)await clean("auth user",()=>seed.auth.admin.deleteUser(id));
- assert.equal(cleanupErrors.length,0,cleanupErrors.join("; "));pass("isolated fixture cleanup");
+ if(eventId){const r=ok(await seed.from("events").select("id").eq("id",eventId),"verify event cleanup");assert.equal(r.length,0);}
+ if(merchantId){const r=ok(await seed.from("merchants").select("id").eq("id",merchantId),"verify merchant cleanup");assert.equal(r.length,0);const o=ok(await seed.from("merchant_advertising_orders").select("id").eq("merchant_id",merchantId),"verify order cleanup");assert.equal(o.length,0);}
+ assert.equal(cleanupErrors.length,0,cleanupErrors.join("; "));pass("isolated operational fixture cleanup; synthetic audit preserved");
 }
