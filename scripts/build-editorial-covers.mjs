@@ -4,7 +4,10 @@ import {resolve,dirname} from "node:path";
 import sharp from "sharp";
 const root=process.cwd();
 const manifest=JSON.parse(await readFile("assets/editorial-cover-source/manifest.json","utf8"));
+const seen=new Set();
 for(const entry of manifest){
+ if(seen.has(entry.cover))continue;
+ seen.add(entry.cover);
  const out=resolve(root,"public"+entry.cover);
  if(entry.source){
   await mkdir(dirname(out),{recursive:true});

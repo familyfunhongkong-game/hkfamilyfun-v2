@@ -20,8 +20,11 @@ for(const path of paths){
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
  console.log("PASS served cover",path,m.width,m.height,createHash("sha256").update(buf).digest("hex").slice(0,12));
 }
-assert.equal(manifest.length,10);
+assert.equal(manifest.length,71);
+assert.equal(new Set(manifest.map(e=>e.eventId)).size,71);
+assert.equal(new Set(manifest.map(e=>e.cover)).size,59);
+assert.ok(manifest.every(e=>e.title&&e.expectedUpdatedAt&&e.review==="private_pending"));
 const cols=4,rows=Math.ceil(thumbs.length/cols);
 await mkdir("qa-screenshots",{recursive:true});
 await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
-console.log("PASS every current public cover and 10 private review candidates");
+console.log("PASS every current public cover and 71 event mappings");
