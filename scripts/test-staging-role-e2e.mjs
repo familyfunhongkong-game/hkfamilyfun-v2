@@ -15,7 +15,7 @@ const client=(k=key)=>createClient(url,k,{auth:{persistSession:false,autoRefresh
 const seed=client(service), anon=client();
 const tag="HKFF-QA-"+randomUUID().slice(0,12), password="Qz9!"+randomUUID();
 const ids=[], sessions=[], cleanupErrors=[];
-let merchantId,eventId,storagePath,chrome,socket,profile,bannerId,communityId,communityStoragePath;
+let merchantId,eventId,storagePath,chrome,socket,profile,bannerId,communityId,adminClient;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(r,label)=>{if(r.error)throw Error(label+": "+r.error.message);return r.data;};
 const pass=label=>console.log("PASS "+label);
@@ -35,7 +35,7 @@ async function user(role,metadata={},confirm=false){
 try{
  for(let i=0;i<100;i++){try{if((await fetch(base+"/login")).ok)break;}catch{}await sleep(300);}
  const member=await user("member",{account_type:"member",display_name:tag},true);
- const admin=await user("admin",{account_type:"member",display_name:tag});
+ const admin=await user("admin",{account_type:"member",display_name:tag});adminClient=admin.c;
  ok(await seed.from("admin_users").insert({user_id:admin.id,email:admin.email,role:"admin",status:"active"}),"seed authorized admin");
  assert.equal(ok(await admin.c.rpc("is_platform_admin"),"admin permission"),true);
  assert.equal(ok(await member.c.rpc("is_platform_admin"),"member permission"),false);pass("real role isolation");
@@ -172,11 +172,13 @@ try{
 }finally{
  socket?.close();chrome?.kill();if(profile)await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
  async function clean(label,fn){try{ok(await fn(),label);}catch(e){cleanupErrors.push(label+": "+e.message);}}
+ // Delete the exact synthetic banner using its authorized Admin session, not the deliberately restricted service API.
+ if(bannerId)await clean("banner",async()=>{assert.ok(adminClient);const result=await adminClient.from("promo_banners").delete().eq("id",bannerId).eq("internal_name",tag).select("id");if(!result.error)assert.equal(result.data.length,1,"banner cleanup affected exactly one fixture");return result;});
  for(const s of sessions)await s.auth.signOut().catch(()=>{});
  if(ids.length)await clean("saved",()=>seed.from("user_saved_events").delete().in("user_id",ids));
  if(eventId)await clean("event notifications",()=>seed.from("platform_notifications").delete().eq("event_id",eventId));
  if(merchantId){await clean("merchant notifications",()=>seed.from("platform_notifications").delete().eq("merchant_id",merchantId));await clean("orders",()=>seed.from("merchant_advertising_orders").delete().eq("merchant_id",merchantId));}
- if(bannerId)await clean("banner",()=>seed.from("promo_banners").delete().eq("id",bannerId));
+
  if(storagePath)await clean("storage",()=>seed.storage.from("event-images").remove([storagePath]));
  if(eventId)await clean("event",()=>seed.from("events").delete().eq("id",eventId));
  if(merchantId)await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));
