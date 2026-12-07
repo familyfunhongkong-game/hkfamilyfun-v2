@@ -52,7 +52,7 @@ export default function LanguageSwitcher({
           disabled={busy}
           aria-pressed={item === locale}
           className={[
-            "min-w-9 rounded-full px-2.5 py-1.5 text-xs font-black transition",
+            "min-h-10 min-w-8 rounded-full px-2 py-1.5 text-xs font-black transition",
             item === locale
               ? "bg-slate-950 text-white"
               : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",

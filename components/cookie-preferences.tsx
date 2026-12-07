@@ -195,6 +195,7 @@ export default function CookiePreferences({ locale }: { locale: AppLocale }) {
       role="region"
       ref={bannerRef}
       aria-label={c.title}
+      data-testid="cookie-banner"
       className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[90] mx-auto max-w-6xl rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-[0_10px_45px_rgba(15,23,42,0.2)] sm:inset-x-5 sm:p-5 lg:bottom-5"
     >
       {confirmed ? (
@@ -238,7 +239,7 @@ export default function CookiePreferences({ locale }: { locale: AppLocale }) {
         </div>
 
         <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:w-[420px]" aria-label={c.title}>
-          <button type="button" onClick={() => apply("essential")} className={choiceButton}>{c.reject}</button>
+          <button type="button" data-testid="cookie-reject" onClick={() => apply("essential")} className={choiceButton}>{c.reject}</button>
           <button type="button" onClick={() => apply("analytics")} className={choiceButton}>{c.accept}</button>
           {customizing ? (
             <button

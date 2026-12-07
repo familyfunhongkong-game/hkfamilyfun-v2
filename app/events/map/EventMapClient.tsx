@@ -90,13 +90,14 @@ function FitMap({
     }
 
     if (points.length === 1) {
-      map.setView(points[0], 14);
+      map.setView(points[0], 14, { animate: false });
       return;
     }
 
     map.fitBounds(points as LatLngBoundsExpression, {
       padding: [48, 48],
       maxZoom: 14,
+      animate: false,
     });
   }, [enabled, fitRequest, map]);
 
@@ -259,6 +260,7 @@ export default function EventMapClient({
           <CircleMarker
             key={group.key}
             center={[group.latitude, group.longitude]}
+            className="hkff-event-map-marker"
             radius={selected ? 14 : multiple ? 12 : 9}
             eventHandlers={{
               click: () => {

@@ -10,6 +10,7 @@ export default function LoginPage() {
           家長瀏覽及搜尋活動目前毋須登入。商戶／活動主辦方請使用 Merchant Portal。
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/member/account" className="rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white">會員登入／註冊</Link>
           <Link
             href="/merchant/login"
             className="rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white"

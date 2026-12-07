@@ -1,0 +1,48 @@
+name: Private staging role E2E
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hkff-isolated-stage-role-tests
+  cancel-in-progress: false
+jobs:
+  role-e2e:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "false"
+      MAINTENANCE_MODE: "true"
+      RESEND_API_KEY: ""
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Require dedicated staging credentials
+        env:
+          HKFF_STAGING_SERVICE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "Missing staging anon key"; exit 1; }
+          test -n "$HKFF_STAGING_SERVICE_KEY" || { echo "Missing staging service key"; exit 1; }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build only in disposable staging checkout
+        run: |
+          sed -i 's/uiyrbqqvgnfhfdhedmav/gwoiocllrgdwuxzibcuu/' lib/supabase-project-identity.ts
+          npm run build
+      - name: Test real Auth, browser logins, merchant approval, event and bookmark lifecycle
+        env:
+          HKFF_STAGING_SERVICE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          env -u HKFF_STAGING_SERVICE_KEY npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/stage.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          node scripts/test-staging-role-e2e.mjs

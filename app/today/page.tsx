@@ -82,20 +82,20 @@ export default async function TodayPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 pb-24 text-slate-950 sm:pb-10">
-      <section className="border-b border-purple-100 bg-gradient-to-r from-purple-700 via-fuchsia-600 to-blue-700 text-white">
-        <div className="mx-auto max-w-4xl px-4 py-7 sm:px-6 sm:py-9">
+      <section className="border-b border-slate-100 bg-white text-slate-950">
+        <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-7">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-black tracking-wide text-white/85">{p.todayKicker} · Hong Kong</p>
+              <p className="text-xs font-black tracking-wide text-violet-700">{p.todayKicker} · Hong Kong</p>
               <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{p.todayTitle}</h1>
-              <p className="mt-2 text-sm font-medium text-white/90">{displayDate}</p>
+              <p className="mt-2 text-sm font-medium text-slate-600">{displayDate}</p>
             </div>
-            <div className="shrink-0 rounded-2xl border border-white/25 bg-white/15 px-4 py-3 text-center">
-              <p className="text-2xl font-black tabular-nums sm:text-3xl">{todayEvents.length}</p>
-              <p className="text-[11px] font-semibold text-white/90">{p.todayCount}</p>
+            <div className="shrink-0 rounded-2xl border border-violet-100 bg-violet-50 px-4 py-3 text-center">
+              <p className="text-2xl font-extrabold tabular-nums text-violet-800 sm:text-3xl">{todayEvents.length}</p>
+              <p className="text-[11px] font-semibold text-slate-600">{p.todayCount}</p>
             </div>
           </div>
-          <p className="mt-3 max-w-2xl text-xs leading-5 text-white/90 sm:text-sm">
+          <p className="mt-3 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
             {translated(locale,
               "由早到晚按活動開始時間排序，揀啱時間再按活動查看詳情及報名。",
               "由早到晚按活动开始时间排序，选好时间再点击查看详情及报名。",

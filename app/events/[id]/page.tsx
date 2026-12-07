@@ -2,7 +2,6 @@
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 
-
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -1147,7 +1146,7 @@ export default function PublicEventDetailPage() {
 
   return (
     <PublicCoverGate src={event.cover_image_url} locale={locale} detail>
-    <main className="min-h-screen bg-slate-50 pb-28 lg:pb-0">
+    <main data-event-detail className="min-h-screen min-w-0 bg-slate-50 pb-24 lg:pb-0">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1263,7 +1262,7 @@ export default function PublicEventDetailPage() {
               ) : null}
             </div>
 
-            <aside className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-5">
+            <aside className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 lg:sticky lg:top-24">
               <div className="flex flex-wrap gap-2">
                 <Badge tone="purple">{categoryLabel}</Badge>
                 {isSenFriendly ? <Badge tone="rose">SEN 友善</Badge> : null}
@@ -1272,7 +1271,7 @@ export default function PublicEventDetailPage() {
                 ) : null}
               </div>
 
-              <h1 className="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-950 lg:text-[2.15rem]">
+              <h1 className="mt-3 break-words text-2xl font-extrabold leading-tight tracking-tight text-slate-950 lg:text-[2.15rem]">
                 {title}
               </h1>
 
@@ -1683,7 +1682,7 @@ export default function PublicEventDetailPage() {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-12px_30px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
+      <div data-detail-actions className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-2xl items-center gap-2">
           <button
             type="button"

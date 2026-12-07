@@ -119,12 +119,12 @@ export default async function CalendarPage({
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-5 flex items-center justify-between gap-4">
+      <section className="mx-auto max-w-6xl min-w-0 px-2 py-4 sm:px-6 lg:px-8">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-2 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <Link
               href={`/calendar?month=${shiftMonth(selectedMonth, -1)}`}
-              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-black hover:bg-slate-50"
+              className="min-h-11 min-w-11 shrink-0 rounded-full border border-slate-200 px-3 py-2 text-sm font-black hover:bg-slate-50"
               aria-label={p.previousMonth}
             >
               ‹
@@ -142,7 +142,7 @@ export default async function CalendarPage({
 
             <Link
               href={`/calendar?month=${shiftMonth(selectedMonth, 1)}`}
-              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-black hover:bg-slate-50"
+              className="min-h-11 min-w-11 shrink-0 rounded-full border border-slate-200 px-3 py-2 text-sm font-black hover:bg-slate-50"
               aria-label={p.nextMonth}
             >
               ›
@@ -158,11 +158,11 @@ export default async function CalendarPage({
             </Link>
           </div>
 
-          <div className="grid grid-cols-7 border-l border-t border-slate-100 text-center text-sm">
+          <div className="grid min-w-0 grid-cols-7 border-l border-t border-slate-100 text-center text-sm">
             {(locale === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["日", "一", "二", "三", "四", "五", "六"]).map((day) => (
               <div
                 key={day}
-                className="border-b border-r border-slate-100 bg-slate-50 px-2 py-3 font-black text-slate-500"
+                className="border-b border-r border-slate-100 bg-slate-50 px-0.5 py-2 font-semibold sm:px-2 text-slate-500"
               >
                 {day}
               </div>
@@ -192,7 +192,7 @@ export default async function CalendarPage({
                   <div
                     key={day}
                     className={[
-                      "min-h-[74px] border-b border-r border-slate-100 p-1 text-left hover:bg-purple-50 sm:min-h-[96px] sm:p-2",
+                      "min-w-0 min-h-[74px] border-b border-r border-slate-100 p-1 text-left hover:bg-purple-50 sm:min-h-[96px] sm:p-2",
                       isToday
                         ? "bg-blue-50"
                         : isRedDay
@@ -204,7 +204,7 @@ export default async function CalendarPage({
                       href={`/events?date=${date}`}
                       aria-label={`${date} — ${dayEvents.length} ${p.eventsUnit}`}
                       className={[
-                        "inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600",
+                        "inline-flex h-8 w-full max-w-8 items-center justify-center rounded-full text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-600",
                         isToday
                           ? isRedDay
                             ? "bg-blue-600 text-white ring-2 ring-rose-400"

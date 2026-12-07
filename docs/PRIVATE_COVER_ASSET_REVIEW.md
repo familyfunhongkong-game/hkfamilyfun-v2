@@ -1,0 +1,3 @@
+# Private catalogue cover review
+
+Snapshot: 71 production event revisions with missing/generic covers; 59 distinct thematic illustration files, 49 newly authored vector scenes and 10 retained candidate assets. Recurring sessions or identical storytelling/poetry programmes share illustrations. Titles, venues, source URLs, dates, IDs and expected updated_at are preserved in the manifest. Art is illustrative, not an official photograph. The manifest is a review queue, not a fact-check or publication approval. Production covers and revision allowlist are unchanged; do not assign assets before deployment and visual/content review. Build compiles owned vector artwork into WebP. HTTP CI verifies every path and produces a contact sheet.

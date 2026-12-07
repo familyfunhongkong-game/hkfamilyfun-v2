@@ -26,9 +26,9 @@ export default function ResilientEventImage({
   const verifiedCover = publicCover?.src === normalizedSrc;
   const aiIllustration = /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(normalizedSrc);
   const [failedSrc, setFailedSrc] = useState("");
-  const [loadedSrc, setLoadedSrc] = useState("");
+
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
-  const imageLoaded = !imageFailed && (verifiedCover || loadedSrc === normalizedSrc);
+
 
   if (imageFailed) {
     return publicCover ? null : <EventImageFallback compact={compactFallback} />;
@@ -36,25 +36,22 @@ export default function ResilientEventImage({
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      {!publicCover && <div className="absolute inset-0 z-0"><EventImageFallback compact={compactFallback} /></div>}
+
       <img
         key={normalizedSrc}
         src={normalizedSrc}
-        alt={imageLoaded ? (aiIllustration ? alt + " — AI illustration, not an event photograph" : alt) : ""}
-        aria-hidden={!imageLoaded}
+        alt={aiIllustration ? alt + " — AI illustration, not an event photograph" : alt}
         loading={loading}
         fetchPriority={fetchPriority}
         decoding="async"
         className={[
-          "relative z-10 transition-opacity duration-150",
-          imageLoaded ? "opacity-100" : "opacity-0",
+          "relative z-10 block",
           className || "",
         ].join(" ")}
         style={style}
-        onLoad={() => setLoadedSrc(normalizedSrc)}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && imageLoaded && <span data-ai-cover-label="true" className="pointer-events-none absolute right-1 top-1 z-30 max-w-[90%] rounded bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold leading-tight text-white sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration · Not an event photo":publicCover?.locale==="zh-Hans"?"AI示意图 · 非活动实景":"AI示意圖 · 非活動實景"}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute right-1 top-1 z-30 max-w-[90%] rounded bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold leading-tight text-white sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration · Not an event photo":publicCover?.locale==="zh-Hans"?"AI示意图 · 非活动实景":"AI示意圖 · 非活動實景"}</span>}
     </div>
   );
 }

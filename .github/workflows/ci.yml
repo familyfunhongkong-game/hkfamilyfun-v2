@@ -133,6 +133,15 @@ jobs:
           MAINTENANCE_MODE: "true"
         run: npm run build
 
+      - name: Install CJK and emoji fonts for real visual regression
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-color-emoji
+          fc-match ":lang=zh-hk"
+
+      - name: Verify known venue coordinate mapping without overwriting coordinates
+        run: node --experimental-strip-types scripts/test-verified-venue-coordinates.mjs
+
       - name: Public First actual HTTP and browser smoke (read-only catalogue)
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
@@ -146,4 +155,15 @@ jobs:
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
           node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+          node scripts/test-editorial-cover-assets.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+          node scripts/test-discovery-responsive.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+
+      - name: Save private QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-responsive-screenshots
+          path: qa-screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
 

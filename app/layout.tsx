@@ -85,9 +85,9 @@ const parentLinks = [
 function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServerLocale>>; m: ReturnType<typeof getMessages> }) {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-7 lg:py-4">
-        <Link href="/" className="flex shrink-0 items-center gap-3 overflow-visible">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-visible">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:px-7 lg:py-4">
+        <Link href="/" className="flex min-w-0 flex-1 items-center gap-2 overflow-visible lg:flex-none">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible sm:h-14 sm:w-14">
             <Image
               src="/api/brand/family-fun-logo"
               alt="HK Family Fun"
@@ -96,14 +96,14 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
               priority
               unoptimized
               sizes="56px"
-              className="h-14 w-14 shrink-0 object-contain object-center"
+              className="h-10 w-10 shrink-0 object-contain object-center sm:h-14 sm:w-14"
             />
           </span>
-          <span className="shrink-0">
-            <span className="block whitespace-nowrap text-base font-black leading-tight text-slate-950 sm:text-lg">
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-extrabold leading-tight text-slate-950 sm:text-lg">
               HK Family Fun
             </span>
-            <span className="block text-xs text-slate-500">
+            <span className="block truncate text-[11px] text-slate-500">
               {m.platformSubtitle}
             </span>
           </span>
@@ -155,7 +155,6 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
             </div>
           </details>
           </>}
-          {publicFirstRelease && <Link href="/admin/login" className="hidden text-xs font-semibold text-slate-500 md:inline">Admin</Link>}
           <LanguageSwitcher locale={locale} label={m.language} />
         </div>
       </div>
