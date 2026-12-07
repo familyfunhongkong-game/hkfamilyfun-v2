@@ -727,7 +727,7 @@ function Badge({
             ? "bg-rose-50 text-rose-700 ring-rose-100"
             : tone === "slate"
               ? "bg-slate-100 text-slate-700 ring-slate-200"
-              : "bg-purple-50 text-purple-700 ring-purple-100";
+              : "bg-purple-50 text-[var(--hkff-primary)] ring-purple-100";
 
   return (
     <span
@@ -943,8 +943,8 @@ function EventCard({
 
   return (
     <PublicCoverGate src={event.cover_image_url} locale={locale}>
-    <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
-      <div className="relative isolate aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
+    <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
+      <div className="relative isolate aspect-[16/10] overflow-hidden bg-slate-100">
         <Link data-event-cover-link href={`/events/${event.id}`} className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600" aria-label={`${m.details}: ${title}`}>
         <ResilientEventImage
           src={isFallback ? null : hero}
@@ -957,7 +957,7 @@ function EventCard({
         </Link>
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[82%] flex-wrap gap-2">
-          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-black text-purple-700 shadow-sm backdrop-blur">
+          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-black text-[var(--hkff-primary)] shadow-sm backdrop-blur">
             {category}
           </span>
           <span
@@ -972,7 +972,7 @@ function EventCard({
           </span>
           {event.is_sen_friendly ? (
             <span className="rounded-full bg-fuchsia-100/95 px-3 py-1 text-xs font-black text-fuchsia-800 shadow-sm backdrop-blur">
-              SEN 友善
+              {uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}
             </span>
           ) : null}
           {event.is_indoor ? (
@@ -1028,7 +1028,7 @@ function EventCard({
               ›
             </button>
 
-            <div className="absolute bottom-3 right-3 z-20 flex gap-1 rounded-full bg-white/90 px-2 py-1 shadow-sm backdrop-blur">
+            <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1 rounded-full bg-white/90 px-2 py-1 shadow-sm backdrop-blur">
               {images.slice(0, 5).map((image, index) => (
                 <button
                   key={`${image.url}-${index}`}
@@ -1037,7 +1037,7 @@ function EventCard({
                   className={[
                     "h-2 w-2 rounded-full transition",
                     safeActiveIndex === index
-                      ? "bg-purple-700"
+                      ? "bg-[var(--hkff-primary)]"
                       : "bg-slate-300 hover:bg-slate-400",
                   ].join(" ")}
                   aria-label={`切換到圖片 ${index + 1}`}
@@ -1110,7 +1110,7 @@ function EventCard({
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href={`/events/${event.id}`}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl bg-purple-700 px-3 py-2.5 text-xs font-black text-white hover:bg-purple-800 sm:text-sm"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--hkff-primary)] px-3 py-2.5 text-xs font-black text-white hover:bg-purple-800 sm:text-sm"
               >
                 {m.details}
               </Link>
@@ -1511,7 +1511,7 @@ export default function PublicEventsSearchClient({
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {publicFirstRelease ? <section className="border-b border-slate-100 bg-white"><div className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><p className="text-xs font-semibold text-violet-700">HK Family Fun</p><h1 className="mt-1 text-[28px] font-extrabold tracking-tight sm:text-4xl">{m.title}</h1><p className="mt-1 text-sm text-slate-600">{uiText(locale,"按日期、地區及興趣搜尋親子活動。","按日期、地区及兴趣搜索亲子活动。","Find family events by date, area and interest.")}</p></div></section> : <section className="border-b border-slate-200 bg-white">
+      {publicFirstRelease ? <section className="border-b border-slate-100 bg-white"><div className="mx-auto max-w-[var(--hkff-content-width)] px-4 py-5 sm:px-6"><p className="text-xs font-semibold text-violet-700">HK Family Fun</p><h1 className="mt-1 text-[28px] font-extrabold tracking-tight sm:text-4xl">{m.title}</h1><p className="mt-1 text-sm text-slate-600">{uiText(locale,"按日期、地區及興趣搜尋親子活動。","按日期、地区及兴趣搜索亲子活动。","Find family events by date, area and interest.")}</p></div></section> : <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-[1500px] px-4 py-8">
           <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
             <div>
@@ -1558,7 +1558,7 @@ export default function PublicEventsSearchClient({
 
       {!publicFirstRelease && <ClientPromotionSlot placement="events_top" locale={locale} limit={2} />}
 
-      <section className="mx-auto max-w-7xl min-w-0 px-3 py-4 sm:px-6">
+      <section className="mx-auto max-w-[var(--hkff-content-width)] min-w-0 px-3 py-4 sm:px-6">
         {!publicFirstRelease && <div className="grid gap-4 md:grid-cols-4">
           <StatCard
             label={m.summaryPublic}
@@ -1620,7 +1620,7 @@ export default function PublicEventsSearchClient({
                 className={[
                   "rounded-full px-4 py-2 text-sm font-black transition",
                   dateFilter === key && !specificDate
-                    ? "bg-purple-700 text-white"
+                    ? "bg-[var(--hkff-primary)] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                 ].join(" ")}
               >
@@ -1723,7 +1723,7 @@ export default function PublicEventsSearchClient({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-5 rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white hover:bg-purple-800"
+              className="mt-5 rounded-full bg-[var(--hkff-primary)] px-5 py-3 text-sm font-black text-white hover:bg-purple-800"
             >
               {m.clearAll}
             </button>
@@ -1731,7 +1731,7 @@ export default function PublicEventsSearchClient({
         ) : null}
 
         {!loading && filteredEvents.length > 0 ? (
-          <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:gap-5 2xl:grid-cols-3">
+          <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:gap-5 xl:grid-cols-3">
             {filteredEvents.map((event) => (
               <EventCard
                 key={event.id}
