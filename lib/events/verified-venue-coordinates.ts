@@ -14,6 +14,6 @@ export function resolveVerifiedVenueCoordinates<T extends {venue_name?:string|nu
  const lat=event.latitude,lon=event.longitude;
  if(lat!=null&&lon!=null&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lon))&&Number(lat)>=22.10&&Number(lat)<=22.60&&Number(lon)>=113.80&&Number(lon)<=114.50)return event;
  const name=(event.venue_name||"").trim();
- const coords=Object.hasOwn(venues,name)?venues[name]:undefined;
+ const coords=Object.prototype.hasOwnProperty.call(venues,name)?venues[name]:undefined;
  return coords?{...event,...coords}:event;
 }
