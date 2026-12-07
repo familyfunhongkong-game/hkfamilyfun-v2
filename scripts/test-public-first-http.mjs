@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import sharp from "sharp";
 const base="http://127.0.0.1:3001";
 const response=async(path,options={})=>{const r=await fetch(base+path,{redirect:"manual",...options,signal:AbortSignal.timeout(30000)});return {status:r.status,text:await r.text(),headers:r.headers}};
 let health;
@@ -28,6 +31,27 @@ assert.ok(home.text.includes('data-editorial-placement="home_top"'));assert.ok(h
 const svg=await response("/images/verified-event-placeholder.svg");assert.equal(svg.status,200);assert.match(svg.headers.get("content-type")||"",/svg/);assert.match(svg.text,/Not an official event photo/);
 for(const path of ["/images/ai-event-covers/creative-chinese-characters.webp","/images/ai-event-covers/cambrian-party.webp","/images/ai-event-covers/conversing-colours.webp","/images/ai-event-covers/black-kites.webp","/images/ai-event-covers/everyday-wonders.webp","/images/ai-event-covers/unusual-drawing.webp","/images/ai-event-covers/sea-turtle.webp","/images/ai-event-covers/mini-figures.webp","/images/ai-event-covers/nature-palette.webp","/images/ai-event-covers/marine-biodiversity.webp","/images/ai-event-covers/ink-bamboo.webp","/images/ai-event-covers/prehistoric-life.webp","/images/ai-event-covers/library-storytime.webp"]){const r=await fetch(base+path);assert.equal(r.status,200,path);assert.match(r.headers.get("content-type")||"",/image\/webp/);const b=Buffer.from(await r.arrayBuffer());assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.toString("ascii",8,12),"WEBP");}
 console.log("PASS: all 13 labelled AI cover assets");
+ // Verify the release-only candidate assets against the built server, not just the repository.
+ const manifest=JSON.parse(await readFile("assets/editorial-cover-source/manifest.json","utf8"));
+ const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
+ assert.equal(candidates.length,10);
+ assert.equal(new Set(candidates.map(e=>e.cover)).size,10);
+ for(const e of candidates){
+   const r=await fetch(base+e.cover,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+   assert.equal(r.status,200,e.cover);assert.match(r.headers.get("content-type")||"",/image\/webp/);
+   const bytes=Buffer.from(await r.arrayBuffer()),local=await readFile("public"+e.cover);
+   assert.equal(createHash("sha256").update(bytes).digest("hex"),createHash("sha256").update(local).digest("hex"),e.cover+" served bytes");
+   if(e.sha256)assert.equal(createHash("sha256").update(bytes).digest("hex"),e.sha256,e.cover+" expected hash");
+   const meta=await sharp(bytes).metadata();assert.ok(meta.width>=480&&meta.height>=250&&meta.format==="webp",e.cover);
+ }
+ const rejected=[...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))];
+ for(const path of rejected){
+   const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+   assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
+   assert.doesNotMatch(r.headers.get("content-type")||"",/^image\//,path);
+ }
+ console.log("PASS: 10 photo-style candidates served as exact WebP bytes; "+rejected.length+" rejected vector routes unavailable");
+
 const sitemap=await response("/sitemap.xml");assert.equal(sitemap.status,200);assert.ok(sitemap.text.includes("/events/"+sample));assert.ok(!sitemap.text.includes("/merchant-join"));assert.ok(!sitemap.text.includes("/tips"));
 const robots=await response("/robots.txt");assert.equal(robots.status,200);assert.ok(robots.text.includes("Allow: /events"));assert.ok(robots.text.includes("Sitemap:"));
 console.log("PASS: generic image and SEO");
