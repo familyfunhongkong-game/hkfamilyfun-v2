@@ -216,7 +216,7 @@ function InfoLine({
   return (
     <div className="flex min-w-0 items-start gap-2.5">
       <span className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-xl ${
-        muted ? "bg-slate-100 text-slate-400" : "bg-purple-50 text-purple-700"
+        muted ? "bg-slate-100 text-slate-400" : "bg-purple-50 text-[var(--hkff-primary)]"
       }`}>
         {icon}
       </span>
@@ -278,11 +278,11 @@ export default function PublicEventCard({
   if (compact) {
     return (
       <PublicCoverGate src={event.image} locale={locale}>
-<article className={`group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md ${className}`}>
-        <div className="grid grid-cols-[112px_minmax(0,1fr)] gap-3 p-3">
+<article className={`group overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md ${className}`}>
+        <div className="grid grid-cols-[104px_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[144px_minmax(0,1fr)] sm:gap-4 sm:p-4">
           <Link
             href={`/events/${event.id}`}
-            className="relative block aspect-square overflow-hidden rounded-xl bg-slate-100"
+            className="relative block aspect-[16/10] self-start overflow-hidden rounded-xl bg-slate-100"
           >
             <ResilientEventImage
               src={event.image}
@@ -299,12 +299,12 @@ export default function PublicEventCard({
 
           <div className="min-w-0">
             <div className="flex flex-wrap gap-1.5">
-              <span className="rounded-full bg-purple-50 px-2 py-1 text-[10px] font-black text-purple-700">
+              <span className="rounded-full bg-purple-50 px-2 py-1 text-[10px] font-black text-[var(--hkff-primary)]">
                 {category}
               </span>
               {event.senFriendly ? (
                 <span className="rounded-full bg-fuchsia-50 px-2 py-1 text-[10px] font-black text-fuchsia-700">
-                  SEN 友善
+                  {text(locale, "SEN 友善", "SEN 友善", "SEN friendly")}
                 </span>
               ) : null}
               {event.indoor ? (
@@ -323,7 +323,7 @@ export default function PublicEventCard({
             <p className="mt-1 line-clamp-1 text-[11px] font-bold text-slate-500">
               {dateText} · {event.time}
             </p>
-            {weeklyLabel ? <p className="mt-1 text-[11px] font-bold text-purple-700">{weeklyLabel}</p> : null}
+            {weeklyLabel ? <p className="mt-1 text-[11px] font-bold text-[var(--hkff-primary)]">{weeklyLabel}</p> : null}
             <p className="mt-1 line-clamp-1 text-[11px] text-slate-500">
               {event.district}
               {!mtrMissing ? ` · ${text(locale, "港鐵", "港铁", "MTR")} ${event.mtrStation}` : ""}
@@ -372,7 +372,7 @@ export default function PublicEventCard({
               </button>
               <Link
                 href={`/events/${event.id}`}
-                className="inline-flex items-center gap-1 text-[11px] font-black text-purple-700"
+                className="inline-flex items-center gap-1 text-[11px] font-black text-[var(--hkff-primary)]"
               >
                 {text(locale, "查看詳情", "查看详情", "View details")}
                 <ArrowUpRight size={12} />
@@ -389,13 +389,13 @@ export default function PublicEventCard({
     <PublicCoverGate src={event.image} locale={locale}>
 <article
       className={`group flex h-full flex-col overflow-hidden border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-purple-200 hover:shadow-xl ${
-        featured ? "rounded-[2rem]" : "rounded-3xl"
+        "rounded-[var(--hkff-card-radius)]"
       } ${className}`}
     >
       <Link
         href={`/events/${event.id}`}
         className={`relative block overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 ${
-          featured ? "aspect-[16/10]" : "aspect-[5/4]"
+          "aspect-[16/10]"
         }`}
       >
         <ResilientEventImage
@@ -403,7 +403,7 @@ export default function PublicEventCard({
           alt={event.title}
           loading="lazy"
           compactFallback
-          className="h-full w-full object-contain transition-transform duration-500"
+          className="h-full w-full object-cover transition-transform duration-500"
           style={coverCropStyle(event)}
         />
 
@@ -411,7 +411,7 @@ export default function PublicEventCard({
 
         <div className="absolute left-3 top-3 flex max-w-[78%] flex-wrap gap-2">
           {featured ? (
-            <span className="rounded-full bg-purple-700 px-3 py-1 text-[11px] font-black text-white shadow-sm">
+            <span className="rounded-full bg-[var(--hkff-primary)] px-3 py-1 text-[11px] font-black text-white shadow-sm">
               {text(locale, "精選推介", "精选推介", "Featured")}
             </span>
           ) : null}
@@ -420,7 +420,7 @@ export default function PublicEventCard({
           </span>
           {event.senFriendly ? (
             <span className="rounded-full bg-fuchsia-100/95 px-3 py-1 text-[11px] font-black text-fuchsia-800 shadow-sm backdrop-blur">
-              SEN 友善
+              {text(locale, "SEN 友善", "SEN 友善", "SEN friendly")}
             </span>
           ) : null}
           {event.indoor ? (
@@ -434,7 +434,7 @@ export default function PublicEventCard({
           {price}
         </span>
 
-        <span className="absolute bottom-3 right-3 rounded-full bg-slate-950/75 px-3 py-1.5 text-[11px] font-black text-white backdrop-blur">
+        <span className="absolute top-3 right-3 rounded-full bg-slate-950/75 px-3 py-1.5 text-[11px] font-black text-white backdrop-blur">
           📍 {event.district}
         </span>
       </Link>
@@ -551,7 +551,7 @@ export default function PublicEventCard({
         <div className="mt-auto grid gap-2 pt-3 sm:grid-cols-2">
           <Link
             href={`/events/${event.id}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-purple-700 px-4 py-3 text-sm font-black text-white transition hover:bg-purple-800"
+            className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[var(--hkff-primary)] px-4 py-3 text-sm font-black text-white transition hover:bg-purple-800"
           >
             {text(locale, "查看詳情", "查看详情", "View details")}
             <ArrowUpRight size={15} />
