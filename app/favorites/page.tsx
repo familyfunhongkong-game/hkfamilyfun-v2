@@ -332,16 +332,16 @@ export default function FavoritesPage() {
   const controlClass = "min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 focus:border-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-100";
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <main className="min-h-screen bg-[var(--hkff-canvas)] text-slate-950">
       <section className="bg-gradient-to-r from-pink-600 to-purple-700 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[var(--hkff-content-width)] px-4 py-9 sm:px-6 lg:px-8">
           <p className="text-sm font-black text-white/80">{m.kicker}</p>
           <h1 className="mt-2 text-3xl font-black sm:text-4xl">{m.title}</h1>
           <p className="mt-3 text-sm leading-6 text-white/85">{m.intro}</p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 py-7 sm:px-6 lg:px-8">
         {errorText ? <div role="alert" className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">{errorText}</div> : null}
         {loading ? <div className="rounded-2xl bg-white p-10 text-center font-bold text-slate-500">{m.loading}</div> : null}
         {!loading && !activeEvents.length ? (
@@ -349,7 +349,7 @@ export default function FavoritesPage() {
             <div className="text-4xl text-rose-500">♡</div>
             <h2 className="mt-4 text-2xl font-black">{m.emptyTitle}</h2>
             <p className="mt-2 text-sm text-slate-500">{m.emptyDesc}</p>
-            <Link href="/events" className="mt-6 inline-flex rounded-full bg-purple-700 px-6 py-3 text-sm font-bold text-white">{m.browse}</Link>
+            <Link href="/events" className="mt-6 inline-flex rounded-full bg-[var(--hkff-primary)] px-6 py-3 text-sm font-bold text-white">{m.browse}</Link>
           </div>
         ) : null}
 
@@ -358,11 +358,11 @@ export default function FavoritesPage() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2" role="tablist" aria-label={t("收藏分類", "收藏分类", "Saved event status")}>
                 <button type="button" role="tab" aria-selected={tab === "upcoming"} onClick={() => { setTab("upcoming"); setVisibleCount(20); }}
-                  className={tab === "upcoming" ? "rounded-full bg-purple-700 px-4 py-2.5 text-sm font-black text-white" : "rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600"}>
+                  className={tab === "upcoming" ? "rounded-full bg-[var(--hkff-primary)] px-4 py-2.5 text-sm font-black text-white" : "rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600"}>
                   {t("即將舉行", "即将举行", "Upcoming")} ({upcomingCount})
                 </button>
                 <button type="button" role="tab" aria-selected={tab === "expired"} onClick={() => { setTab("expired"); setVisibleCount(20); }}
-                  className={tab === "expired" ? "rounded-full bg-purple-700 px-4 py-2.5 text-sm font-black text-white" : "rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600"}>
+                  className={tab === "expired" ? "rounded-full bg-[var(--hkff-primary)] px-4 py-2.5 text-sm font-black text-white" : "rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600"}>
                   {t("已過期", "已过期", "Past events")} ({expiredCount})
                 </button>
               </div>
@@ -397,7 +397,7 @@ export default function FavoritesPage() {
               </div>
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p aria-live="polite" className="text-xs font-semibold text-slate-500">{t("找到", "找到", "Showing")} {filtered.length} {t("個活動", "个活动", "events")}</p>
-                <button type="button" onClick={() => { setQuery(""); setDistrict(""); setCategory(""); setPrice(""); setSort("soonest"); setVisibleCount(20); }} className="text-xs font-bold text-purple-700 hover:underline">
+                <button type="button" onClick={() => { setQuery(""); setDistrict(""); setCategory(""); setPrice(""); setSort("soonest"); setVisibleCount(20); }} className="text-xs font-bold text-[var(--hkff-primary)] hover:underline">
                   {t("清除篩選", "清除筛选", "Clear filters")}
                 </button>
               </div>
@@ -425,15 +425,15 @@ export default function FavoritesPage() {
                         {event.cover_image_url ? <ResilientEventImage src={event.cover_image_url} alt="" loading="lazy" compactFallback className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-center text-xs font-bold text-purple-500">{t("親子活動", "亲子活动", "Family fun")}</div>}
                       </Link>
                       <div className="min-w-0 flex-1">
-                        <Link href={"/events/" + event.id} className="line-clamp-2 text-sm font-black text-slate-900 hover:text-purple-700 sm:text-base">{publicEvent.title}</Link>
-                        <p className="mt-1 line-clamp-1 text-xs font-bold text-purple-700">{event.recurrence_type === "weekly" && nextFavoriteOpening(event, today)
+                        <Link href={"/events/" + event.id} className="line-clamp-2 text-sm font-black text-slate-900 hover:text-[var(--hkff-primary)] sm:text-base">{publicEvent.title}</Link>
+                        <p className="mt-1 line-clamp-1 text-xs font-bold text-[var(--hkff-primary)]">{event.recurrence_type === "weekly" && nextFavoriteOpening(event, today)
                           ? `${t("下次開放", "下次开放", "Next open")}: ${nextFavoriteOpening(event, today)}`
                           : (event.start_date || t("日期待定", "日期待定", "Date TBC")) + (event.end_date && event.end_date !== event.start_date ? " – " + event.end_date : "")} · {timeText(event, locale)}</p>
                         <p className="mt-1 line-clamp-1 text-xs text-slate-500">{event.district || t("地區待定", "地区待定", "District TBC")} · {publicEvent.category} · {priceText(event, locale)}</p>
                         {tab === "expired" ? <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{t("已過期活動", "已过期活动", "Past event")}</span> : null}
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
-                        <Link href={"/events/" + event.id} className="rounded-lg bg-purple-700 px-3 py-2 text-xs font-bold text-white">{t("詳情", "详情", "Details")}</Link>
+                        <Link href={"/events/" + event.id} className="rounded-lg bg-[var(--hkff-primary)] px-3 py-2 text-xs font-bold text-white">{t("詳情", "详情", "Details")}</Link>
                         <button type="button" onClick={() => removeFavorite(event.id)} aria-label={t("取消收藏", "取消收藏", "Remove saved event")} className="rounded-lg border border-rose-100 px-2 py-1.5 text-xs font-bold text-rose-700">{t("移除", "移除", "Remove")}</button>
                       </div>
                     </article>
@@ -441,7 +441,7 @@ export default function FavoritesPage() {
                 })}
               </div>
             )}
-            {filtered.length > visibleCount ? <div className="mt-6 text-center"><button type="button" onClick={() => setVisibleCount((value) => value + 20)} className="rounded-full border border-purple-200 bg-white px-7 py-3 text-sm font-black text-purple-700 hover:bg-purple-50">{t("顯示更多活動", "显示更多活动", "Show more events")}</button></div> : null}
+            {filtered.length > visibleCount ? <div className="mt-6 text-center"><button type="button" onClick={() => setVisibleCount((value) => value + 20)} className="rounded-full border border-purple-200 bg-white px-7 py-3 text-sm font-black text-[var(--hkff-primary)] hover:bg-purple-50">{t("顯示更多活動", "显示更多活动", "Show more events")}</button></div> : null}
           </>
         ) : null}
       </section>
