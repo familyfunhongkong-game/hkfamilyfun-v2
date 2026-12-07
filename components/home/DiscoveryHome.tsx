@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, ChevronRight, ArrowUpRight, Sparkles } from "lucide-react";
+import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, ChevronRight, ArrowUpRight, Sparkles, Heart } from "lucide-react";
 import type { Event } from "@/lib/types";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
 import type { PublicPromotionBanner } from "@/lib/content/public";
@@ -38,15 +38,17 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
  const curated=unique([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible]).slice(0,5);
  const lead=curated[0];
- const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,8);
- const mid=unique(approved(middle)).filter(e=>e.id!==lead?.id).slice(0,2);
+ const mid=unique(approved(middle)).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,2);
+ const displayedIds=new Set([...curated,...mid].map(e=>e.id));
+ const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!displayedIds.has(e.id)).slice(0,8);
  const links=[
  {href:"/today",label:tr("今日","今日","Today"),icon:Clock3,tone:"bg-amber-50 text-amber-700"},
  {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-violet-700"},
  {href:"/events?price=free",label:tr("免費","免费","Free"),icon:Gift,tone:"bg-emerald-50 text-emerald-700"},
  {href:"/events?category=workshop",label:tr("工作坊","工作坊","Workshops"),icon:Palette,tone:"bg-rose-50 text-rose-700"},
  {href:"/events/map",label:tr("地點探索","地点探索","Explore map"),icon:MapPin,tone:"bg-sky-50 text-sky-700"},
- {href:"/events?indoor=true",label:tr("室內活動","室内活动","Indoor"),icon:Trees,tone:"bg-lime-50 text-lime-800"}
+ {href:"/events?indoor=true",label:tr("室內活動","室内活动","Indoor"),icon:Trees,tone:"bg-lime-50 text-lime-800"},
+ {href:"/events?sen=true",label:tr("SEN 友善","SEN 友善","SEN friendly"),icon:Heart,tone:"bg-pink-50 text-pink-700"}
  ];
  return <main data-discovery-home className="w-full min-w-0 bg-white text-slate-950">
   <section className="mx-auto max-w-7xl px-4 pb-5 pt-5 sm:px-6 lg:px-8">
@@ -58,7 +60,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     <input name="q" aria-label={tr("搜尋活動","搜索活动","Search events")} placeholder={tr("搜尋活動、地點或興趣","搜索活动、地点或兴趣","Search events, places or interests")} className="min-w-0 flex-1 bg-transparent px-1 text-base outline-none"/>
     <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-violet-700 px-4 text-sm font-bold text-white">{tr("搜尋","搜索","Search")}</button>
    </form>
-   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-6 gap-x-1 gap-y-3">
+   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-4 gap-x-1 gap-y-3 sm:grid-cols-7">
     {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[10px] font-semibold sm:text-xs text-slate-700"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
    </nav>
   </section>
