@@ -941,11 +941,8 @@ function EventCard({
 
   return (
     <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
-      <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
-        <Link href={`/events/${event.id}`} className="absolute inset-0 z-[15]">
-          <span className="sr-only">{m.details}: {title}</span>
-        </Link>
-
+      <div className="relative isolate aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
+        <Link data-event-cover-link href={`/events/${event.id}`} className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600" aria-label={`${m.details}: ${title}`}>
         <ResilientEventImage
           src={isFallback ? null : hero}
           alt={title}
@@ -954,8 +951,9 @@ function EventCard({
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           style={coverStyle}
         />
+        </Link>
 
-        <div className="absolute left-3 top-3 z-10 flex max-w-[82%] flex-wrap gap-2">
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[82%] flex-wrap gap-2">
           <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-black text-purple-700 shadow-sm backdrop-blur">
             {category}
           </span>
@@ -995,7 +993,7 @@ function EventCard({
           {isFavorite ? "❤️" : "♡"}
         </button>
 
-        <div className="absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
           {district ? (
             <span className="rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
               📍 {district}

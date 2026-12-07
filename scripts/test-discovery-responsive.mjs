@@ -69,7 +69,11 @@ try {
  await cmd("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
  await cmd("Page.navigate",{url:base+"/events"});
  await ready("!!document.querySelector('[data-search-keyword]') && !!document.querySelector('article a[href^=\"/events/\"]')");
- await evaluate(`(()=>{const link=document.querySelector('article a.absolute[href^="/events/"]');if(!link)throw Error("image link missing");link.scrollIntoView({block:"center"});const r=link.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(!link.contains(hit))throw Error("image link covered");link.click();return true})()`);
+ await evaluate("document.querySelector('[data-event-cover-link]').scrollIntoView({block:'center',behavior:'instant'})");
+ await sleep(300);
+ const point=await evaluate(`(()=>{const link=document.querySelector('[data-event-cover-link]');const r=link.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);if(!hit||!link.contains(hit))throw Error("image link covered by "+hit?.outerHTML?.slice(0,300)+" at "+x+","+y);return {x,y}})()`);
+ await cmd("Input.dispatchMouseEvent",{type:"mousePressed",x:point.x,y:point.y,button:"left",clickCount:1});
+ await cmd("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x,y:point.y,button:"left",clickCount:1});
  await ready("location.pathname.startsWith('/events/') && !!document.querySelector('[data-event-detail]')");
  console.log("PASS clickable result image and detail navigation");
 }finally{socket?.close();proc.kill();await sleep(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});}
