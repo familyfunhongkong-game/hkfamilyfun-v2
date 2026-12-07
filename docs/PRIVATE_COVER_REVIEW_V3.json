@@ -1,0 +1,45 @@
+{
+  "status": "PRIVATE_REVIEW_NOT_PUBLISHED",
+  "disclosure": "AI 示意圖／非活動實拍",
+  "assets": [
+    {
+      "file": "winter-farm.webp",
+      "sha256": "4b67ef8d83f01216151c168976280f0a780823d259d28f7fdce402e987d63622",
+      "id": "ef678194-4882-419f-be81-bd1ffee5d438",
+      "title": "嘉道理農場「小小冬日探險家2026」",
+      "revision": "2026-12-06 22:38:33.52311+00",
+      "path": "/images/ai-event-covers/winter-farm.webp"
+    },
+    {
+      "file": "chinese-writing-history.webp",
+      "sha256": "e81ffef04a137c3ee036af89f5e390db5aa4b7749d86ba99042889647d92f1e7",
+      "id": "6f4404d6-7a6e-4018-9e84-c36660dab7c0",
+      "title": "《漢字的奧秘》巡迴展覽",
+      "revision": "2026-12-06 22:38:33.52311+00",
+      "path": "/images/ai-event-covers/chinese-writing-history.webp"
+    },
+    {
+      "file": "west-kowloon-christmas.webp",
+      "sha256": "f6f77c477c932e3f7006fa744eff86e9252952edfcaf1f1f7e28850431d2e15d",
+      "id": "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
+      "title": "西九聖誕2026「願望啟航」",
+      "revision": "2026-12-06 22:03:29.602387+00",
+      "path": "/images/ai-event-covers/west-kowloon-christmas.webp"
+    },
+    {
+      "file": "oi-art-garden.webp",
+      "sha256": "dd6f276cf16a7847f8f81348dbd20a808d389f2c5639ef6c1bb07b9cd4593c93",
+      "id": "7eb3c36f-b1a6-463e-b9fc-71c07a03d1c1",
+      "title": "油街實現「園來無限」",
+      "revision": "2026-12-06 22:38:33.52311+00",
+      "path": "/images/ai-event-covers/oi-art-garden.webp"
+    }
+  ],
+  "release_preconditions": [
+    "Founder approval of private UI and images",
+    "Recheck official source and exact event revision",
+    "Deploy assets and verify HTTP 200 plus SHA256",
+    "Atomically assign cover paths and refresh revision pins while retaining non-placeholder restrictions",
+    "Validate anonymous results and keep maintenance until approved"
+  ]
+}
