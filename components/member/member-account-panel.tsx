@@ -95,7 +95,7 @@ export default function MemberAccountPanel() {
  {loading?<p>正在驗證登入狀態…</p>:user&&mode!=="reset"?<div data-testid="member-dashboard" className="space-y-4">
  <p className="break-all text-sm">已登入：{user.email}</p>
  <button className={button} type="button" onClick={async()=>{const r=await supabase?.auth.signOut();if(r?.error){setError("登出未成功，請重試。");return;}setUser(null);setSaved([]);setNotice("");}}>登出</button>
- <h2 className="text-xl font-bold">跨裝置收藏</h2><p className="text-sm text-slate-600">帳戶收藏與訪客本機收藏分開儲存。</p>
+ <Link href="/community" className="block rounded-xl border border-violet-200 p-3 font-bold text-violet-700">家長交流及投稿</Link><h2 className="text-xl font-bold">跨裝置收藏</h2><p className="text-sm text-slate-600">帳戶收藏與訪客本機收藏分開儲存。</p>
  <label className="block text-sm">新增公開活動<select className={field} data-testid="member-event-select" value={selection} onChange={e=>setSelection(e.target.value)}><option value="">選擇活動</option>{events.filter(x=>!saved.includes(x.id)).map(x=><option key={x.id} value={x.id}>{x.title_tc||"活動"} · {x.start_date}</option>)}</select></label>
  <button className={button} data-testid="member-save" disabled={busy||!selection} onClick={()=>void changeSaved(selection,false)}>加入收藏</button>
  <div data-testid="member-saved-list">{saved.length===0?<p className="text-slate-500">未有帳戶收藏。</p>:saved.map(id=><div key={id} data-saved-id={id} className="flex items-center justify-between gap-3 border-t py-3"><span>{events.find(x=>x.id===id)?<Link className="text-purple-700" href={"/events/"+id}>{events.find(x=>x.id===id)?.title_tc||"活動"}</Link>:"活動已下架或未公開"}</span><button className="shrink-0 text-sm text-rose-700" disabled={busy} onClick={()=>void changeSaved(id,true)}>移除</button></div>)}</div>

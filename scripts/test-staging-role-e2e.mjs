@@ -15,7 +15,7 @@ const client=(k=key)=>createClient(url,k,{auth:{persistSession:false,autoRefresh
 const seed=client(service), anon=client();
 const tag="HKFF-QA-"+randomUUID().slice(0,12), password="Qz9!"+randomUUID();
 const ids=[], sessions=[], cleanupErrors=[];
-let merchantId,eventId,storagePath,chrome,socket,profile;
+let merchantId,eventId,storagePath,chrome,socket,profile,bannerId,communityId,communityStoragePath;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(r,label)=>{if(r.error)throw Error(label+": "+r.error.message);return r.data;};
 const pass=label=>console.log("PASS "+label);
@@ -103,10 +103,67 @@ try{
  await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  pass("member browser login, add, reload persistence, isolation, remove");
+ // Community real browser member -> pending -> Admin browser moderation -> anonymous.
+ await go("/community");
+ await wait("!!document.querySelector('[data-testid=community-submit]')");
+ await ev("(()=>{const inputs=[['community-name',"+JSON.stringify(tag)+"],['community-title',"+JSON.stringify(tag+" Community")+"],['community-body','Synthetic staging-only contribution']];for(const [id,value] of inputs){const el=document.querySelector('[data-testid='+id+']');const proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));}document.querySelector('[data-testid=community-submit] input[type=checkbox]').click();return true;})()");
+ await sleep(350);await ev("document.querySelector('[data-testid=community-submit]').requestSubmit()");
+ await wait("document.querySelector('[data-testid=community-own]')?.innerText.includes("+JSON.stringify(tag+" Community")+")");
+ const tip=ok(await member.c.from("community_tips").select("id,status").eq("author_id",member.id).eq("title",tag+" Community").single(),"community submission");
+ communityId=tip.id;assert.equal(tip.status,"pending");
+ assert.equal((await anon.from("community_tips").select("id").eq("id",communityId).maybeSingle()).data,null);
+ assert.equal((await merchant.c.from("community_tips").select("id").eq("id",communityId).maybeSingle()).data,null);
+ await member.c.from("community_tips").update({status:"approved"}).eq("id",communityId);
+ assert.equal(ok(await member.c.from("community_tips").select("status").eq("id",communityId).single(),"self review blocked").status,"pending");
+ pass("member browser community submission, pending isolation, self approval blocked");
+ await login("/admin/login",admin);await wait("location.pathname==='/admin'");await go("/admin/community");
+ await wait("!!document.querySelector('[data-community-review="+JSON.stringify(communityId)+"]')");
+ await ev("document.querySelector('[data-community-review="+JSON.stringify(communityId)+"] [data-testid=community-approve]').click()");
+ await wait("!document.querySelector('[data-community-review="+JSON.stringify(communityId)+"]')");
+ assert.equal(ok(await anon.from("community_tips").select("status").eq("id",communityId).single(),"public approved community").status,"approved");
+ pass("Admin browser moderation and public approved post");
+ ok(await merchant.c.from("community_tip_likes").insert({post_id:communityId,user_id:merchant.id}),"like");
+ const reply=ok(await merchant.c.from("community_tip_replies").insert({post_id:communityId,author_id:merchant.id,display_name:tag,body:"Synthetic reply",status:"pending"}).select("id").single(),"reply");
+ assert.equal((await anon.from("community_tip_replies").select("id").eq("id",reply.id).maybeSingle()).data,null);
+ ok(await admin.c.from("community_tip_replies").update({status:"approved",reviewed_by:admin.id,reviewed_at:new Date().toISOString()}).eq("id",reply.id).select("id").single(),"review reply");
+ assert.equal(ok(await anon.from("community_tip_replies").select("id").eq("id",reply.id).single(),"public reply").id,reply.id);
+ ok(await merchant.c.from("community_tip_likes").delete().eq("post_id",communityId).eq("user_id",merchant.id),"unlike");
+ pass("approved reply and like/unlike lifecycle");
+ 
  const request_id=randomUUID();const response=await fetch(base+"/api/merchant-advertising-enquiry",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+merchant.token},body:JSON.stringify({request_id,promotion_type:"home_banner",campaign_name:tag})});
  assert.ok(response.ok,"advertising enquiry HTTP "+response.status);
  const order=ok(await seed.from("merchant_advertising_orders").select("id,status").eq("request_id",request_id).single(),"stored enquiry");
  assert.equal(order.status,"enquiry");pass("real advertising API saved enquiry; no payment");
+
+ // Isolated manual settlement, no real money. Actual browser admin order controls.
+ const banner=ok(await admin.c.from("promo_banners").insert({title:tag,internal_name:tag,headline_tc:tag,headline_en:tag,image_url:cover,target_url:"/events/"+eventId,placement:"home_top",status:"draft",is_paid:false,sponsor_name:tag,priority:0}).select("id").single(),"draft banner");
+ bannerId=banner.id;
+ assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
+ const bad=await admin.c.from("promo_banners").update({status:"active"}).eq("id",bannerId);
+ assert.ok(bad.error,"unpaid sponsor activation must fail");
+ await merchant.c.from("merchant_advertising_orders").update({status:"paid",payment_status:"paid",paid_at:new Date().toISOString()}).eq("id",order.id);
+ assert.equal(ok(await seed.from("merchant_advertising_orders").select("status").eq("id",order.id).single(),"merchant pay gate").status,"enquiry");
+ await go("/admin/advertising");
+ await wait("!!document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"]')");
+ await ev("document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"] [data-testid=ad-manage]').click()");
+ await wait("!!document.querySelector('[data-testid=ad-status]')");
+ const set=async(id,value)=>{await ev("(()=>{const el=document.querySelector('[data-testid="+id+"]');const proto=el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,"+JSON.stringify(value)+");el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));return true;})()");await sleep(120);};
+ const save=async(status)=>{await ev("document.querySelector('[data-testid=ad-save]').click()");for(let i=0;i<80;i++){const a=ok(await seed.from("merchant_advertising_orders").select("status").eq("id",order.id).single(),"order stage");if(a.status===status){await sleep(900);return;}await sleep(200);}throw Error("Order stage not saved: "+status);};
+ await set("ad-status","quoted");await set("ad-quote","100");await set("ad-banner",bannerId);await save("quoted");
+ await set("ad-status","payment_pending");await set("ad-payment","pending");await save("payment_pending");
+ await set("ad-status","paid");await set("ad-payment","paid");await save("paid");
+ const hkTime=(ms)=>new Date(ms+8*3600_000).toISOString().slice(0,16);
+ await set("ad-start",hkTime(Date.now()-3600_000));await set("ad-end",hkTime(Date.now()+3600_000));await set("ad-status","scheduled");await save("scheduled");
+ assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
+ await set("ad-status","live");await save("live");
+ assert.equal(ok(await anon.from("promo_banners").select("id").eq("id",bannerId).single(),"paid active visible").id,bannerId);
+ await go("/");await wait("document.body.innerText.includes("+JSON.stringify(tag)+")");
+ pass("manual quote, payment confirmation, scheduling and live homepage sponsored placement");
+ await go("/admin/advertising");await wait("!!document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"]')");await ev("document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"] [data-testid=ad-manage]').click()");await wait("!!document.querySelector('[data-testid=ad-status]')");
+ await set("ad-status","completed");await save("completed");
+ assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
+ pass("completed ad removed from public display");
+
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
  const rc=client();sessions.push(rc);ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
  const next=password+"Next";ok(await rc.auth.updateUser({password:next}),"update password");
@@ -119,6 +176,7 @@ try{
  if(ids.length)await clean("saved",()=>seed.from("user_saved_events").delete().in("user_id",ids));
  if(eventId)await clean("event notifications",()=>seed.from("platform_notifications").delete().eq("event_id",eventId));
  if(merchantId){await clean("merchant notifications",()=>seed.from("platform_notifications").delete().eq("merchant_id",merchantId));await clean("orders",()=>seed.from("merchant_advertising_orders").delete().eq("merchant_id",merchantId));}
+ if(bannerId)await clean("banner",()=>seed.from("promo_banners").delete().eq("id",bannerId));
  if(storagePath)await clean("storage",()=>seed.storage.from("event-images").remove([storagePath]));
  if(eventId)await clean("event",()=>seed.from("events").delete().eq("id",eventId));
  if(merchantId)await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));
@@ -126,7 +184,9 @@ try{
  // Synthetic audit entries retain the QA tag and no real customer information.
  if(merchantId){const denied=await seed.from("merchant_change_history").delete().eq("merchant_id",merchantId);if(!denied.error||denied.error.code!=="42501")cleanupErrors.push("Expected append-only audit permission denial");else pass("append-only synthetic audit retained");}
  if(ids.length){await clean("actors",()=>seed.from("platform_notifications").delete().in("actor_user_id",ids));await clean("admin membership",()=>seed.from("admin_users").delete().in("user_id",ids));await clean("profiles",()=>seed.from("profiles").delete().in("id",ids));}
- for(const id of ids)await clean("auth user",()=>seed.auth.admin.deleteUser(id));
+ // Delete post author first (cascades community replies/likes), then remaining users; admin last.
+ for(const id of [ids[0],ids[2],ids[1]].filter(Boolean))await clean("auth user",()=>seed.auth.admin.deleteUser(id));
+ if(communityId){const remaining=await anon.from("community_tips").select("id").eq("id",communityId).maybeSingle();if(remaining.error||remaining.data)cleanupErrors.push("Community fixture still publicly visible");}
  if(eventId){const r=ok(await seed.from("events").select("id").eq("id",eventId),"verify event cleanup");assert.equal(r.length,0);}
  if(merchantId){const r=ok(await seed.from("merchants").select("id").eq("id",merchantId),"verify merchant cleanup");assert.equal(r.length,0);const o=ok(await seed.from("merchant_advertising_orders").select("id").eq("merchant_id",merchantId),"verify order cleanup");assert.equal(o.length,0);}
  assert.equal(cleanupErrors.length,0,cleanupErrors.join("; "));pass("isolated operational fixture cleanup; synthetic audit preserved");

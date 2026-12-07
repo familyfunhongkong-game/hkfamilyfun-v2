@@ -217,6 +217,10 @@ export default function AdminAdvertisingPage() {
       return;
     }
 
+    if (paidStages.has(editor.status) && (amount === null || amount <= 0)) {
+      setErrorText("確認收款前必須輸入大於零的實際報價。");
+      return;
+    }
     if (editor.status === "live" && !editor.promo_banner_id) {
       setErrorText("標記 Live 前必須先連結一個 Promotion Banner。");
       return;
@@ -229,8 +233,8 @@ export default function AdminAdvertisingPage() {
       return;
     }
 
-    if (editor.status === "scheduled" && !startsAt) {
-      setErrorText("Scheduled 必須設定 Start 時間。");
+    if (["scheduled", "live"].includes(editor.status) && (!startsAt || !endsAt)) {
+      setErrorText("Scheduled / Live 必須設定開始及結束時間。");
       return;
     }
 
@@ -272,7 +276,7 @@ export default function AdminAdvertisingPage() {
       if (editor.payment_status === "paid") {
         bannerPayload.is_paid = true;
       }
-      if (editor.payment_status === "refunded") {
+      if (editor.payment_status === "refunded" || editor.status === "cancelled" || editor.status === "rejected") {
         bannerPayload.is_paid = false;
         bannerPayload.status = "paused";
       }
@@ -331,9 +335,7 @@ export default function AdminAdvertisingPage() {
     if (nextStatus === "payment_pending") {
       next.payment_status = "pending";
     }
-    if (["paid", "scheduled", "live", "completed"].includes(nextStatus)) {
-      next.payment_status = "paid";
-    }
+    // Choosing a pipeline stage must never automatically confirm receipt of money.
 
     setEditor(next);
 
@@ -432,6 +434,7 @@ export default function AdminAdvertisingPage() {
                 return (
                   <article
                     key={order.id}
+                    data-ad-order={order.id}
                     className={
                       selectedId === order.id
                         ? "rounded-[2rem] border-2 border-purple-500 bg-white p-5 shadow-sm"
@@ -481,6 +484,7 @@ export default function AdminAdvertisingPage() {
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
                         type="button"
+                        data-testid="ad-manage"
                         onClick={() => selectOrder(order)}
                         className="rounded-full bg-slate-950 px-4 py-2 text-xs font-black text-white"
                       >
@@ -531,7 +535,7 @@ export default function AdminAdvertisingPage() {
                     <label className="block text-xs font-black text-slate-600">
                       Pipeline Status
                       <select
-                        value={editor.status}
+                        data-testid="ad-status" value={editor.status}
                         onChange={(event) =>
                           setEditor({ ...editor, status: event.target.value })
                         }
@@ -548,7 +552,7 @@ export default function AdminAdvertisingPage() {
                     <label className="block text-xs font-black text-slate-600">
                       Payment Status
                       <select
-                        value={editor.payment_status}
+                        data-testid="ad-payment" value={editor.payment_status}
                         onChange={(event) =>
                           setEditor({ ...editor, payment_status: event.target.value })
                         }
@@ -566,7 +570,7 @@ export default function AdminAdvertisingPage() {
                         type="number"
                         min="0"
                         step="0.01"
-                        value={editor.quoted_amount}
+                        data-testid="ad-quote" value={editor.quoted_amount}
                         onChange={(event) =>
                           setEditor({ ...editor, quoted_amount: event.target.value })
                         }
@@ -577,7 +581,7 @@ export default function AdminAdvertisingPage() {
                     <label className="block text-xs font-black text-slate-600">
                       Linked Promotion Banner
                       <select
-                        value={editor.promo_banner_id}
+                        data-testid="ad-banner" value={editor.promo_banner_id}
                         onChange={(event) =>
                           setEditor({ ...editor, promo_banner_id: event.target.value })
                         }
@@ -599,7 +603,7 @@ export default function AdminAdvertisingPage() {
                         Start
                         <input
                           type="datetime-local"
-                          value={editor.starts_at}
+                          data-testid="ad-start" value={editor.starts_at}
                           onChange={(event) =>
                             setEditor({ ...editor, starts_at: event.target.value })
                           }
@@ -610,7 +614,7 @@ export default function AdminAdvertisingPage() {
                         End
                         <input
                           type="datetime-local"
-                          value={editor.ends_at}
+                          data-testid="ad-end" value={editor.ends_at}
                           onChange={(event) =>
                             setEditor({ ...editor, ends_at: event.target.value })
                           }
@@ -638,6 +642,7 @@ export default function AdminAdvertisingPage() {
                     <button
                       type="button"
                       disabled={saving}
+                      data-testid="ad-save"
                       onClick={() => void saveEditor()}
                       className="w-full rounded-2xl bg-purple-700 px-5 py-3 text-sm font-black text-white disabled:opacity-50"
                     >

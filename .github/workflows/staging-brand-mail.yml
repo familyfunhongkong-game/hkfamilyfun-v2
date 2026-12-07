@@ -1,0 +1,25 @@
+name: Private one-time branded Auth mail
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  auth-mail:
+    if: github.event.label.name == 'hkff-auth-mail-qa-20261207' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
+      HKFF_STAGING_SERVICE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Send only to authorized company QA mailbox; no production writes
+        run: node scripts/test-staging-auth-mail.mjs
