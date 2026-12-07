@@ -1,0 +1,78 @@
+[
+  {
+    "eventId": "a83abe28-3608-4a39-872c-c32296630c48",
+    "title": "AIRSIDE《香港啫喱物語》",
+    "source": "assets/editorial-cover-source/hong-kong-jelly.svg",
+    "cover": "/images/ai-event-covers/hong-kong-jelly.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "c2009915-c2a0-4243-9f91-759426e5aae2",
+    "title": "第十三屆兒童書展暨超級親子用品展",
+    "source": "assets/editorial-cover-source/children-book-fair.svg",
+    "cover": "/images/ai-event-covers/children-book-fair.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "e6a7ad2a-0920-4048-bc42-397749ff8956",
+    "title": "愉景灣聖誕市集",
+    "source": "assets/editorial-cover-source/discovery-bay-christmas-market.svg",
+    "cover": "/images/ai-event-covers/discovery-bay-christmas-market.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "613cab2f-15c6-44ab-9c3e-b5042e6f7a02",
+    "title": "香港濕地公園「濕地拼遊」",
+    "source": "assets/editorial-cover-source/wetland-discovery.svg",
+    "cover": "/images/ai-event-covers/wetland-discovery.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "13e5b282-7d7a-47e0-8306-bdb0eaf235e8",
+    "title": "綠在黃大仙「塑膠循環線」",
+    "source": "assets/editorial-cover-source/plastic-recycling-carnival.svg",
+    "cover": "/images/ai-event-covers/plastic-recycling-carnival.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "cba81238-1366-4756-a023-25604f329e7b",
+    "title": "香港科學館「備災多面睇」",
+    "source": "assets/editorial-cover-source/disaster-preparedness.svg",
+    "cover": "/images/ai-event-covers/disaster-preparedness.webp",
+    "provenance": "Original AI-assisted vector artwork, editorial illustration only; not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "ef678194-4882-419f-be81-bd1ffee5d438",
+    "title": "嘉道理農場 小小冬日探險家",
+    "cover": "/images/ai-event-covers/winter-farm.webp",
+    "provenance": "Existing AI illustration, not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
+    "title": "西九聖誕 願望啟航",
+    "cover": "/images/ai-event-covers/west-kowloon-christmas.webp",
+    "provenance": "Existing AI illustration, not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "6f4404d6-7a6e-4018-9e84-c36660dab7c0",
+    "title": "漢字的奧秘",
+    "cover": "/images/ai-event-covers/chinese-writing-history.webp",
+    "provenance": "Existing AI illustration, not an event photograph",
+    "review": "private_pending"
+  },
+  {
+    "eventId": "7eb3c36f-b1a6-463e-b9fc-71c07a03d1c1",
+    "title": "油街實現 園來無限",
+    "cover": "/images/ai-event-covers/oi-art-garden.webp",
+    "provenance": "Existing AI illustration, not an event photograph",
+    "review": "private_pending"
+  }
+]
