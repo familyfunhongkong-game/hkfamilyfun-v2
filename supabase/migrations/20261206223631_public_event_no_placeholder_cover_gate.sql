@@ -1,0 +1,1 @@
+CREATE POLICY "Public requires non-placeholder cover" ON public.events AS RESTRICTIVE FOR SELECT TO anon USING (nullif(btrim(cover_image_url),'') IS NOT NULL AND btrim(cover_image_url) !~* '(placeholder|fallback|generic)' AND (btrim(cover_image_url) ~ '^https://[^/[:space:]]+/[^[:space:]]+' OR btrim(cover_image_url) ~ '^/images/ai-event-covers/[a-z0-9-]+[.]webp$'));

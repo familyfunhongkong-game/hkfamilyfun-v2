@@ -8,6 +8,7 @@ import { getExtraPublicMessages } from "@/lib/i18n/public-extra-messages";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import PublicEventCard from "@/components/events/PublicEventCard";
 import ResilientEventImage from "@/components/resilient-event-image";
+import { verifyCoverImage } from "@/components/events/PublicCoverGate";
 import type { Event } from "@/lib/types";
 import { formatEventAge } from "@/lib/events/age-display";
 import { nextEventOccurrence } from "@/lib/events/recurrence";
@@ -271,8 +272,9 @@ export default function FavoritesPage() {
         }
         collected.push(...((data || []) as FavoriteEvent[]));
       }
+      const checks=await Promise.all(collected.map(event=>verifyCoverImage(event.cover_image_url)));
       if (!ignore) {
-        setEvents(collected);
+        setEvents(collected.filter((_,i)=>checks[i]));
         setLoading(false);
       }
     }

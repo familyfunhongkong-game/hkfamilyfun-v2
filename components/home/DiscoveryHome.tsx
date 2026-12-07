@@ -4,14 +4,16 @@ import type { Event } from "@/lib/types";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
 import type { PublicPromotionBanner } from "@/lib/content/public";
 import ResilientEventImage from "@/components/resilient-event-image";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
+import {isCoverCandidate} from "@/lib/events/cover-gate";
 
 const SEASONAL=["697e3aba-a507-4c2a-bd8f-5d7dd8feba41","e6a7ad2a-0920-4048-bc42-397749ff8956","ef678194-4882-419f-be81-bd1ffee5d438"];
-function usableCover(e:Event){return !!e.image&&!/placeholder|placehold\.co|fallback|generic/i.test(e.image);}
+function usableCover(e:Event){return isCoverCandidate(e.image);}
 function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
  const href="/events/"+event.id;
  const dates=event.date===event.endDate||!event.endDate?event.date:event.date+" – "+event.endDate;
- return <article data-discovery-card className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+ return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
   <Link href={href} className="block">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
     <ResilientEventImage src={event.image} alt={event.title} className="h-full w-full object-cover" compactFallback/>
@@ -24,7 +26,7 @@ function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
     <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">{event.price||tr("收費詳情見官網","收费详情见官网","See official pricing")}</p>
    </div>
   </Link>
- </article>
+ </article></PublicCoverGate>
 }
 export default function DiscoveryHome({events,top,middle,locale}:{events:Event[];top:PublicPromotionBanner[];middle:PublicPromotionBanner[];locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
@@ -60,8 +62,8 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[10px] font-semibold sm:text-xs text-slate-700"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
    </nav>
   </section>
-  {lead&&<section data-editorial-placement="home_top" className="mx-auto max-w-7xl px-4 pb-5 sm:px-6 lg:px-8">
-   <Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl bg-[#24163d] text-white">
+  {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-7xl px-4 pb-5 sm:px-6 lg:px-8">
+   <PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-2xl bg-[#24163d] text-white">
     <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
     <div className="flex min-w-0 flex-col justify-center p-3 sm:p-8">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
@@ -69,7 +71,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
      <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/80 sm:text-sm">{lead.shortDescription}</p>
      <span className="mt-3 inline-flex self-start items-center gap-1 rounded-full bg-white px-3 py-2 text-xs sm:text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
-   </Link>
+   </Link></PublicCoverGate>
   </section>}
   {curated.length>1&&<section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
     <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("精選活動","精选活动","Handpicked events")}</h2><Link href="/events" className="flex shrink-0 items-center gap-1 text-sm font-bold text-violet-700">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div>

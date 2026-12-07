@@ -1,4 +1,6 @@
 ﻿"use client";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
 
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -277,7 +279,7 @@ function isHttpUrl(value: unknown): boolean {
 
 // Permit only the explicitly owned local fallback asset, never arbitrary relative URLs.
 function isPublicEventImageUrl(value: string): boolean {
-  return value === "/images/verified-event-placeholder.svg" || /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(value) || isHttpUrl(value);
+  return isCoverCandidate(value);
 }
 
 function normalizeImageArray(value: unknown): string[] {
@@ -632,7 +634,7 @@ function getCoverFilter(event: EventRecord): CSSProperties {
 
 function canShowPublic(event: EventRecord): boolean {
   const status = safeText(event.status || event.approval_status, "draft").toLowerCase();
-  return status === "published";
+  return status === "published" && isCoverCandidate(event.cover_image_url);
 }
 
 function buildLocationText(event: EventRecord): string {
@@ -872,7 +874,7 @@ export default function PublicEventDetailPage() {
         return;
       }
 
-      if (!data) {
+      if (!data || !isCoverCandidate((data as EventRecord).cover_image_url)) {
         setErrorText(
           activeLocale === "en"
             ? "This event could not be found."
@@ -1143,6 +1145,7 @@ export default function PublicEventDetailPage() {
     locationText || [venue, address, district, mtr].filter(Boolean).join("｜");
 
   return (
+    <PublicCoverGate src={event.cover_image_url} locale={locale} detail>
     <main data-event-detail className="min-h-screen min-w-0 bg-slate-50 pb-24 lg:pb-0">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
@@ -1736,5 +1739,6 @@ export default function PublicEventDetailPage() {
         </div>
       </div>
     </main>
+    </PublicCoverGate>
   );
 }

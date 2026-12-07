@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Event } from "@/lib/types";
 import type { AppLocale } from "@/lib/i18n/config";
 import ResilientEventImage from "@/components/resilient-event-image";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
 import { formatEventCardDate } from "@/lib/events/card-date";
 import { formatWeeklyDays } from "@/lib/events/weekly-label";
 
@@ -25,9 +26,10 @@ function eventPriceLabel(event: Event, locale: AppLocale): string {
 export default function FeaturedEditorialCard({ event, locale }: { event: Event; locale: AppLocale }) {
   const cta = locale === "en" ? "Discover more" : "了解更多";
   const kicker = locale === "en" ? "HK Family Fun Pick" : locale === "zh-Hans" ? "精选推介" : "精選推介";
-  const destination = `/featured/${encodeURIComponent(event.id)}`;
+  const destination = event.featured ? `/featured/${encodeURIComponent(event.id)}` : `/events/${encodeURIComponent(event.id)}`;
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+    <PublicCoverGate src={event.image} locale={locale}>
+<article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={destination} className="block aspect-[16/10] overflow-hidden bg-slate-100" aria-label={`${cta}：${event.title}`}>
         <ResilientEventImage src={event.image} alt={event.title} loading="lazy" compactFallback className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
       </Link>
@@ -45,5 +47,6 @@ export default function FeaturedEditorialCard({ event, locale }: { event: Event;
         </div>
       </div>
     </article>
+</PublicCoverGate>
   );
 }

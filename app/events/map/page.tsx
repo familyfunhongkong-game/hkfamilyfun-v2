@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import ResilientEventImage from "@/components/resilient-event-image";
+import { verifyCoverImage } from "@/components/events/PublicCoverGate";
 import { getClientLocale } from "@/lib/i18n/client";
 import { localizedText, uiText, type AppLocale } from "@/lib/i18n/config";
 import type { MapBounds, MapEvent } from "./EventMapClient";
@@ -395,7 +396,9 @@ export default function NearbyEventsMapPage() {
         setErrorText(error.message || "讀取活動資料失敗。");
         setEvents([]);
       } else {
-        setEvents((data || []) as EventRecord[]);
+        const candidates=(data||[]) as EventRecord[];
+        const checks=await Promise.all(candidates.map(event=>verifyCoverImage(event.cover_image_url)));
+        setEvents(candidates.filter((_,i)=>checks[i]));
         setFitRequest((value) => value + 1);
       }
 

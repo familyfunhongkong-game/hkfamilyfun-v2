@@ -11,7 +11,7 @@ const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
 const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
 const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
-const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));
+const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue contains invalid covers");
 assert.equal((await search("?q=HKFF%20E2E")).total,0);
 assert.equal((await response("/api/public/events/search?limit=101")).status,400);
 assert.equal((await response("/api/public/events/search?date=2026-02-30")).status,400);
@@ -35,7 +35,7 @@ const robots=await response("/robots.txt");assert.equal(robots.status,200);asser
 console.log("PASS: generic image and SEO");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
 const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
-for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);assert.ok(dom.includes("/images/verified-event-placeholder.svg")||dom.includes("/images/ai-event-covers/"),"eligible event not loaded "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
+for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);const visibleDom=dom.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");assert.match(visibleDom,/<img\b[^>]*src="(?:\/images\/ai-event-covers\/|https:\/\/)[^"]+"/,"eligible image not rendered "+size);assert.doesNotMatch(visibleDom,/<img\b[^>]*src="[^"]*(?:placeholder|fallback|generic)[^"]*"/i,"placeholder rendered "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
 const aiSample=all.events.find(e=>String(e.cover_image_url||"").startsWith("/images/ai-event-covers/"));if(aiSample){const dom=inspect("/events/"+aiSample.id,"390,844");assert.ok(dom.includes('data-ai-cover-label="true"'),"AI disclosure not rendered");}
 console.log("PASS: eligible event mobile and desktop DOM and AI disclosure");
 const held=inspect("/events/5e59f970-0223-48a9-a2d6-5bc5b1885f4e","390,844");assert.ok(held.includes("找不到此活動"),"unapproved event visible");
