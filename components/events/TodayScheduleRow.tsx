@@ -1,3 +1,4 @@
+import PublicCoverGate from "@/components/events/PublicCoverGate";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Ticket } from "lucide-react";
 import ResilientEventImage from "@/components/resilient-event-image";
@@ -30,6 +31,7 @@ export default function TodayScheduleRow({
   const free = event.priceType === "free";
   return (
     <li className="list-none">
+      <PublicCoverGate src={event.image} locale={locale}>
       <Link
         href={`/events/${event.id}`}
         aria-label={`${event.title} · ${time.start ?? timeTbc} · ${location} · ${price}`}
@@ -78,6 +80,7 @@ export default function TodayScheduleRow({
         </div>
         <ArrowUpRight className="hidden h-5 w-5 text-slate-400 transition group-hover:text-purple-700 sm:block" aria-hidden="true"/>
       </Link>
+      </PublicCoverGate>
     </li>
   );
 }

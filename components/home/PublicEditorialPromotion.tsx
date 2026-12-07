@@ -4,6 +4,8 @@ import type { Event } from "@/lib/types";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
 import type { PublicPromotionBanner } from "@/lib/content/public";
 import ResilientEventImage from "@/components/resilient-event-image";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 
 const seasonalIds = [
   "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
@@ -11,7 +13,7 @@ const seasonalIds = [
   "ef678194-4882-419f-be81-bd1ffee5d438",
 ];
 function hasCover(event: Event) {
-  return Boolean(event.image && !event.image.includes("verified-event-placeholder.svg") && !event.image.includes("placehold.co"));
+  return isCoverCandidate(event.image);
 }
 export default function PublicEditorialPromotion({events,banners,locale,placement}:{
   events:Event[]; banners:PublicPromotionBanner[]; locale:AppLocale;
@@ -19,7 +21,7 @@ export default function PublicEditorialPromotion({events,banners,locale,placemen
 }) {
   const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const eligible=events.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
+  const eligible=events.filter(e=>hasCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(!e.endDate||e.endDate>=today));
   const byId=new Map(eligible.map(e=>[e.id,e]));
   // Only active, unpaid house placements pointing at an already visible event.
   // Use the event's verified title and cover, never unreviewed advertiser copy.
@@ -40,10 +42,10 @@ export default function PublicEditorialPromotion({events,banners,locale,placemen
         <Link href="/events" className="rounded-full border border-white/40 px-4 py-2 text-xs font-bold hover:bg-white/10">{tr("查看全部活動","查看全部活动","Explore all events")}</Link>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {picks.map((e,i)=><Link key={e.id} href={`/events/${e.id}`} className="group min-w-0 overflow-hidden rounded-2xl bg-white text-slate-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-          {hasCover(e)?<div className="relative aspect-[16/9] overflow-hidden bg-slate-100"><ResilientEventImage src={e.image} alt={e.title} className="h-full w-full object-contain" loading={i===0?"eager":"lazy"}/></div>:<div className="relative flex aspect-[16/9] flex-col justify-end overflow-hidden bg-gradient-to-br from-emerald-900 via-teal-800 to-amber-700 p-4 text-white" aria-label={tr("活動文字推介，非活動照片","活动文字推荐，非活动照片","Editorial title card, not an event photo")}><span className="absolute -right-8 -top-12 h-36 w-36 rounded-full border-[18px] border-white/10"/><CalendarDays className="mb-auto h-7 w-7 text-amber-200" aria-hidden="true"/><p className="text-xs font-semibold text-white/80">{tr("節日活動推介","节日活动推荐","Event spotlight")}</p><p className="mt-1 line-clamp-2 text-xl font-black">{e.title}</p></div>}
+        {picks.map((e,i)=><PublicCoverGate key={e.id} src={e.image} locale={locale}><Link href={`/events/${e.id}`} className="group min-w-0 overflow-hidden rounded-2xl bg-white text-slate-900 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <div className="relative aspect-[16/9] overflow-hidden bg-slate-100"><ResilientEventImage src={e.image} alt={e.title} className="h-full w-full object-cover" loading={i===0?"eager":"lazy"}/></div>
           <div className="p-4"><h3 className="line-clamp-2 text-base font-black">{e.title}</h3><p className="mt-2 flex items-center gap-1 text-xs text-slate-600"><CalendarDays size={13}/>{e.date}{e.endDate&&e.endDate!==e.date?" – "+e.endDate:""}</p><p className="mt-1 flex items-center gap-1 text-xs text-slate-600"><MapPin size={13}/>{e.venue||e.district}</p><p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-600">{e.shortDescription}</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-black text-emerald-800 group-hover:underline">{tr("活動詳情","活动详情","Event details")}<ArrowUpRight size={13}/></span></div>
-        </Link>)}
+        </Link></PublicCoverGate>)}
       </div>
       <p className="mt-3 text-xs leading-5 text-white/75">{tr("活動安排以主辦方最新公布為準；推介不代表實時人氣排名。","活动安排以主办方最新公布为准；推荐不代表实时人气排名。","Check the organizer for current arrangements. Editorial picks are not a live popularity ranking.")}</p>
     </div>

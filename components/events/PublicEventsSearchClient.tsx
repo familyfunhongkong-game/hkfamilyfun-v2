@@ -4,6 +4,8 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ResilientEventImage from "@/components/resilient-event-image";
+import PublicCoverGate from "@/components/events/PublicCoverGate";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 import ClientPromotionSlot from "@/components/client-promotion-slot";
 import { getClientLocale } from "@/lib/i18n/client";
 import { localizedText, uiText, type AppLocale } from "@/lib/i18n/config";
@@ -101,7 +103,7 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 function isPublicImageUrl(value: string): boolean {
-  return value === FALLBACK_IMAGE || /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(value) || isHttpUrl(value);
+  return isCoverCandidate(value);
 }
 
 function normalizeImageArray(value: unknown): string[] {
@@ -437,7 +439,7 @@ function normalizedStatus(event: EventRecord): string {
 function canShowPublic(event: EventRecord): boolean {
   // Supabase public_events 已經按 Asia/Hong_Kong 過濾過期活動。
   // 前端不可再用訪客裝置本地日期判斷，否則海外用戶會早一日／遲一日。
-  return normalizedStatus(event) === "published";
+  return normalizedStatus(event) === "published" && isCoverCandidate(event.cover_image_url);
 }
 
 function isFreeEvent(event: EventRecord): boolean {
@@ -938,7 +940,8 @@ function EventCard({
   }
 
   return (
-    <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
+    <PublicCoverGate src={event.cover_image_url} locale={locale}>
+<article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
         <Link href={`/events/${event.id}`} className="absolute inset-0 z-0">
           <span className="sr-only">{m.details}: {title}</span>
@@ -1177,6 +1180,7 @@ function EventCard({
         </div>
       </div>
     </article>
+</PublicCoverGate>
   );
 }
 

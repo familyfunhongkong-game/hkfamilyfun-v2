@@ -1,3 +1,4 @@
+import PublicCoverGate from "@/components/events/PublicCoverGate";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedEvents } from "@/lib/supabase/events";
@@ -13,7 +14,7 @@ export default async function FeaturedStory({params}:{params:Promise<{id:string}
  if(!event) notFound();
  const en=locale==="en",sc=locale==="zh-Hans";
  const label=(tc:string,zh:string,english:string)=>en?english:sc?zh:tc;
- return <main className="min-h-screen bg-slate-50 pb-20 text-slate-950">
+ return <PublicCoverGate src={event.image} locale={locale} detail><main className="min-h-screen bg-slate-50 pb-20 text-slate-950">
   <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
    <nav className="mb-5 text-sm text-slate-500"><Link className="hover:text-purple-700" href="/">{label("首頁","首页","Home")}</Link> / {label("精選推介","精选推介","Featured story")}</nav>
    <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
@@ -30,5 +31,5 @@ export default async function FeaturedStory({params}:{params:Promise<{id:string}
     </div>
    </div>
   </article>
- </main>;
+ </main></PublicCoverGate>;
 }

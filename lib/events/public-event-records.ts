@@ -1,3 +1,4 @@
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 
 export type JsonValue =
@@ -128,5 +129,5 @@ export async function getPublicEventRecords(): Promise<EventRecord[]> {
     return [];
   }
 
-  return (data || []) as EventRecord[];
+  return ((data || []) as EventRecord[]).filter(event=>isCoverCandidate(event.cover_image_url));
 }

@@ -182,7 +182,7 @@ export default async function HomePage() {
       {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
 
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeTopBanners} locale={locale} placement="home_top" />}
-      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
+      {(featuredEvents.length > 0 || !publicFirstRelease) && <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-black text-purple-700">
@@ -212,7 +212,7 @@ export default async function HomePage() {
             {labels.featuredEmpty}
           </div>
         )}
-      </section>
+      </section>}
 
       <section className="border-y border-slate-100 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
