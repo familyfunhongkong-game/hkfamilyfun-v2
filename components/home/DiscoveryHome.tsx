@@ -30,11 +30,14 @@ function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
 }
 export default function DiscoveryHome({events,top,middle,locale}:{events:Event[];top:PublicPromotionBanner[];middle:PublicPromotionBanner[];locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
- const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const dateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=(type:string)=>dateParts.find(p=>p.type===type)?.value||"";
+ const today=part("year")+"-"+part("month")+"-"+part("day");
+ const christmasSeason=part("month")==="12";
  const eligible=events.filter(e=>usableCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
  const byId=new Map(eligible.map(e=>[e.id,e]));
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
- const seasonal=SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]);
+ const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
  const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
  const curated=unique([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible]).slice(0,5);
  const lead=curated[0];
@@ -64,6 +67,8 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[10px] font-semibold sm:text-xs text-slate-700"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
    </nav>
   </section>
+  {christmasSeason&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><div className="relative overflow-hidden rounded-[var(--hkff-hero-radius)] bg-gradient-to-br from-[#24163D] via-[#6D28D9] to-[#BE185D] p-5 text-white sm:p-8"><span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 text-5xl opacity-20 sm:text-8xl">❄</span><p className="text-sm font-bold text-amber-200">{tr("節日探索","节日探索","Seasonal discovery")}</p><h2 className="relative mt-2 text-2xl font-extrabold sm:text-4xl">{tr("聖誕親子好去處","圣诞亲子好去处","Christmas family outings")}</h2><p className="relative mt-2 text-sm text-white/90">{tr("發掘已公開的節日活動，計劃家庭時光。","发现已公开的节日活动，计划家庭时光。","Explore published seasonal events and plan family time.")}</p><Link href={"/events?q="+encodeURIComponent(tr("聖誕","圣诞","Christmas"))} className="relative mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[var(--hkff-deep)]">{tr("搜尋聖誕活動","搜索圣诞活动","Find Christmas events")}<ArrowUpRight size={16}/></Link></div></section>}
+  {!eligible.length&&<section role="status" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{tr("暫未有符合首頁展示條件的活動，請查看活動搜尋頁。","暂未有符合首页展示条件的活动，请查看活动搜索页。","No events currently meet homepage display criteria. Please check the event search page.")}</p></section>}
   {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
    <PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white">
     <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
