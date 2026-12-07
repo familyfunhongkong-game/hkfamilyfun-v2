@@ -266,6 +266,7 @@ export default function EventMapClient({
               },
             }}
             pathOptions={{
+              className: "hkff-event-map-marker",
               color: selected ? "#6d28d9" : multiple ? "#1d4ed8" : "#0f766e",
               fillColor: selected
                 ? "#8b5cf6"

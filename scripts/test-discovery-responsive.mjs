@@ -77,6 +77,7 @@ try {
    await ready("location.pathname==="+JSON.stringify(path)+" && document.readyState==='complete' && !!document.querySelector('main')");
    if(path==="/events/"+example.id)await ready("!!document.querySelector('[data-event-detail] img') && document.querySelector('[data-event-detail] img').naturalWidth>0");
    if(path==="/events")await ready("!!document.querySelector('[data-search-keyword]')");
+   if(path==="/events/map")await ready("document.querySelectorAll('.hkff-event-map-marker').length >= 4");
    await sleep(250);
    const metrics=await evaluate(`(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,detailActions:!!document.querySelector('[data-detail-actions]'),bottomNav:!!document.querySelector('nav.fixed.bottom-0'),visibleImages:[...document.querySelectorAll('main img')].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().bottom>0).map(i=>({src:i.getAttribute('src'),width:i.naturalWidth})).slice(0,4)}))()`);
    assert.ok(metrics.scroll<=metrics.width+2 && metrics.body<=metrics.width+2,JSON.stringify({width,path,...metrics}));

@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {resolveVerifiedVenueCoordinates as resolve} from "../lib/events/verified-venue-coordinates.ts";
+const expected=[["香港藝術館",4],["M+ Learning Hub",2],["M+ Workshop 2",2],["香港科學館1樓地球科學展廳 Discovery Corner",2],["香港科學館地下生物多樣性展廳 Nature Lab",4],["尖沙咀公共圖書館",1]];
+const rows=expected.flatMap(([venue_name,n])=>Array.from({length:n},()=>resolve({venue_name,latitude:null,longitude:null})));
+assert.equal(rows.length,15); assert.ok(rows.every(r=>r.latitude>22.1&&r.longitude>113.8));
+assert.equal(new Set(rows.map(r=>r.latitude+"|"+r.longitude)).size,4);
+const good={venue_name:"香港藝術館",latitude:22.2936,longitude:114.172};
+assert.strictEqual(resolve(good),good);
+const unknown={venue_name:"未知地點",latitude:null,longitude:null};
+assert.strictEqual(resolve(unknown),unknown);
+assert.equal(resolve({venue_name:"constructor",latitude:null,longitude:null}).latitude,null);
+console.log("PASS 15 current events at 4 source-backed venue points; no fabricated locations");
