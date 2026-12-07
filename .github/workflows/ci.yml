@@ -155,6 +155,7 @@ jobs:
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
           node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+          node scripts/test-editorial-cover-assets.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
           node scripts/test-discovery-responsive.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
 
       - name: Save private QA screenshots

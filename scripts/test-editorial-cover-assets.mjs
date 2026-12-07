@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import {readFile,mkdir} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import sharp from "sharp";
+const base="http://127.0.0.1:3001";
+const manifest=JSON.parse(await readFile("assets/editorial-cover-source/manifest.json","utf8"));
+const all=await (await fetch(base+"/api/public/events/search?limit=100")).json();
+assert.equal(all.events.length,all.total);
+const paths=[...new Set([...manifest.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const thumbs=[];
+for(const path of paths){
+ assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
+ const r=await fetch(base+path);assert.equal(r.status,200,path);
+ assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
+ const buf=Buffer.from(await r.arrayBuffer());
+ const m=await sharp(buf).metadata();
+ assert.ok(m.width>=480&&m.height>=250&&m.format==="webp",path);
+ const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
+ const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
+ thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
+ console.log("PASS served cover",path,m.width,m.height,createHash("sha256").update(buf).digest("hex").slice(0,12));
+}
+assert.equal(manifest.length,10);
+const cols=4,rows=Math.ceil(thumbs.length/cols);
+await mkdir("qa-screenshots",{recursive:true});
+await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
+console.log("PASS every current public cover and 10 private review candidates");

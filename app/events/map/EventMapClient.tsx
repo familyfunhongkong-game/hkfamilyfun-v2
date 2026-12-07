@@ -259,6 +259,7 @@ export default function EventMapClient({
           <CircleMarker
             key={group.key}
             center={[group.latitude, group.longitude]}
+            className="hkff-event-map-marker"
             radius={selected ? 14 : multiple ? 12 : 9}
             eventHandlers={{
               click: () => {
@@ -266,7 +267,6 @@ export default function EventMapClient({
               },
             }}
             pathOptions={{
-              className: "hkff-event-map-marker",
               color: selected ? "#6d28d9" : multiple ? "#1d4ed8" : "#0f766e",
               fillColor: selected
                 ? "#8b5cf6"

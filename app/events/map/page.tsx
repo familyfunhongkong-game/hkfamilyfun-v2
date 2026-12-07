@@ -1170,7 +1170,7 @@ export default function NearbyEventsMapPage() {
               )}
 
               <div className="pointer-events-none absolute left-3 top-3 z-[500] flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2">
-                <div className="rounded-full bg-white/95 px-3 py-2 text-xs font-black text-slate-700 shadow-md backdrop-blur">
+                <div data-mapped-places={mappedPlaceCount} data-mapped-events={mappedEvents.length} className="rounded-full bg-white/95 px-3 py-2 text-xs font-black text-slate-700 shadow-md backdrop-blur">
                   📍 {mappedPlaceCount} 個地點 · {mappedEvents.length} 個活動
                 </div>
                 {userLocation ? (

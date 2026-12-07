@@ -77,7 +77,17 @@ try {
    await ready("location.pathname==="+JSON.stringify(path)+" && document.readyState==='complete' && !!document.querySelector('main')");
    if(path==="/events/"+example.id)await ready("!!document.querySelector('[data-event-detail] img') && document.querySelector('[data-event-detail] img').naturalWidth>0");
    if(path==="/events")await ready("!!document.querySelector('[data-search-keyword]')");
-   if(path==="/events/map")await ready("document.querySelectorAll('.hkff-event-map-marker').length >= 4");
+   if(path==="/events/map"){
+     try{
+       await ready("Number(document.querySelector('[data-mapped-places]')?.dataset.mappedPlaces)>=4 && document.querySelectorAll('.leaflet-overlay-pane svg path.leaflet-interactive').length>=4");
+     }catch(error){
+       const diagnostic=await evaluate("({count:document.querySelector('[data-mapped-places]')?.outerHTML,paths:[...document.querySelectorAll('.leaflet-overlay-pane svg path')].map(p=>p.outerHTML.slice(0,200)),body:document.body.innerText.slice(0,700)})");
+       console.error("Map diagnostic",JSON.stringify(diagnostic));
+       const failure=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+       await writeFile("qa-screenshots/map-failure-"+width+".png",Buffer.from(failure.data,"base64"));
+       throw error;
+     }
+   }
    await sleep(250);
    const metrics=await evaluate(`(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth,detailActions:!!document.querySelector('[data-detail-actions]'),bottomNav:!!document.querySelector('nav.fixed.bottom-0'),visibleImages:[...document.querySelectorAll('main img')].filter(i=>i.getBoundingClientRect().top<innerHeight&&i.getBoundingClientRect().bottom>0).map(i=>({src:i.getAttribute('src'),width:i.naturalWidth})).slice(0,4)}))()`);
    assert.ok(metrics.scroll<=metrics.width+2 && metrics.body<=metrics.width+2,JSON.stringify({width,path,...metrics}));
