@@ -34,7 +34,17 @@ for(const asset of [{"path":"/images/ai-event-covers/winter-farm.webp","sha256":
 console.log("PASS: all 17 labelled AI cover assets, including 4 new SHA256-verified covers");
 const sitemap=await response("/sitemap.xml");assert.equal(sitemap.status,200);assert.ok(sitemap.text.includes("/events/"+sample));assert.ok(!sitemap.text.includes("/merchant-join"));assert.ok(!sitemap.text.includes("/tips"));
 const robots=await response("/robots.txt");assert.equal(robots.status,200);assert.ok(robots.text.includes("Allow: /events"));assert.ok(robots.text.includes("Sitemap:"));
-console.log("PASS: generic image and SEO");
+for (const host of ["hkfamilyfun-v2.vercel.app", "hkfamilyfun-staging.vercel.app", "hkfamilyfun-staging-test.vercel.app"]) {
+  for (const path of ["/", "/events/" + sample, "/sitemap.xml"]) {
+    const result = await response(path, { headers: { host } });
+    assert.equal(result.status, 200, host + path);
+    assert.match(result.headers.get("x-robots-tag") || "", /\bnoindex\b/, host + path);
+  }
+}
+const canonicalHome = await response("/", { headers: { host: "www.hkfamilyfun.com" } });
+assert.equal(canonicalHome.status, 200);
+assert.doesNotMatch(canonicalHome.headers.get("x-robots-tag") || "", /\bnoindex\b/);
+console.log("PASS: canonical indexing and Vercel alias noindex headers");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
 const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
 for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);const visibleDom=dom.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");assert.match(visibleDom,/<img\b[^>]*src="(?:\/images\/ai-event-covers\/|https:\/\/)[^"]+"/,"eligible image not rendered "+size);assert.doesNotMatch(visibleDom,/<img\b[^>]*src="[^"]*(?:placeholder|fallback|generic)[^"]*"/i,"placeholder rendered "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
