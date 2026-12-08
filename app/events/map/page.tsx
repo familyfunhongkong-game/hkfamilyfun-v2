@@ -41,6 +41,7 @@ type EventRecord = {
   end_date?: string | null;
   start_time?: string | null;
   end_time?: string | null;
+  price_type?: string | null;
   price_display_mode?: string | null;
   price_label?: string | null;
   min_price?: number | string | null;
@@ -158,18 +159,18 @@ function normalizeTags(value: unknown): string[] {
 }
 
 function isFreeEvent(event: EventRecord) {
-  return (
-    Boolean(event.is_free) ||
-    safeText(event.price_display_mode).toLowerCase() === "free" ||
-    safeText(event.price_label).includes("免費")
-  );
+  const priceType = safeText(event.price_type).toLowerCase();
+  if (priceType === "paid" || priceType === "mixed") return false;
+  if (priceType === "free" || event.is_free === true) return true;
+  if (event.is_free === false) return false;
+  return safeText(event.price_display_mode).toLowerCase() === "free" ||
+    /^(免費|免费|free)$/i.test(safeText(event.price_label));
 }
 
 function priceText(event: EventRecord, locale: AppLocale) {
-  if (isFreeEvent(event)) return uiText(locale, "免費", "免费", "Free");
-
   const label = safeText(event.price_label);
   if (label) return label;
+  if (isFreeEvent(event)) return uiText(locale, "免費", "免费", "Free");
 
   const min = Number(event.min_price);
   const max = Number(event.max_price);
@@ -388,7 +389,7 @@ export default function NearbyEventsMapPage() {
       const { data, error } = await supabase
         .from("public_events_i18n")
         .select(
-          "id,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,venue_name,venue_name_sc,venue_name_en,address,address_sc,address_en,district,mtr_station,start_date,end_date,start_time,end_time,price_display_mode,price_label,is_free,is_sen_friendly,category,activity_category,tags,cover_image_url,google_map_url,latitude,longitude",
+          "id,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,venue_name,venue_name_sc,venue_name_en,address,address_sc,address_en,district,mtr_station,start_date,end_date,start_time,end_time,price_type,price_display_mode,price_label,min_price,max_price,is_free,is_sen_friendly,category,activity_category,age_min,age_max,organizer_name,merchant_name,tags,cover_image_url,google_map_url,latitude,longitude",
         )
         .eq("status", "published")
         .order("start_date", { ascending: true });
