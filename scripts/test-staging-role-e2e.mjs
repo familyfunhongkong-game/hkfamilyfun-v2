@@ -46,11 +46,45 @@ try{
  if(blocked.data?.length)eventId=blocked.data[0].id;
  assert.ok(blocked.error,"pending merchant draft blocked");pass("pending merchant cannot create event");
  const bin=spawnSync("bash",["-lc","command -v google-chrome || command -v chromium || command -v google-chrome-stable"],{encoding:"utf8"}).stdout.trim();assert.ok(bin);
- profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
- chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
- let port;for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port);const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
- socket=new WebSocket(tabs.find(x=>x.type==="page").webSocketDebuggerUrl);
+ const browserEnv = { ...process.env };
+ delete browserEnv.HKFF_STAGING_SERVICE_KEY;
+ let debuggerUrl;
+ let launchFailure;
+ for (let attempt = 1; attempt <= 2; attempt++) {
+   profile = await mkdtemp(join(tmpdir(), "hkff-role-"));
+   chrome = spawn(bin, [
+     "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+     "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
+   ], { stdio: "ignore", env: browserEnv });
+   let spawnError;
+   chrome.once("error", (error) => { spawnError = error; });
+   const deadline = Date.now() + 30_000;
+   while (!spawnError && chrome.exitCode === null && chrome.signalCode === null && Date.now() < deadline) {
+     try {
+       const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
+       if (/^\d+$/.test(port)) {
+         const response = await fetch("http://127.0.0.1:" + port + "/json/list", {
+           signal: AbortSignal.timeout(1_000),
+         });
+         if (response.ok) {
+           const tabs = await response.json();
+           debuggerUrl = tabs.find((tab) => tab.type === "page")?.webSocketDebuggerUrl;
+           if (debuggerUrl) break;
+         }
+       }
+     } catch {
+       // Chromium has started writing its profile but the debugger may still be initializing.
+     }
+     await sleep(150);
+   }
+   if (debuggerUrl) break;
+   launchFailure = spawnError?.code ?? chrome.exitCode ?? chrome.signalCode ?? "debugger timeout";
+   chrome.kill();
+   await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+   console.warn(`Chromium startup attempt ${attempt} failed: ${launchFailure}`);
+ }
+ assert.ok(debuggerUrl, `Chromium did not expose a page debugger: ${launchFailure}`);
+ socket = new WebSocket(debuggerUrl);
  await new Promise((res,rej)=>{socket.addEventListener("open",res,{once:true});socket.addEventListener("error",rej,{once:true});});
  let seq=0;const pending=new Map();
  socket.addEventListener("message",e=>{const m=JSON.parse(e.data);const f=pending.get(m.id);if(!f)return;pending.delete(m.id);m.error?f.reject(Error("CDP command failed")):f.resolve(m.result);});
