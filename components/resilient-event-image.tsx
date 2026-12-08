@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { isAiEventCover } from "@/lib/events/cover-gate";
 import EventImageFallback from "@/components/event-image-fallback";
 import { usePublicCoverContext } from "@/components/events/PublicCoverGate";
 
@@ -24,7 +25,7 @@ export default function ResilientEventImage({
   const normalizedSrc = String(src || "").trim();
   const publicCover = usePublicCoverContext();
   const verifiedCover = publicCover?.src === normalizedSrc;
-  const aiIllustration = /^\/images\/ai-event-covers\/[a-z-]+\.webp$/.test(normalizedSrc);
+  const aiIllustration = isAiEventCover(normalizedSrc);
   const [failedSrc, setFailedSrc] = useState("");
 
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
@@ -36,7 +37,6 @@ export default function ResilientEventImage({
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-
       <img
         key={normalizedSrc}
         src={normalizedSrc}
@@ -51,7 +51,7 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute right-1 top-1 z-30 max-w-[90%] rounded bg-slate-950/90 px-1.5 py-0.5 text-[9px] font-bold leading-tight text-white sm:text-[11px]" title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration · Not an event photo":publicCover?.locale==="zh-Hans"?"AI示意图 · 非活动实景":"AI示意圖 · 非活動實景"}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" aria-label={publicCover?.locale==="en"?"AI illustration, not an event photograph":publicCover?.locale==="zh-Hans"?"AI 示意图，并非活动实拍":"AI 示意圖，並非活動實拍"} title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration":publicCover?.locale==="zh-Hans"?"AI 示意图":"AI 示意圖"}</span>}
     </div>
   );
 }

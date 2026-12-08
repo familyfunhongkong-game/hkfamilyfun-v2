@@ -6,6 +6,17 @@
 
 @layer base {
   html {
+    /* HK Family Fun Brand Kit V1 — shared across deployment environments. */
+    --hkff-primary: #6D28D9;
+    --hkff-deep: #24163D;
+    --hkff-berry: #BE185D;
+    --hkff-teal: #0F766E;
+    --hkff-gold: #F4C95D;
+    --hkff-canvas: #F8FAFC;
+    --hkff-ink: #0F172A;
+    --hkff-card-radius: 16px;
+    --hkff-hero-radius: 24px;
+    --hkff-content-width: 1280px;
     --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK HK", "Noto Sans CJK TC", "Noto Sans CJK SC", "Arial", sans-serif;
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
@@ -18,7 +29,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid rgb(109 40 217 / 0.7);
+    outline: 3px solid var(--hkff-primary);
     outline-offset: 3px;
   }
 

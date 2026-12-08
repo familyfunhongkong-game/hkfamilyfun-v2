@@ -81,7 +81,7 @@ export default async function TodayPage() {
   ).format(new Date(`${today}T12:00:00+08:00`));
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-24 text-slate-950 sm:pb-10">
+    <main className="min-h-screen bg-[var(--hkff-canvas)] pb-24 text-slate-950 sm:pb-10">
       <section className="border-b border-slate-100 bg-white text-slate-950">
         <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-7">
           <div className="flex items-center justify-between gap-4">
@@ -115,7 +115,7 @@ export default async function TodayPage() {
                   <a key={period} href={`#today-${period}`}
                     className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm hover:border-purple-300 hover:text-purple-800">
                     {translated(locale, info.tc, info.sc, info.en)}
-                    <span className="ml-1.5 text-purple-700 tabular-nums">{schedule[period].length}</span>
+                    <span className="ml-1.5 text-[var(--hkff-primary)] tabular-nums">{schedule[period].length}</span>
                   </a>
                 );
               })}
@@ -169,7 +169,7 @@ export default async function TodayPage() {
           <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <h2 className="text-xl font-black">{p.noToday}</h2>
             <p className="mt-2 text-sm leading-7 text-slate-600">{p.noTodayDesc}</p>
-            <Link href="/events" className="mt-5 inline-flex rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white">
+            <Link href="/events" className="mt-5 inline-flex rounded-full bg-[var(--hkff-primary)] px-5 py-3 text-sm font-black text-white">
               {p.otherDates}
             </Link>
           </div>
@@ -177,12 +177,12 @@ export default async function TodayPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <h2 className="flex items-center gap-2 text-base font-black sm:text-lg">
-            <CalendarDays className="h-5 w-5 text-purple-700" aria-hidden="true"/>
+            <CalendarDays className="h-5 w-5 text-[var(--hkff-primary)]" aria-hidden="true"/>
             {p.moreEvents}
           </h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">{p.moreEventsDesc}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/calendar" className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold hover:border-purple-300 hover:text-purple-700">
+            <Link href="/calendar" className="rounded-full border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold hover:border-purple-300 hover:text-[var(--hkff-primary)]">
               {p.calendarTitle}
             </Link>
             <Link href="/events/map" className="rounded-full bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700">

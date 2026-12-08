@@ -104,7 +104,8 @@ for (const signal of [
 for (const [name, requirement] of [
   ["card must not stretch to the tallest row", 'group flex min-w-0 flex-col self-start'],
   ["cover artwork needs responsive wide aspect ratio", 'aspect-[16/10]'],
-  ["cover aspect ratio must adapt to larger screens", 'sm:aspect-[16/9]'],
+  ["cover must use shared card radius", 'rounded-[var(--hkff-card-radius)]'],
+  ["search must use shared content width", 'max-w-[var(--hkff-content-width)]'],
   ["information hierarchy must put primary facts together", 'grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl'],
   ["title should no longer require tall fixed minimum", 'line-clamp-2 text-lg font-black'],
   ["primary details and booking actions must remain", 'grid grid-cols-2 gap-2'],
@@ -127,6 +128,10 @@ for (const signal of [
     console.error(`[event-card] redesign must retain function: ${signal}`);
     failed = true;
   }
+}
+if (/sm:aspect-\[16\/9\]/.test(eventSearch)) {
+  console.error("[event-card] search covers must retain the approved 16:10 aspect across breakpoints");
+  failed = true;
 }
 if (eventSearch.includes('group flex h-full flex-col overflow-hidden rounded-[1.7rem]')) {
   console.error("[event-card] old tall stretched search card returned");

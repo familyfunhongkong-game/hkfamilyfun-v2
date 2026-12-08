@@ -54,6 +54,10 @@ try {
   assert.ok(result.viewport<=width+2&&result.viewport>=width-20,JSON.stringify({width,...result}));
   assert.equal(result.opacity,"1");assert.ok(result.image>0&&result.heroWidth>0&&result.labels>0);
   assert.ok(result.search>200);
+  const credits=await evaluate(`(()=>Array.from(document.querySelectorAll('[data-ai-cover-label]')).map(label=>{const parent=label.parentElement;const img=parent.querySelector('img');const s=getComputedStyle(label);const a=label.getBoundingClientRect();const b=img.getBoundingClientRect();return {count:parent.querySelectorAll('[data-ai-cover-label]').length,font:s.fontSize,background:s.backgroundColor,backgroundImage:s.backgroundImage,position:s.position,padding:s.padding,border:s.borderWidth,inside:a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1};}))()`);
+  assert.ok(credits.length>0,"AI credits required");
+  for(const credit of credits){assert.equal(credit.count,1);assert.equal(credit.font,"10px");assert.equal(credit.background,"rgba(0, 0, 0, 0)");assert.equal(credit.backgroundImage,"none");assert.equal(credit.position,"absolute");assert.equal(credit.padding,"0px");assert.equal(credit.border,"0px");assert.ok(credit.inside,JSON.stringify(credit));}
+  console.log("PASS uniform AI credit geometry and styling",width,credits.length);
   const shot=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
   await writeFile("qa-screenshots/home-"+width+".png",Buffer.from(shot.data,"base64"));
   console.log("PASS viewport",width,JSON.stringify(result));
