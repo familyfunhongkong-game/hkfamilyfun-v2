@@ -1,3 +1,4 @@
+import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
@@ -12,7 +13,7 @@ const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
 const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
 const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
-const all=await search("?limit=100");assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue contains invalid covers");
+const all=await readPublicSearchPages(search);assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue contains invalid covers");
 assert.equal((await search("?q=HKFF%20E2E")).total,0);
 assert.equal((await response("/api/public/events/search?limit=101")).status,400);
 assert.equal((await response("/api/public/events/search?date=2026-02-30")).status,400);

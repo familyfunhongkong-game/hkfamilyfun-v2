@@ -1,11 +1,15 @@
+import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import assert from "node:assert/strict";
 import {readFile,mkdir} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import sharp from "sharp";
 const base="http://127.0.0.1:3001";
 const manifest=JSON.parse(await readFile("assets/editorial-cover-source/manifest.json","utf8"));
-const all=await (await fetch(base+"/api/public/events/search?limit=100")).json();
-assert.equal(all.events.length,all.total);
+const all=await readPublicSearchPages(async query => {
+  const response = await fetch(base + "/api/public/events/search" + query);
+  assert.equal(response.status, 200);
+  return response.json();
+});
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
 const paths=[...new Set([...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
