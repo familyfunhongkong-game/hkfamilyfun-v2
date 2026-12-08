@@ -7,6 +7,8 @@ for (const asset of ["/images/ai-event-covers/creative-chinese-characters.webp",
 // Exact owned artwork routes; publication remains gated by the verified database revision.
 for (const asset of ["/images/ai-event-covers/chinese-writing-history.webp","/images/ai-event-covers/hong-kong-jelly.webp","/images/ai-event-covers/winter-farm.webp","/images/ai-event-covers/discovery-bay-christmas-market.webp","/images/ai-event-covers/oi-art-garden.webp","/images/ai-event-covers/children-book-fair.webp","/images/ai-event-covers/plastic-recycling-carnival.webp","/images/ai-event-covers/west-kowloon-christmas.webp","/images/ai-event-covers/wetland-discovery.webp","/images/ai-event-covers/disaster-preparedness.webp"]) PUBLIC_ASSETS.add(asset);
 PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-park-bird-watching.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-fantasy-space.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-four-days.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
