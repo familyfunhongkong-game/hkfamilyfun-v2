@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import { get } from "node:http";
 const base="http://127.0.0.1:3001";
 const response=async(path,options={})=>{const r=await fetch(base+path,{redirect:"manual",...options,signal:AbortSignal.timeout(30000)});return {status:r.status,text:await r.text(),headers:r.headers}};
 let health;
@@ -34,16 +35,28 @@ for(const asset of [{"path":"/images/ai-event-covers/winter-farm.webp","sha256":
 console.log("PASS: all 17 labelled AI cover assets, including 4 new SHA256-verified covers");
 const sitemap=await response("/sitemap.xml");assert.equal(sitemap.status,200);assert.ok(sitemap.text.includes("/events/"+sample));assert.ok(!sitemap.text.includes("/merchant-join"));assert.ok(!sitemap.text.includes("/tips"));
 const robots=await response("/robots.txt");assert.equal(robots.status,200);assert.ok(robots.text.includes("Allow: /events"));assert.ok(robots.text.includes("Sitemap:"));
+// Use an HTTP request with an explicit Host header instead of Fetch's URL authority.
+function responseForHost(path, host) {
+  return new Promise((resolve, reject) => {
+    const request = get(base + path, { headers: { host }, timeout: 30000 }, (result) => {
+      result.resume();
+      result.on("error", reject);
+      result.on("end", () => resolve(result));
+    });
+    request.on("error", reject);
+    request.on("timeout", () => request.destroy(new Error("Host check timed out")));
+  });
+}
 for (const host of ["hkfamilyfun-v2.vercel.app", "hkfamilyfun-staging.vercel.app", "hkfamilyfun-staging-test.vercel.app"]) {
   for (const path of ["/", "/events/" + sample, "/sitemap.xml"]) {
-    const result = await response(path, { headers: { host } });
-    assert.equal(result.status, 200, host + path);
-    assert.match(result.headers.get("x-robots-tag") || "", /\bnoindex\b/, host + path);
+    const result = await responseForHost(path, host);
+    assert.equal(result.statusCode, 200, host + path);
+    assert.match(result.headers["x-robots-tag"] || "", /\bnoindex\b/, host + path);
   }
 }
-const canonicalHome = await response("/", { headers: { host: "www.hkfamilyfun.com" } });
-assert.equal(canonicalHome.status, 200);
-assert.doesNotMatch(canonicalHome.headers.get("x-robots-tag") || "", /\bnoindex\b/);
+const canonicalHome = await responseForHost("/", "www.hkfamilyfun.com");
+assert.equal(canonicalHome.statusCode, 200);
+assert.doesNotMatch(canonicalHome.headers["x-robots-tag"] || "", /\bnoindex\b/);
 console.log("PASS: canonical indexing and Vercel alias noindex headers");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
 const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
