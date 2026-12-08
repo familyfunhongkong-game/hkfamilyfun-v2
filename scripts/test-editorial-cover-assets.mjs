@@ -22,8 +22,8 @@ for(const path of paths){
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
  const expected=candidates.find(e=>e.cover===path);
- if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256)assert.equal(createHash("sha256").update(buf).digest("hex"),expected.sha256,path);}
- assert.ok(m.width>=480&&m.height>=250&&m.format==="webp",path);
+ if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
+ assert.ok(m.width>=480&&m.height>=250&&m.format==="webp"&&m.width*10===m.height*16,path);
  const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
  const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
