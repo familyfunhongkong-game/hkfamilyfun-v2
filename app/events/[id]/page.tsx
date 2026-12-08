@@ -1,5 +1,6 @@
 ﻿"use client";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { publicFirstRelease } from "@/lib/public-first-release";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 
 import type { CSSProperties, ReactNode } from "react";
@@ -362,8 +363,10 @@ function getBaseGalleryImages(event: EventRecord): GalleryImage[] {
       ? event.cover_image_url.trim()
       : "";
 
-  const galleryFromMain = normalizeImageArray(event.gallery_image_urls);
-  const galleryFromImages = normalizeImageArray(event.images);
+  // Public-first publishes the reviewed canonical cover only. Additional gallery
+  // assets require their own review before they can enter this release.
+  const galleryFromMain = publicFirstRelease ? [] : normalizeImageArray(event.gallery_image_urls);
+  const galleryFromImages = publicFirstRelease ? [] : normalizeImageArray(event.images);
 
   const ordered = uniqueImages([
     cover,
