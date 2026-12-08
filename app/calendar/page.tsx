@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublishedEvents } from "@/lib/supabase/events";
+import { uiText } from "@/lib/i18n/config";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
 import { eventOccursOn, eventOccursInRange } from "@/lib/events/recurrence";
@@ -45,6 +46,12 @@ export default async function CalendarPage({
 }) {
   const locale = await getServerLocale();
   const p = getPublicMessages(locale);
+  const moreEventsLabel = (date: string, count: number) => uiText(
+    locale,
+    `${date}：另有 ${count} 個活動`,
+    `${date}：另有 ${count} 个活动`,
+    `${date}: ${count} more ${count === 1 ? "event" : "events"}`,
+  );
   const events = await getPublishedEvents(locale);
   const resolvedSearchParams = await Promise.resolve(searchParams || {});
   const selectedMonth = monthKey(resolvedSearchParams.month);
@@ -232,7 +239,7 @@ export default async function CalendarPage({
                           {dayEvents.length > MOBILE_DAY_ICON_LIMIT ? (
                             <Link
                               href={`/events?date=${date}`}
-                              aria-label={`${date}: ${dayEvents.length - MOBILE_DAY_ICON_LIMIT} more events`}
+                              aria-label={moreEventsLabel(date, dayEvents.length - MOBILE_DAY_ICON_LIMIT)}
                               className="text-[10px] font-black text-[var(--hkff-primary)] underline-offset-2 hover:underline"
                             >
                               +{dayEvents.length - MOBILE_DAY_ICON_LIMIT}
@@ -247,7 +254,7 @@ export default async function CalendarPage({
                             {dayEvents.length > DESKTOP_DAY_ICON_LIMIT ? (
                               <Link
                                 href={`/events?date=${date}`}
-                                aria-label={`${date}: ${dayEvents.length - DESKTOP_DAY_ICON_LIMIT} more events`}
+                                aria-label={moreEventsLabel(date, dayEvents.length - DESKTOP_DAY_ICON_LIMIT)}
                                 className="text-[10px] font-black text-[var(--hkff-primary)] underline-offset-2 hover:underline"
                               >
                                 +{dayEvents.length - DESKTOP_DAY_ICON_LIMIT}

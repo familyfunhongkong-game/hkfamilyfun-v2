@@ -1166,22 +1166,22 @@ export default function NearbyEventsMapPage() {
                 />
               ) : (
                 <div className="flex min-h-[52vh] items-center justify-center p-8 text-center text-sm font-bold text-rose-700 lg:min-h-full">
-                  暫時未能載入活動地圖。
+                  {uiText(locale, "暫時未能載入活動地圖。", "暂时无法加载活动地图。", "The event map could not load.")}
                 </div>
               )}
 
               <div className="pointer-events-none absolute left-3 top-3 z-[500] flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2">
                 <div data-mapped-places={mappedPlaceCount} data-mapped-events={mappedEvents.length} className="rounded-full bg-white/95 px-3 py-2 text-xs font-black text-slate-700 shadow-md backdrop-blur">
-                  📍 {mappedPlaceCount} 個地點 · {mappedEvents.length} 個活動
+                  📍 {uiText(locale, `${mappedPlaceCount} 個地點 · ${mappedEvents.length} 個活動`, `${mappedPlaceCount} 个地点 · ${mappedEvents.length} 个活动`, `${mappedPlaceCount} places · ${mappedEvents.length} events`)}
                 </div>
                 {userLocation ? (
                   <div className="rounded-full bg-blue-600 px-3 py-2 text-xs font-black text-white shadow-md">
-                    附近排序
+                    {uiText(locale, "附近排序", "按距离排序", "Sorted by distance")}
                   </div>
                 ) : null}
                 {viewportOnly ? (
                   <div className="rounded-full bg-purple-600 px-3 py-2 text-xs font-black text-white shadow-md">
-                    只顯示此區域
+                    {uiText(locale, "只顯示此區域", "仅显示此区域", "Showing this area only")}
                   </div>
                 ) : null}
               </div>
@@ -1197,7 +1197,9 @@ export default function NearbyEventsMapPage() {
                         : "rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-xs font-black text-slate-700 shadow-lg backdrop-blur hover:bg-white"
                     }
                   >
-                    {viewportOnly ? "✓ 此區域搜尋中" : "搜尋此地圖範圍"}
+                    {viewportOnly
+                      ? uiText(locale, "✓ 只顯示此區域", "✓ 仅显示此区域", "✓ Showing this area only")
+                      : uiText(locale, "搜尋此地圖範圍", "搜索此地图范围", "Search this map area")}
                   </button>
                 ) : null}
 
@@ -1209,7 +1211,7 @@ export default function NearbyEventsMapPage() {
                   }}
                   className="rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-xs font-black text-slate-700 shadow-lg backdrop-blur hover:bg-white"
                 >
-                  ⛶ 重置地圖
+                  ⛶ {uiText(locale, "重置地圖", "重置地图", "Reset map")}
                 </button>
               </div>
 
@@ -1243,7 +1245,7 @@ export default function NearbyEventsMapPage() {
                           type="button"
                           onClick={() => setSelectedEventId(null)}
                           className="rounded-full bg-slate-100 px-2 py-1 text-xs font-black text-slate-500"
-                          aria-label="關閉活動卡"
+                          aria-label={uiText(locale, "關閉活動卡", "关闭活动卡", "Close event card")}
                         >
                           ✕
                         </button>
@@ -1297,7 +1299,7 @@ export default function NearbyEventsMapPage() {
             </div>
 
             <p className="mt-2 px-2 text-center text-[11px] text-slate-400 lg:text-right">
-              地圖資料 © OpenStreetMap contributors · 路線按鈕會開啟 Google Maps
+              {uiText(locale, "地圖資料 © OpenStreetMap contributors · 路線按鈕會開啟 Google Maps", "地图数据 © OpenStreetMap contributors · 路线按钮会打开 Google Maps", "Map data © OpenStreetMap contributors · Directions open in Google Maps")}
             </p>
           </div>
         </div>
