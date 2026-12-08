@@ -12,6 +12,7 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-four-days.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-park-arts-corner.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/amazing-toy-show-2026.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-design-ah.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/central-christmas-town.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
