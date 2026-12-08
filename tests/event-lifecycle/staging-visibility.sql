@@ -27,21 +27,31 @@ update public.events set start_date=timezone('Asia/Hong_Kong',now())::date+10,en
 set local role anon;
 do $$begin assert exists(select 1 from public.public_events_i18n where id=current_setting('hkff.qa_event')::uuid and start_date=timezone('Asia/Hong_Kong',now())::date+10),'new schedule missing'; end$$;
 rollback to baseline;
+update public.events
+set status='postponed'
+where id=current_setting('hkff.qa_event')::uuid;
+set local role anon;
 do $qa$
-declare
-  candidate_status text;
 begin
-  foreach candidate_status in array array['cancelled', 'postponed'] loop
-    begin
-      update public.events
-      set status=candidate_status
-      where id=current_setting('hkff.qa_event')::uuid;
-      raise exception 'Expected the existing schema to reject %', candidate_status;
-    exception when check_violation then
-      null;
-    end;
-  end loop;
+  assert not exists (
+    select 1 from public.public_events_i18n
+    where id=current_setting('hkff.qa_event')::uuid
+  ), 'postponed event still publicly discoverable';
+end
+$qa$;
+reset role;
+
+update public.events
+set status='cancelled'
+where id=current_setting('hkff.qa_event')::uuid and status='postponed';
+set local role anon;
+do $qa$
+begin
+  assert not exists (
+    select 1 from public.public_events_i18n
+    where id=current_setting('hkff.qa_event')::uuid
+  ), 'cancelled event still publicly discoverable';
 end
 $qa$;
 rollback;
-select 'PASS: public baseline, archive, hold, expiry, inclusive end date, replacement dates; confirmed database rejects native cancellation/postponement' as checks;
+select 'PASS: public baseline, archive, hold, expiry, inclusive end date, replacement dates, postponement and cancellation' as checks;
