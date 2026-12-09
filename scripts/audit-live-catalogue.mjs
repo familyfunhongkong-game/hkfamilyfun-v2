@@ -25,6 +25,7 @@ async function inspect(event) {
   if (event.status !== "published" || !event.start_date || (event.end_date && event.end_date < today)) {
     defects.push("ineligible date or status");
   }
+  if (event.is_full === true) defects.push("registration full");
   if (!event.source_url) defects.push("missing source URL");
   const cover = event.cover_image_url;
   const detailPath = `/events/${event.id}`;

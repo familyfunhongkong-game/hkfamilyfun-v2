@@ -381,6 +381,7 @@ function getCategoryLabel(event: EventRecord, locale: AppLocale): string {
   );
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -399,6 +400,9 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   if (custom) return custom;
 

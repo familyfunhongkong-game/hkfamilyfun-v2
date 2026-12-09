@@ -93,6 +93,7 @@ export type EventRecord = {
   is_indoor?: boolean | null;
   is_sen_friendly?: boolean | null;
 
+  is_full?: boolean | null;
   registration_required?: boolean | null;
   registration_url?: string | null;
   booking_url?: string | null;

@@ -136,6 +136,7 @@ type EventRecord = {
   is_indoor?: boolean | null;
   is_sen_friendly?: boolean | null;
 
+  is_full?: boolean | null;
   registration_required?: boolean | null;
   registration_url?: string | null;
   booking_url?: string | null;
@@ -547,6 +548,7 @@ function getTagArray(value: unknown): string[] {
   return normalizeEventTags(value, 8);
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -568,6 +570,9 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   const registrationUrl = getRegistrationUrl(event);
   const officialUrl = getOfficialWebsiteUrl(event);
