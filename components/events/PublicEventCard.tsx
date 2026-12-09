@@ -155,6 +155,7 @@ type PublicEventCardProps = {
   locale: AppLocale;
   featured?: boolean;
   compact?: boolean;
+  discovery?: boolean;
   className?: string;
 };
 
@@ -241,6 +242,7 @@ export default function PublicEventCard({
   locale,
   featured = false,
   compact = false,
+  discovery = false,
   className = "",
 }: PublicEventCardProps) {
   const dateText = formatEventCardDate(event.date, event.endDate, locale);
@@ -274,6 +276,46 @@ export default function PublicEventCard({
   const mtrMissing = isPlaceholder(event.mtrStation);
   const organizerMissing = isPlaceholder(event.organizer);
   const ageMissing = isPlaceholder(event.ageRange);
+
+  // Discovery cards prioritize the decisions families make before opening the
+  // complete detail. Existing compact and full card modes remain unchanged.
+  if (discovery) {
+    const details = text(locale,"查看詳情","查看详情","View details");
+    const ai = /^\/images\/ai-event-covers\//.test(event.image);
+    return <PublicCoverGate src={event.image} locale={locale}>
+      <article data-home-discovery-card className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm hover:border-violet-300 hover:shadow-md ${className}`}>
+        <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+          <Link href={`/events/${event.id}`} aria-label={details+": "+event.title} className="absolute inset-0 block">
+            <ResilientEventImage src={event.image} alt={event.title} loading="lazy" compactFallback className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" style={coverCropStyle(event)}/>
+          </Link>
+          <div className="pointer-events-none absolute left-2 top-2 flex max-w-[75%] flex-wrap gap-1">
+            <span className="rounded-md bg-white/95 px-2 py-1 text-xs font-bold text-violet-800">{category}</span>
+            {event.priceType==="free"&&<span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">{text(locale,"免費","免费","Free")}</span>}
+            {event.senFriendly&&<span className="rounded-md bg-fuchsia-100 px-2 py-1 text-xs font-bold text-fuchsia-800">{text(locale,"SEN 友善","SEN 友善","SEN friendly")}</span>}
+          </div>
+          <button type="button" aria-pressed={isFavorite} aria-label={isFavorite?text(locale,"取消收藏","取消收藏","Remove saved event"):text(locale,"收藏活動","收藏活动","Save event")} onClick={toggleFavorite} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-white text-rose-600 shadow"><Heart size={19} fill={isFavorite?"currentColor":"none"}/></button>
+          {ai&&<span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white">{text(locale,"AI 示意圖・非實拍","AI 示意图・非实拍","AI illustration · not event photo")}</span>}
+        </div>
+        <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+          <Link href={`/events/${event.id}`}><h3 className="min-h-[2.5rem] line-clamp-2 break-words text-base font-extrabold leading-5 text-slate-950 group-hover:text-violet-800">{event.title}</h3></Link>
+          <p className="flex items-start gap-1.5 text-xs font-semibold leading-5 text-slate-700"><CalendarDays size={14} className="mt-0.5 shrink-0"/><span className="min-w-0 break-words">{dateText}{!isPlaceholder(event.time)?` · ${event.time}`:""}</span></p>
+          {weeklyLabel&&<p className="text-xs font-semibold text-violet-800">{weeklyLabel}</p>}
+          <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600"><MapPin size={14} className="mt-0.5 shrink-0"/><span className="min-w-0 line-clamp-2">{[event.venue,event.district].filter(Boolean).join(" · ")}</span></p>
+          {!mtrMissing&&<p className="text-xs text-slate-600">{text(locale,"港鐵","港铁","MTR")} · {event.mtrStation}</p>}
+          <p className="text-xs text-slate-600">{!ageMissing?event.ageRange:text(locale,"年齡請參考官方資料","年龄请参考官方资料","Age: see official details")}{!organizerMissing?` · ${event.organizer}`:""}</p>
+          {event.shortDescription&&<p className="line-clamp-2 text-xs leading-5 text-slate-500">{event.shortDescription}</p>}
+          <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
+            {event.tags.slice(0,2).map(tag=><span key={tag} className={`rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${tagTone(tag)}`}>{displayTag(tag)}</span>)}
+          </div>
+          <p className="break-words text-sm font-extrabold text-slate-950">{price}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={`/events/${event.id}`} className="flex min-h-10 items-center justify-center rounded-lg bg-[var(--hkff-primary)] px-2 py-2 text-center text-xs font-bold text-white">{details}</Link>
+            {event.officialLink?<a href={event.officialLink} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center rounded-lg border border-slate-200 px-2 py-2 text-center text-xs font-bold text-slate-700">{text(locale,"官方／報名","官方／报名","Official / book")}</a>:<button type="button" onClick={addToCalendar} className="flex min-h-10 items-center justify-center rounded-lg border border-slate-200 px-2 py-2 text-xs font-bold text-slate-700">{text(locale,"加入日曆","加入日历","Calendar")}</button>}
+          </div>
+        </div>
+      </article>
+    </PublicCoverGate>;
+  }
 
   if (compact) {
     return (
