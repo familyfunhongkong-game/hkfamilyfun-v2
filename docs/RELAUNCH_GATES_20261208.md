@@ -62,3 +62,10 @@ Commit `cd8d9ef7607c249a0cd54b7b9939fdb1a3ee989c` excludes expired single-day re
 - Private staging role E2E #60 (48424269404): success.
 - Quality Gate #1224 (48424269546): cancelled; not a pass.
 - Dedicated audit regression tests and live catalogue verification remain outstanding. No production promotion. NO-GO.
+
+
+## V8 — image reconciliation and SEO checkpoint
+- Verified prior code `c03092f1a68a9b1517183f5f40fa5dd86f262b95`: Quality Gate #1230 (48426117334), CI #1238 (48426116576), private staging E2E #66 (48426124783), all success. Vercel private preview dpl_6Fo3bohTR4NLPnNuKKLLMbqUUq5G READY at that SHA.
+- Staging SQL readback confirms Central Christmas Town (540b9ed3-427a-42e7-8153-5e44cd63f7f7) and Silk Roads (5cae3af8-bb58-4106-b609-ce69553eb533) already use their dedicated relative WebP covers and are published/unhidden in staging. No new database write or image upload in this cycle. Production association remains subject to deployed asset and editorial approval verification.
+- Code commit `ed23af6b032787fa71db95ce1c1f519653e5ef6f` updates robots.ts to permit crawling public cover and frontend resource paths in Public First mode and disallow preview crawling; application route allowlist unchanged. CI and browser verification of this revision pending.
+- Next: verify production deployment and the Silk Roads asset response, reconcile exact editorial revision, run live catalogue audit and resolve missing images. No promotion. NO-GO.
