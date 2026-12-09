@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 
 const origin = new URL(process.env.HKFF_AUDIT_ORIGIN ?? "https://www.hkfamilyfun.com");
@@ -59,14 +60,34 @@ async function inspect(event) {
     cover && !/placeholder|fallback|generic/i.test(cover)
       ? request(cover).then(async (response) => {
           const type = response.headers.get("content-type");
-          await response.body?.cancel();
-          return response.ok && type?.startsWith("image/");
+          if (!response.ok || !type?.startsWith("image/") || !response.body) {
+            await response.body?.cancel();
+            return null;
+          }
+          // Bound memory and bytes read even when Content-Length is absent.
+          const limit = 8 * 1024 * 1024;
+          const reader = response.body.getReader();
+          const hash = createHash("sha256");
+          let bytes = 0;
+          try {
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              bytes += value.byteLength;
+              if (bytes > limit) throw new Error("Cover exceeds audit byte limit");
+              hash.update(value);
+            }
+            return bytes ? hash.digest("hex") : null;
+          } finally {
+            await reader.cancel().catch(() => {});
+            reader.releaseLock();
+          }
         })
       : null,
   ]);
   if (page.status !== "fulfilled" || !page.value.ok) defects.push("detail HTTP check failed");
   if (image.status !== "fulfilled" || !image.value) defects.push("cover HTTP check failed");
-  return { id: event.id, title: event.title_tc, defects };
+  return { id: event.id, title: event.title_tc, coverHash: image.status === "fulfilled" ? image.value : null, defects };
 }
 
 const results = [];
@@ -95,6 +116,23 @@ for (const result of results) {
   if (sharedCoverIds.has(result.id)) result.defects.push("shared cover across distinct programmes");
 }
 
+const hashGroups = new Map();
+const eventsById = new Map(catalogue.events.map(event => [event.id, event]));
+for (const result of results) {
+  if (!result.coverHash) continue;
+  const event = eventsById.get(result.id);
+  const programme = JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)]);
+  const group = hashGroups.get(result.coverHash) ?? [];
+  group.push({ id: result.id, programme });
+  hashGroups.set(result.coverHash, group);
+}
+const identicalCoverGroups = [...hashGroups.values()].filter(group =>
+  new Set(group.map(item => item.programme)).size > 1);
+const identicalCoverIds = new Set(identicalCoverGroups.flatMap(group => group.map(item => item.id)));
+for (const result of results) {
+  if (identicalCoverIds.has(result.id)) result.defects.push("identical cover bytes across distinct programmes");
+}
+
 const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
@@ -113,6 +151,7 @@ console.log(JSON.stringify({
   programmeEstimate,
   threshold,
   sharedCoverGroups,
+  identicalCoverGroups,
   failed,
   scope: "HTTP and structural precheck. Programme deduplication, source facts, availability and actual browser rendering require editorial and browser evidence.",
 }, null, 2));
