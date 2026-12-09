@@ -59,3 +59,23 @@ const publicCardSource = readFileSync("components/events/PublicEventCard.tsx", "
 assert.match(publicCardSource, /const weeklyLabel = event\.recurrenceType === "weekly"/);
 assert.match(readFileSync("components/events/FeaturedEditorialCard.tsx", "utf8"), /formatWeeklyDays\(event\.recurrenceWeekdays, locale\)/);
 console.log("[public-formatting] PASS — cross-year dates, short single-day dates and category localization");
+
+const priceSource = readFileSync("lib/supabase/events.ts", "utf8");
+const priceStart = priceSource.indexOf("function formatPrice(");
+const priceEnd = priceSource.indexOf("\nfunction localizeDistrict(", priceStart);
+assert.ok(priceStart >= 0 && priceEnd > priceStart, "Event price formatter must exist");
+const priceCode = ts.transpileModule(priceSource.slice(priceStart, priceEnd), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const formatPrice = runInNewContext(priceCode + "\nformatPrice", {}, { timeout: 3000 });
+const unknownPrice = { price_type: "paid", min_price: null, max_price: null, price_min: null, price_max: null };
+assert.equal(formatPrice(unknownPrice, "en"), "See official website for details");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "", max_price: "150" }, "en"), "See official website for details");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "80", max_price: null }, "en"), "HK$80");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "75", max_price: "150" }, "en"), "HK$75 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "0", max_price: "150" }, "en"), "HK$0 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "80", max_price: "20" }, "en"), "HK$80");
+assert.equal(formatPrice({ ...unknownPrice, price_min: 75, price_max: 150 }, "en"), "HK$75 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, price_type: "free" }, "zh-Hant"), "免費");
+assert.equal(formatPrice({ ...unknownPrice, price_label: "Check venue" }, "en"), "Check venue");
+console.log("[public-formatting] PASS — missing, free, valid and reversed event ticket prices");
