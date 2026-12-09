@@ -566,6 +566,8 @@ function getOfficialWebsiteUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionUrl(event: EventRecord): string | null {
+  // Keep the full-registration notice non-interactive; the separate official link remains available.
+  if (event.is_full === true) return null;
   return getRegistrationUrl(event) || getOfficialWebsiteUrl(event);
 }
 
