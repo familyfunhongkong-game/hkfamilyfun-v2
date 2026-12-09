@@ -9,6 +9,7 @@ import PromotionSlot from "@/components/promotion-slot";
 import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
 import DiscoveryHome from "@/components/home/DiscoveryHome";
 import PublicEventCard from "@/components/events/PublicEventCard";
+import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
 import { DISCOVERY_GROUPS, discoveryGroup, discoveryGroupLabel } from "@/lib/events/display-normalization";
 import {
   getActivePromotionBanners,
@@ -59,9 +60,10 @@ export default async function HomePage() {
   const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const upcoming = [...events].sort((a,b)=> (a.date<today?today:a.date).localeCompare(b.date<today?today:b.date) || eventTimestamp(b)-eventTimestamp(a));
   const groupPools = DISCOVERY_GROUPS.map(group=>({ ...group, events:upcoming.filter(e=>groupOf(e)===group.id) })).filter(group=>group.events.length);
-  const featuredEvents = takeDiverse([...upcoming.filter(e=>e.featured),...groupPools.flatMap(g=>g.events.slice(0,1))],4);
-  const sections = groupPools.map(group=>({...group, cards:takeDiverse(group.events,4)}));
-  const latestUpdated = takeDiverse(latestSorted,4);
+  const featuredEvents = takeDiverse(upcoming.filter((event) => event.featured),4);
+  const featuredGridClass = featuredEvents.length===1 ? "grid max-w-[540px] gap-5" : "grid gap-5 md:grid-cols-2 xl:grid-cols-3";
+  const sections = groupPools.map(group=>({...group, cards:takeDiverse(group.events,3)}));
+  const latestUpdated = takeDiverse(latestSorted,6);
   const quickActions = [
     {
       title: p.quickTodayTitle,
@@ -200,13 +202,13 @@ export default async function HomePage() {
       </section>
       {featuredEvents.length>0&&<section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-black sm:text-2xl">{labels.featuredTitle}</h2><Link href="/events" className="text-sm font-bold text-violet-700">{p.viewAll}</Link></div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{featuredEvents.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div>
+        <div className={featuredGridClass}>{featuredEvents.map(event=><FeaturedEditorialCard key={event.id} event={event} locale={locale}/>)}</div>
       </section>}
       {sections.filter(group=>group.cards.length).map(group=><section key={group.id} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-black sm:text-2xl">{discoveryGroupLabel(group.id,locale)}</h2><Link href={"/events?category=group%3A"+group.id} className="shrink-0 text-sm font-bold text-violet-700">{p.viewAll} ({group.events.length})</Link></div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{group.cards.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">{group.cards.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div>
       </section>)}
-      {latestUpdated.length>0&&<section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">{labels.latestTitle}</h2><Link href="/events" className="text-sm font-bold text-violet-700">{p.viewAll}</Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{latestUpdated.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div></section>}
+      {latestUpdated.length>0&&<section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">{labels.latestTitle}</h2><Link href="/events" className="text-sm font-bold text-violet-700">{p.viewAll}</Link></div><div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{latestUpdated.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div></section>}
 
       {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
