@@ -74,6 +74,27 @@ for (let offset = 0; offset < catalogue.events.length; offset += 5) {
   results.push(...await Promise.all(catalogue.events.slice(offset, offset + 5).map(inspect)));
 }
 
+// Flag shared covers across distinct programmes, not repeat sessions.
+const coverGroups = new Map();
+for (const event of catalogue.events) {
+  if (!event.cover_image_url) continue;
+  let key;
+  try {
+    const url = new URL(event.cover_image_url, origin);
+    key = url.origin + url.pathname;
+  } catch { continue; }
+  const programme = JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)]);
+  const group = coverGroups.get(key) ?? [];
+  group.push({ id: event.id, programme });
+  coverGroups.set(key, group);
+}
+const sharedCoverGroups = [...coverGroups.values()].filter(group =>
+  new Set(group.map(item => item.programme)).size > 1);
+const sharedCoverIds = new Set(sharedCoverGroups.flatMap(group => group.map(item => item.id)));
+for (const result of results) {
+  if (sharedCoverIds.has(result.id)) result.defects.push("shared cover across distinct programmes");
+}
+
 const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
@@ -91,6 +112,7 @@ console.log(JSON.stringify({
   structurallyEligibleRows: eligible.length,
   programmeEstimate,
   threshold,
+  sharedCoverGroups,
   failed,
   scope: "HTTP and structural precheck. Programme deduplication, source facts, availability and actual browser rendering require editorial and browser evidence.",
 }, null, 2));
