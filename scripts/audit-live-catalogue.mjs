@@ -17,12 +17,15 @@ const today = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 }).format(new Date());
 const normalize = (value) => String(value ?? "").normalize("NFKC").trim().toLowerCase();
-const request = (path) => {
+const request = async (path) => {
   const url = new URL(path, origin);
   if (url.origin !== origin.origin) {
     throw new Error(`Cross-origin audit request blocked: ${url.origin}`);
   }
-  return fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (url.username || url.password || url.protocol !== "https:") {
+    throw new Error("Unsafe audit URL");
+  }
+  return fetch(url, { redirect: "error", signal: AbortSignal.timeout(20_000) });
 };
 const healthResponse = await request("/api/health");
 if (!healthResponse.ok) throw new Error(`Health endpoint returned HTTP ${healthResponse.status}`);
