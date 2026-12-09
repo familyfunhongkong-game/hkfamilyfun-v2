@@ -9,7 +9,7 @@ import PromotionSlot from "@/components/promotion-slot";
 import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
 import DiscoveryHome from "@/components/home/DiscoveryHome";
 import PublicEventCard from "@/components/events/PublicEventCard";
-import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
+import { DISCOVERY_GROUPS, discoveryGroup, discoveryGroupLabel } from "@/lib/events/display-normalization";
 import {
   getActivePromotionBanners,
   type PublicPromotionBanner,
@@ -41,28 +41,27 @@ export default async function HomePage() {
 
   if (publicFirstRelease) return <DiscoveryHome events={events} top={homeTopBanners} middle={homeMiddleBanners} locale={locale}/>;
 
-  const latestSorted = [...events].sort(
-    (a, b) => eventTimestamp(b) - eventTimestamp(a),
-  );
-
-  const featuredEvents = latestSorted
-    .filter((event) => event.featured)
-    .slice(0, 4);
-
-  const featuredGridClass =
-    featuredEvents.length <= 1
-      ? "grid max-w-[540px] gap-5"
-      : featuredEvents.length === 2
-        ? "grid gap-5 md:grid-cols-2"
-        : featuredEvents.length === 3
-          ? "grid gap-5 md:grid-cols-2 xl:grid-cols-3"
-          : "grid gap-5 md:grid-cols-2 xl:grid-cols-3";
-
-  const featuredIds = new Set(featuredEvents.map((event) => event.id));
-  const latestUpdated = latestSorted
-    .filter((event) => !featuredIds.has(event.id))
-    .slice(0, 12);
-
+  const latestSorted = [...events].sort((a,b)=>eventTimestamp(b)-eventTimestamp(a));
+  const groupOf = (e: Event) => discoveryGroup(e.category,e.title);
+  // Only suppress repeated artwork in homepage discovery. The complete search catalogue
+  // remains available, including separate verified sessions of the same programme.
+  const usedIds = new Set<string>();
+  const usedImages = new Set<string>();
+  function takeDiverse(items: Event[], limit: number) {
+    const result: Event[]=[];
+    for (const event of items) {
+      if (result.length>=limit) break;
+      if (!event.image || usedIds.has(event.id) || usedImages.has(event.image)) continue;
+      result.push(event); usedIds.add(event.id); usedImages.add(event.image);
+    }
+    return result;
+  }
+  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const upcoming = [...events].sort((a,b)=> (a.date<today?today:a.date).localeCompare(b.date<today?today:b.date) || eventTimestamp(b)-eventTimestamp(a));
+  const groupPools = DISCOVERY_GROUPS.map(group=>({ ...group, events:upcoming.filter(e=>groupOf(e)===group.id) })).filter(group=>group.events.length);
+  const featuredEvents = takeDiverse([...upcoming.filter(e=>e.featured),...groupPools.flatMap(g=>g.events.slice(0,1))],4);
+  const sections = groupPools.map(group=>({...group, cards:takeDiverse(group.events,4)}));
+  const latestUpdated = takeDiverse(latestSorted,4);
   const quickActions = [
     {
       title: p.quickTodayTitle,
@@ -185,74 +184,29 @@ export default async function HomePage() {
       {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
 
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeTopBanners} locale={locale} placement="home_top" />}
-      {(featuredEvents.length > 0 || !publicFirstRelease) && <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-black text-purple-700">
-              {labels.featuredKicker}
-            </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-              {labels.featuredTitle}
-            </h1>
-          </div>
-
-          <Link
-            href="/events"
-            className="rounded-full border border-purple-200 bg-white px-5 py-3 text-sm font-black text-purple-700 hover:bg-purple-50"
-          >
-            {p.viewAll}
-          </Link>
-        </div>
-
-        {featuredEvents.length ? (
-          <div className={featuredGridClass}>
-            {featuredEvents.map((event) => (
-              <FeaturedEditorialCard key={event.id} event={event} locale={locale} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm font-semibold text-slate-500">
-            {labels.featuredEmpty}
-          </div>
-        )}
-      </section>}
-
-      <section className="border-y border-slate-100 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-black text-emerald-700">
-                {labels.latestKicker}
-              </p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
-                {labels.latestTitle}
-              </h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-                {labels.latestDesc}
-              </p>
-            </div>
-
-            <Link
-              href="/events"
-              className="rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white hover:bg-slate-800"
-            >
-              {p.viewAll}
-            </Link>
-          </div>
-
-          {latestUpdated.length ? (
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {latestUpdated.map((event) => (
-                <PublicEventCard key={event.id} event={event} locale={locale} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-semibold text-slate-500">
-              {labels.latestEmpty}
-            </div>
-          )}
-        </div>
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{locale==="en"?"Find your next family adventure":locale==="zh-Hans"?"发现香港亲子好去处":"發掘香港親子好去處"}</h1>
+        <form action="/events" method="get" className="mt-4 flex gap-2 rounded-2xl border border-slate-200 bg-white p-2">
+          <input name="q" aria-label={locale==="en"?"Search events":"搜尋活動"} placeholder={locale==="en"?"Search events, places or interests":locale==="zh-Hans"?"搜索活动、地点或兴趣":"搜尋活動、地點或興趣"} className="min-w-0 flex-1 rounded-xl px-3 text-sm outline-none"/>
+          <button type="submit" className="rounded-xl bg-[var(--hkff-primary)] px-5 py-3 text-sm font-bold text-white">{locale==="en"?"Search":locale==="zh-Hans"?"搜索":"搜尋"}</button>
+        </form>
+        <nav aria-label={locale==="en"?"Quick filters":"快速篩選"} className="mt-4 flex flex-wrap gap-2">
+          {quickActions.map(item=><Link key={item.href} href={item.href} className="rounded-full border bg-white px-4 py-2 text-sm font-bold text-slate-800">{item.title}</Link>)}
+          {categories.filter(item=>!item.href.includes("category=")).map(item=><Link key={item.href} href={item.href} className="rounded-full border bg-white px-4 py-2 text-sm font-bold text-slate-800">{item.label}</Link>)}
+        </nav>
+        <nav aria-label={locale==="en"?"Activity categories":"活動分類"} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {groupPools.map(group=><Link key={group.id} href={"/events?category=group%3A"+group.id} className="rounded-xl border border-violet-100 bg-white p-3 text-sm font-bold text-slate-800 hover:border-violet-400 hover:text-violet-800"><span className="block">{discoveryGroupLabel(group.id,locale)}</span><span className="mt-1 block text-xs font-medium text-slate-500">{group.events.length} {locale==="en"?"events":locale==="zh-Hans"?"项活动":"項活動"}</span></Link>)}
+        </nav>
       </section>
+      {featuredEvents.length>0&&<section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-black sm:text-2xl">{labels.featuredTitle}</h2><Link href="/events" className="text-sm font-bold text-violet-700">{p.viewAll}</Link></div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{featuredEvents.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div>
+      </section>}
+      {sections.filter(group=>group.cards.length).map(group=><section key={group.id} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-black sm:text-2xl">{discoveryGroupLabel(group.id,locale)}</h2><Link href={"/events?category=group%3A"+group.id} className="shrink-0 text-sm font-bold text-violet-700">{p.viewAll} ({group.events.length})</Link></div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{group.cards.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div>
+      </section>)}
+      {latestUpdated.length>0&&<section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">{labels.latestTitle}</h2><Link href="/events" className="text-sm font-bold text-violet-700">{p.viewAll}</Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{latestUpdated.map(event=><PublicEventCard key={event.id} event={event} locale={locale} discovery/>)}</div></section>}
 
       {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
