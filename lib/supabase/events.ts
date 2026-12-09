@@ -167,12 +167,12 @@ function formatPrice(event: DatabaseEvent, locale: AppLocale) {
   const legacyMin = parsePrice(event.price_min);
   const legacyMax = parsePrice(event.price_max);
   if (legacyMin !== null && legacyMax !== null && legacyMax >= legacyMin) {
-    if (legacyMin === legacyMax && legacyMin > 0) return `HK${legacyMin}`;
-    if (legacyMax > legacyMin) return `HK${legacyMin} - HK${legacyMax}`;
+    if (legacyMin === legacyMax && legacyMin > 0) return `HK$${legacyMin}`;
+    if (legacyMax > legacyMin) return `HK$${legacyMin} - HK$${legacyMax}`;
   }
 
   if (legacyMin !== null && legacyMin > 0) {
-    return locale === "en" ? `From HK${legacyMin}` : `HK${legacyMin}起`;
+    return locale === "en" ? `From HK$${legacyMin}` : `HK$${legacyMin}起`;
   }
 
   if (event.price_label?.trim()) return event.price_label.trim();
