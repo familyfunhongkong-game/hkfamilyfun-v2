@@ -84,3 +84,9 @@ Commit `cd8d9ef7607c249a0cd54b7b9939fdb1a3ee989c` excludes expired single-day re
 - Fixed null/blank ticket prices being coerced to zero and reversed ranges in lib/supabase/events.ts: f0cab97d5910dc8af506e2f03b8cd0f4d25152be. Added nine regression fixtures to existing scripts/test-public-formatting.mjs in 78f73751b6fce91db7d54545e8c53baa3ecd9b4e. Readback caught a missing currency symbol in the legacy fallback; corrected in 9e7c4926350aada8346616b2fc7ed74fb00a01de, verified source readback.
 - Local Node 22.16.0 with --experimental-strip-types ran the copied corrected formatter against all nine fixtures: 9/9 pass. Full repository CI for final code revision is not yet confirmed. No production change, image upload or new qualified activity in this cycle.
 - Next: verify exact latest CI, restore authorized deployment fetch access, then verify deployed image and editorial revision before Production association. Continue independent image/content/UI work. NO-GO.
+
+
+## V8 — full-registration action correction
+- Vercel canonical alias lookup resolved www.hkfamilyfun.com to production deployment dpl_AAWZg62br8EFhL9zGTqu9CavY852, READY, commit 1f702564099a6d06adfd48889fb94df74af21b0b. Direct deployment hostname authenticated fetch also returned HTTP 403 at create_protection_bypass. No deployment protection or DNS changes.
+- Corrected event detail primary action: full registration previously fell back to an active official website button labelled Registration full. Commit 75d4cd2eee7d9f20ede864c540da89851e52722b disables this action, preserving separate organizer link. Added source contract regression in 7d2990ada6dae5f6c70d2e2049a44d6a04569b88. Both changes verified by GitHub readback.
+- Exact test commit 7d2990a: Quality Gate #1239 (48434759906) pending; CI #1247 (48434759940) queued; private role E2E #75 (48434759854) pending. No full CI or browser pass claimed. No new event, image upload or Production write. NO-GO pending release gates.
