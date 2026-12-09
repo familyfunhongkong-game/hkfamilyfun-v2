@@ -211,59 +211,6 @@ export default async function HomePage() {
       {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
 
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {quickActions.map((item) => (
-            <Link
-              key={item.title}
-              href={item.href}
-              className={`rounded-3xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}
-            >
-              <div className="text-2xl">{item.icon}</div>
-              <h2 className="mt-2 text-base font-black text-slate-950">
-                {item.title}
-              </h2>
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                {item.subtitle}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-black text-purple-700">{p.quickExplore}</p>
-            <h2 className="mt-2 text-2xl font-black text-slate-950">
-              {p.exploreTitle}
-            </h2>
-          </div>
-
-          <Link
-            href="/events"
-            className="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700"
-          >
-            {p.viewAll}
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {categories.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md"
-            >
-              <div className="text-3xl">{item.icon}</div>
-              <p className="mt-3 text-sm font-black text-slate-900">
-                {item.label}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-[2rem] border border-teal-100 bg-white p-6 shadow-sm">
