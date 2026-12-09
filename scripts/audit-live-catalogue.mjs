@@ -35,7 +35,7 @@ async function inspect(event) {
   if (!locales.every((locale) => normalize(event[`title_${locale}`]) && normalize(event[`description_${locale}`]))) {
     defects.push("missing translation");
   }
-  if (event.status !== "published" || !event.start_date || (event.end_date && event.end_date < today)) {
+  if (event.status !== "published" || !event.start_date || ((event.end_date || event.start_date) < today)) {
     defects.push("ineligible date or status");
   }
   if (event.is_full === true) defects.push("registration full");
@@ -69,7 +69,7 @@ const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
-  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name), normalize(event.venue_name)])
+  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)])
 )).size;
 const eligibleIds = new Set(eligible.map(({ id }) => id));
 const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
