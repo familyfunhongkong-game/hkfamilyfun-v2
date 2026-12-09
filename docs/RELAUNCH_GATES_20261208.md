@@ -55,3 +55,10 @@ Commit `cd8d9ef7607c249a0cd54b7b9939fdb1a3ee989c` excludes expired single-day re
 - Code commit `9c917f32cdd31790d6e04f38a1965bd5b4f2c567`: async request rejection isolation, HTTPS and credential checks, redirect rejection.
 - Production read-only SQL: 112 published rows; 101 relative covers, 11 external covers (M+ 5, Discover Hong Kong 3, PMQ 1, FPF 1, Heritage 1). External covers remain blocked by the auditor pending rights and approved asset handling. Relative paths are not proof of valid images.
 - Regression tests, CI, live audit and browser verification remain pending. No production writes or promotion. NO-GO.
+
+
+### Workflow verification for 9c917f3
+- CI #1232 (48424269466): success.
+- Private staging role E2E #60 (48424269404): success.
+- Quality Gate #1224 (48424269546): cancelled; not a pass.
+- Dedicated audit regression tests and live catalogue verification remain outstanding. No production promotion. NO-GO.
