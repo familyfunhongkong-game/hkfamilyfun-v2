@@ -48,3 +48,10 @@ Commit `cd8d9ef7607c249a0cd54b7b9939fdb1a3ee989c` excludes expired single-day re
 - Actual code change in `scripts/audit-live-catalogue.mjs`: prohibit cross-origin fetch destinations, preventing event cover URLs from directing catalogue auditor to arbitrary external destinations. Commit `b7833d4123ff3a9c1144be265b70b4df99db9aa8`; confirmed readback blob `5ea4d6e75892c500d09ea29977807e47762c021f` contains guard.
 - `fetch_commit_workflow_runs` for exact new SHA returned `[]` at initial check (no verified CI conclusion yet). Live catalogue audit, event publication, image upload and rendered browser QA remain open. This guard intentionally makes external-host images fail audit; content/image migration or a safe explicit allowlist is needed if externally hosted covers must remain.
 - Canonical Production not modified; founder final release approval still required. Status: NO-GO.
+
+
+## Audit request isolation checkpoint — 2026-12-09
+
+- Code commit `9c917f32cdd31790d6e04f38a1965bd5b4f2c567`: async request rejection isolation, HTTPS and credential checks, redirect rejection.
+- Production read-only SQL: 112 published rows; 101 relative covers, 11 external covers (M+ 5, Discover Hong Kong 3, PMQ 1, FPF 1, Heritage 1). External covers remain blocked by the auditor pending rights and approved asset handling. Relative paths are not proof of valid images.
+- Regression tests, CI, live audit and browser verification remain pending. No production writes or promotion. NO-GO.
