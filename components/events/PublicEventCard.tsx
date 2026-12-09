@@ -281,7 +281,6 @@ export default function PublicEventCard({
   // complete detail. Existing compact and full card modes remain unchanged.
   if (discovery) {
     const details = text(locale,"查看詳情","查看详情","View details");
-    const ai = /^\/images\/ai-event-covers\//.test(event.image);
     return <PublicCoverGate src={event.image} locale={locale}>
       <article data-home-discovery-card className={`group flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm hover:border-violet-300 hover:shadow-md ${className}`}>
         <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
@@ -294,7 +293,6 @@ export default function PublicEventCard({
             {event.senFriendly&&<span className="rounded-md bg-fuchsia-100 px-2 py-1 text-xs font-bold text-fuchsia-800">{text(locale,"SEN 友善","SEN 友善","SEN friendly")}</span>}
           </div>
           <button type="button" aria-pressed={isFavorite} aria-label={isFavorite?text(locale,"取消收藏","取消收藏","Remove saved event"):text(locale,"收藏活動","收藏活动","Save event")} onClick={toggleFavorite} className="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-white text-rose-600 shadow"><Heart size={19} fill={isFavorite?"currentColor":"none"}/></button>
-          {ai&&<span className="pointer-events-none absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-white">{text(locale,"AI示意圖","AI示意图","AI illustration")}</span>}
         </div>
         <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
           <Link href={`/events/${event.id}`}><h3 className="min-h-[2.5rem] line-clamp-2 break-words text-base font-extrabold leading-5 text-slate-950 group-hover:text-violet-800">{event.title}</h3></Link>
