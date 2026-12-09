@@ -42,7 +42,7 @@ export default async function HomePage() {
   if (publicFirstRelease) return <DiscoveryHome events={events} top={homeTopBanners} middle={homeMiddleBanners} locale={locale}/>;
 
   const latestSorted = [...events].sort((a,b)=>eventTimestamp(b)-eventTimestamp(a));
-  const groupOf = (e: Event) => discoveryGroup(e.category,e.title);
+  const groupOf = (e: Event) => e.discoveryGroup ?? discoveryGroup(e.category,e.title);
   // Only suppress repeated artwork in homepage discovery. The complete search catalogue
   // remains available, including separate verified sessions of the same programme.
   const usedIds = new Set<string>();
