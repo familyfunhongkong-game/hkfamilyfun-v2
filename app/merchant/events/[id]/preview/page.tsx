@@ -347,6 +347,10 @@ function getStatusLabel(status?: string | null): string {
       return "已拒絕";
     case "archived":
       return "已封存";
+    case "cancelled":
+      return "已取消";
+    case "postponed":
+      return "已延期";
     default:
       return "未確認";
   }

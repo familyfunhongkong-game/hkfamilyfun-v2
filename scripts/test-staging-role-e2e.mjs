@@ -46,11 +46,45 @@ try{
  if(blocked.data?.length)eventId=blocked.data[0].id;
  assert.ok(blocked.error,"pending merchant draft blocked");pass("pending merchant cannot create event");
  const bin=spawnSync("bash",["-lc","command -v google-chrome || command -v chromium || command -v google-chrome-stable"],{encoding:"utf8"}).stdout.trim();assert.ok(bin);
- profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
- chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
- let port;for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port);const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
- socket=new WebSocket(tabs.find(x=>x.type==="page").webSocketDebuggerUrl);
+ const browserEnv = { ...process.env };
+ delete browserEnv.HKFF_STAGING_SERVICE_KEY;
+ let debuggerUrl;
+ let launchFailure;
+ for (let attempt = 1; attempt <= 2; attempt++) {
+   profile = await mkdtemp(join(tmpdir(), "hkff-role-"));
+   chrome = spawn(bin, [
+     "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+     "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
+   ], { stdio: "ignore", env: browserEnv });
+   let spawnError;
+   chrome.once("error", (error) => { spawnError = error; });
+   const deadline = Date.now() + 30_000;
+   while (!spawnError && chrome.exitCode === null && chrome.signalCode === null && Date.now() < deadline) {
+     try {
+       const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
+       if (/^\d+$/.test(port)) {
+         const response = await fetch("http://127.0.0.1:" + port + "/json/list", {
+           signal: AbortSignal.timeout(1_000),
+         });
+         if (response.ok) {
+           const tabs = await response.json();
+           debuggerUrl = tabs.find((tab) => tab.type === "page")?.webSocketDebuggerUrl;
+           if (debuggerUrl) break;
+         }
+       }
+     } catch {
+       // Chromium has started writing its profile but the debugger may still be initializing.
+     }
+     await sleep(150);
+   }
+   if (debuggerUrl) break;
+   launchFailure = spawnError?.code ?? chrome.exitCode ?? chrome.signalCode ?? "debugger timeout";
+   chrome.kill();
+   await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+   console.warn(`Chromium startup attempt ${attempt} failed: ${launchFailure}`);
+ }
+ assert.ok(debuggerUrl, `Chromium did not expose a page debugger: ${launchFailure}`);
+ socket = new WebSocket(debuggerUrl);
  await new Promise((res,rej)=>{socket.addEventListener("open",res,{once:true});socket.addEventListener("error",rej,{once:true});});
  let seq=0;const pending=new Map();
  socket.addEventListener("message",e=>{const m=JSON.parse(e.data);const f=pending.get(m.id);if(!f)return;pending.delete(m.id);m.error?f.reject(Error("CDP command failed")):f.resolve(m.result);});
@@ -91,6 +125,11 @@ try{
  ok(await admin.c.from("events").update({status:"approved",approved_at:now,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event approval");
  ok(await admin.c.from("events").update({status:publishedStatus,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event publication");
  assert.equal(ok(await anon.from("public_events_i18n").select("id").eq("id",eventId).single(),"public staging catalogue").id,eventId);pass("real authenticated Admin publication and anonymous catalogue");
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/events/"+eventId);
+ await wait("document.querySelector('[data-event-detail] h1')?.textContent.includes("+JSON.stringify(title)+")");
+ await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(cover)+" && image.complete && image.naturalWidth>0)");
+ pass("published event details and uploaded cover render in an anonymous browser");
  await login("/member/account",member);await wait("!!document.querySelector('[data-testid=member-dashboard]')");
  await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
  await ev("(()=>{const s=document.querySelector('[data-testid=member-event-select]');s.value="+JSON.stringify(eventId)+";s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
@@ -163,6 +202,37 @@ try{
  await set("ad-status","completed");await save("completed");
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  pass("completed ad removed from public display");
+
+ // Use the existing synthetic published event to exercise organizer lifecycle controls.
+ await go("/admin/events/"+eventId);
+ await cmd("Page.addScriptToEvaluateOnNewDocument",{source:"window.confirm = () => true"});
+ await cmd("Page.reload");
+ for (const [button, status, notice] of [
+   ["標記延期", "postponed", "活動已標記為延期。"],
+   ["標記取消", "cancelled", "活動已取消。"],
+   ["轉回草稿", "draft", "活動已轉回草稿。"],
+ ]) {
+   const buttonLookup = "Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === "+JSON.stringify(button)+")";
+   await wait("!!("+buttonLookup+")");
+   await ev("("+buttonLookup+").click()");
+   await wait("document.body.innerText.includes("+JSON.stringify(notice)+")");
+   const saved = ok(await seed.from("events").select("status").eq("id",eventId).single(),"persisted Admin lifecycle state");
+   assert.equal(saved.status,status);
+   const visible = ok(await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle(),"anonymous lifecycle visibility");
+   assert.equal(visible,null, "Non-published fixture must leave the public catalogue");
+   let notification;
+   for (let attempt = 0; attempt < 30; attempt++) {
+     notification = ok(await seed.from("platform_notifications").select("id").eq("kind","event_status_changed").eq("event_id",eventId).eq("status_snapshot",status).maybeSingle(),"lifecycle notification queue");
+     if (notification) break;
+     await sleep(200);
+   }
+   assert.ok(notification, "Expected a queued merchant notification for "+status);
+   pass("Admin browser "+status+", anonymous exclusion and merchant notification queue");
+ }
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/events/"+eventId);
+ await wait("/This event could not be found|找不到此活動|找不到此活动/.test(document.body.innerText)");
+ pass("anonymous detail suppresses a withdrawn event");
 
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
  const rc=client();sessions.push(rc);ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");

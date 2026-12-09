@@ -21,6 +21,9 @@ import {
 import { formatEventAge } from "@/lib/events/age-display";
 import {
   formatEventCategory,
+  DISCOVERY_GROUPS,
+  discoveryGroup,
+  discoveryGroupLabel,
   normalizeEventTags,
 } from "@/lib/events/display-normalization";
 import type { EventRecord } from "@/lib/events/public-event-records";
@@ -381,6 +384,7 @@ function getCategoryLabel(event: EventRecord, locale: AppLocale): string {
   );
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -399,6 +403,9 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   if (custom) return custom;
 
@@ -1306,7 +1313,7 @@ export default function PublicEventsSearchClient({
     setCategoryFilter(
       queryCategory === "all" || queryCategory === "weekend"
         ? "all"
-        : formatEventCategory(categoryMap[queryCategory] || queryCategory, initialLocale),
+        : DISCOVERY_GROUPS.some(group=>queryCategory==="group:"+group.id) ? queryCategory : formatEventCategory(categoryMap[queryCategory] || queryCategory, initialLocale),
     );
     setSenOnly(params.get("sen") === "true" || legacySen);
     setIndoorOnly(params.get("indoor") === "true");
@@ -1384,7 +1391,9 @@ export default function PublicEventsSearchClient({
     }
 
     if (categoryFilter !== "all") {
-      next = next.filter((event) => getCategoryLabel(event, locale) === categoryFilter);
+      next = next.filter((event) => categoryFilter.startsWith("group:")
+        ? "group:"+discoveryGroup(event.activity_category || event.category || event.activity_type, [event.title_tc,event.title_sc,event.title_en,event.title].filter(Boolean).join(" ")) === categoryFilter
+        : getCategoryLabel(event, locale) === categoryFilter);
     }
 
     if (senOnly) {
@@ -1670,6 +1679,7 @@ export default function PublicEventsSearchClient({
               className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
               <option value="all">{m.allCategories}</option>
+              {DISCOVERY_GROUPS.map(group=><option key={group.id} value={"group:"+group.id}>{discoveryGroupLabel(group.id,locale)}</option>)}
               {categoryOptions.map((category) => (
                 <option key={category} value={category}>
                   {category}

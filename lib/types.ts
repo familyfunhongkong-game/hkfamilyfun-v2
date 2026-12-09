@@ -20,6 +20,7 @@ export interface Event {
   organizer: string;
   tags: string[];
   category: string;
+  discoveryGroup?: import("@/lib/events/display-normalization").DiscoveryGroup;
   priceType: PriceType;
   price?: string;
   senFriendly: boolean;
