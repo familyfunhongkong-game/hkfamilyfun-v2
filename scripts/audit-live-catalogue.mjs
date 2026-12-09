@@ -2,6 +2,13 @@ import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 
 const origin = new URL(process.env.HKFF_AUDIT_ORIGIN ?? "https://www.hkfamilyfun.com");
 const threshold = 100;
+const expectedBuild = process.env.HKFF_EXPECTED_BUILD_SHA;
+const expectedIds = new Set(process.argv.slice(2));
+for (const id of expectedIds) {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+    throw new Error("Expected event IDs must be UUIDs");
+  }
+}
 const locales = ["tc", "sc", "en"];
 const today = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Hong_Kong",
@@ -11,6 +18,12 @@ const today = new Intl.DateTimeFormat("en-CA", {
 }).format(new Date());
 const normalize = (value) => String(value ?? "").normalize("NFKC").trim().toLowerCase();
 const request = (path) => fetch(new URL(path, origin), { signal: AbortSignal.timeout(20_000) });
+const healthResponse = await request("/api/health");
+if (!healthResponse.ok) throw new Error(`Health endpoint returned HTTP ${healthResponse.status}`);
+const health = await healthResponse.json();
+if (expectedBuild && health.buildSha !== expectedBuild) {
+  throw new Error(`Expected build ${expectedBuild}, received ${health.buildSha ?? "unknown"}`);
+}
 const catalogue = await readPublicSearchPages(async (query) => {
   const response = await request("/api/public/events/search" + query);
   if (!response.ok) throw new Error(`Public catalogue returned HTTP ${response.status}`);
@@ -58,7 +71,11 @@ const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
   JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name), normalize(event.venue_name)])
 )).size;
+const eligibleIds = new Set(eligible.map(({ id }) => id));
+const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
 console.log(JSON.stringify({
+  buildSha: health.buildSha,
+  missingExpectedIds,
   origin: origin.origin,
   hongKongDate: today,
   publicRows: catalogue.total,
@@ -68,4 +85,4 @@ console.log(JSON.stringify({
   failed,
   scope: "HTTP and structural precheck. Programme deduplication, source facts, availability and actual browser rendering require editorial and browser evidence.",
 }, null, 2));
-if (programmeEstimate < threshold) process.exitCode = 1;
+if (programmeEstimate < threshold || missingExpectedIds.length > 0) process.exitCode = 1;
