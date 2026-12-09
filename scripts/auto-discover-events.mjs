@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { resolveApprovalRecipient } from "./approval-recipient.mjs";
+import { eventImageCandidate } from "../lib/events/cover-gate.ts";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -14,7 +15,7 @@ const APPROVAL_EMAIL =
   process.env.APPROVAL_EMAIL || "info@hkfamilyfun.com";
 const SITE_URL =
   process.env.SITE_URL || "https://hkfamilyfun-v2.vercel.app";
-const MAX_NEW_EVENTS = Number(process.env.MAX_NEW_EVENTS || "5");
+const MAX_NEW_EVENTS = Number(process.env.MAX_NEW_EVENTS || "10");
 const DRY_RUN = String(process.env.DISCOVERY_DRY_RUN || "false").toLowerCase() === "true";
 const APPROVAL_ACTION_SECRET =
   process.env.APPROVAL_ACTION_SECRET || SERVICE_KEY;
@@ -781,6 +782,11 @@ async function extractEvent(url, sourceName) {
   }
 
   if (!startDate) return { event: null, reason: "missing_date" };
+  const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().slice(0,10) === value;
+  if (!validDate(startDate) || (endDate && (!validDate(endDate) || endDate < startDate))) return { event: null, reason: "invalid_date" };
+  const earliest = new Date(Date.parse(hkToday() + "T00:00:00Z") + 7 * 86400000).toISOString().slice(0,10);
+  if (startDate < earliest) return { event: null, reason: "less_than_seven_days_notice" };
+  if (/EventCancelled|EventPostponed/i.test(String(jsonLd?.eventStatus || ""))) return { event: null, reason: "cancelled_or_postponed" };
   if (endDate && endDate < hkToday()) {
     return { event: null, reason: "expired" };
   }
@@ -801,21 +807,9 @@ async function extractEvent(url, sourceName) {
     ? jsonLd.offers[0]
     : jsonLd?.offers || {};
 
-  const imageValue = Array.isArray(jsonLd?.image)
-    ? jsonLd.image[0]
-    : jsonLd?.image;
-
-  const rawImageValue =
-    typeof imageValue === "string"
-      ? imageValue
-      : imageValue && typeof imageValue === "object"
-        ? imageValue.url || imageValue.contentUrl || ""
-        : "";
-
-  const imageCandidates = [
-    absoluteUrl(String(rawImageValue || ""), url),
-    ...extractImageCandidates(html, url),
-  ].filter(Boolean);
+  const imageValues = Array.isArray(jsonLd?.image) ? jsonLd.image : [jsonLd?.image];
+  const imageCandidates = [...imageValues, ...extractImageCandidates(html, url)]
+    .map((value) => eventImageCandidate(value, url)).filter(Boolean);
 
   let image = "";
   for (const candidate of [...new Set(imageCandidates)]) {
@@ -831,7 +825,8 @@ async function extractEvent(url, sourceName) {
     if (image) break;
   }
 
-  const offerPrice = Number(offers?.price);
+  const rawPrice = offers?.price;
+  const offerPrice = (typeof rawPrice === "number" || (typeof rawPrice === "string" && rawPrice.trim())) ? Number(rawPrice) : NaN;
   const isFree =
     /免費|\bfree\b/i.test(
       String(offers?.price || "") + " " + title + " " + description,
@@ -912,7 +907,7 @@ async function extractEvent(url, sourceName) {
     address: cleanedAddress,
     organizer_name: organizerName,
     cover_image_url: image,
-    gallery_image_urls: image ? [image] : [],
+    gallery_image_urls: [], // Avoid storing the cover twice; external image rights still require review.
     price_display_mode: isFree
       ? "free"
       : offerPrice > 0
