@@ -56,7 +56,7 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure}>{aiDisclosure}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure} aria-label={aiDisclosure}>{publicCover?.locale==="en"?"AI illustration":publicCover?.locale==="zh-Hans"?"AI示意图":"AI示意圖"}</span>}
     </div>
   );
 }
