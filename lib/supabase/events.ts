@@ -6,6 +6,7 @@ import { formatEventAge } from "@/lib/events/age-display";
 import { isExplicitlyExpiredEvent } from "@/lib/events/visibility";
 import {
   formatEventCategory,
+  discoveryGroup,
   normalizeEventTags,
 } from "@/lib/events/display-normalization";
 
@@ -144,8 +145,8 @@ function formatPrice(event: DatabaseEvent, locale: AppLocale) {
     return "免費";
   }
 
-  const modernMin = Number(event.min_price);
-  const modernMax = Number(event.max_price);
+  const modernMin = event.min_price == null || String(event.min_price).trim()==="" ? NaN : Number(event.min_price);
+  const modernMax = event.max_price == null || String(event.max_price).trim()==="" ? NaN : Number(event.max_price);
 
   if (Number.isFinite(modernMin) && modernMin >= 0) {
     if (
@@ -258,6 +259,7 @@ function mapDatabaseEvent(event: DatabaseEvent, locale: AppLocale): Event {
       event.activity_category || event.category,
       locale,
     ),
+    discoveryGroup: discoveryGroup(event.activity_category || event.category, [event.title_tc,event.title_sc,event.title_en].filter(Boolean).join(" ")),
     priceType: (
       event.is_free || event.price_type === "free" || event.price_display_mode === "free"
         ? "free"
