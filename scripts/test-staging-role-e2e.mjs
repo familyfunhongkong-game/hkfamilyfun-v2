@@ -125,6 +125,11 @@ try{
  ok(await admin.c.from("events").update({status:"approved",approved_at:now,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event approval");
  ok(await admin.c.from("events").update({status:publishedStatus,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event publication");
  assert.equal(ok(await anon.from("public_events_i18n").select("id").eq("id",eventId).single(),"public staging catalogue").id,eventId);pass("real authenticated Admin publication and anonymous catalogue");
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/events/"+eventId);
+ await wait("document.querySelector('[data-event-detail] h1')?.textContent.includes("+JSON.stringify(title)+")");
+ await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(cover)+" && image.complete && image.naturalWidth>0)");
+ pass("published event details and uploaded cover render in an anonymous browser");
  await login("/member/account",member);await wait("!!document.querySelector('[data-testid=member-dashboard]')");
  await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
  await ev("(()=>{const s=document.querySelector('[data-testid=member-event-select]');s.value="+JSON.stringify(eventId)+";s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
