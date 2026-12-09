@@ -65,6 +65,19 @@ if ((source.match(/<SectionCard title=\{m\.gallery\}/g) || []).length > 0) {
   failed = true;
 }
 
+
+const actionStart = source.indexOf("function getPrimaryActionUrl(");
+const actionEnd = source.indexOf("\nfunction getPrimaryActionLabel(", actionStart);
+const primaryAction = source.slice(actionStart, actionEnd);
+if (actionStart < 0 || actionEnd < 0 || !primaryAction.includes("if (event.is_full === true) return null;")) {
+  console.error("[event-detail] full events must not have an active primary booking action");
+  failed = true;
+}
+if (!source.includes("officialUrl && officialUrl !== actionUrl")) {
+  console.error("[event-detail] official organizer link must remain independently accessible");
+  failed = true;
+}
+
 if (failed) process.exit(1);
 
 console.log(
