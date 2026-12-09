@@ -10,3 +10,18 @@ export function isCoverCandidate(value: unknown): value is string {
 export function isAiEventCover(value: unknown): boolean {
   return typeof value === "string" && /^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(value);
 }
+
+
+/** Reject obvious non-event web assets without making network requests. */
+export function eventImageCandidate(value: unknown, baseUrl: string): string {
+  const raw = typeof value === "string" ? value : value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>).url || (value as Record<string, unknown>).contentUrl : "";
+  if (typeof raw !== "string" || !raw.trim() || raw.length > 4096) return "";
+  try {
+    const url = new URL(raw.trim(), baseUrl);
+    if (!isCoverCandidate(url.href) || url.port && url.port !== "443") return "";
+    const path = decodeURIComponent(url.pathname).toLowerCase();
+    if (/\.(?:svg|ico|gif)(?:$|[;/])/.test(path) ||
+        /(?:^|[\/_.-])(?:favicon|logo|icons?|sprite|avatar|spinner|loading|tracking|pixel|badge|placeholder|fallback|generic|fa-[a-z-]+)(?:[\/_.-]|$)/.test(path)) return "";
+    return url.href;
+  } catch { return ""; }
+}
