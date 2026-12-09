@@ -40,3 +40,11 @@ The 12 records below were still held. Eleven reference external covers and need 
 ## Catalogue audit regression checkpoint — 9 December 2026
 
 Commit `cd8d9ef7607c249a0cd54b7b9939fdb1a3ee989c` excludes expired single-day records and estimates distinct programmes by normalized title and organizer rather than venue. GitHub confirmed Quality Gate #1220 (48365039074), CI #1228 (48365038919), and Private staging role E2E #56 (48365039060) completed successfully on that exact SHA. These workflow conclusions do not establish live catalogue audit execution or full route/browser coverage. No new event or image publication is evidenced by this checkpoint. Canonical maintenance and founder release approval remain required. Existing space tracker write access was not available; reconcile this repository checkpoint there when available.
+
+## 9 December 2026 — GitHub connector recovery and catalogue auditor security
+
+- GitHub `get_repo` returned `admin=true`, `push=true` for `familyfunhongkong-game/hkfamilyfun-v2` using its HK Family Fun connection. `package.json` read succeeded; blob `fee32e882f4a2b3ca32494b1c04cdd7cf8076b7e`.
+- Existing draft PR #212 had head `5b88a8735bfe7f6b6d1cbc5169d4d4cab8a56512` at inspection; no merge.
+- Actual code change in `scripts/audit-live-catalogue.mjs`: prohibit cross-origin fetch destinations, preventing event cover URLs from directing catalogue auditor to arbitrary external destinations. Commit `b7833d4123ff3a9c1144be265b70b4df99db9aa8`; confirmed readback blob `5ea4d6e75892c500d09ea29977807e47762c021f` contains guard.
+- `fetch_commit_workflow_runs` for exact new SHA returned `[]` at initial check (no verified CI conclusion yet). Live catalogue audit, event publication, image upload and rendered browser QA remain open. This guard intentionally makes external-host images fail audit; content/image migration or a safe explicit allowlist is needed if externally hosted covers must remain.
+- Canonical Production not modified; founder final release approval still required. Status: NO-GO.
