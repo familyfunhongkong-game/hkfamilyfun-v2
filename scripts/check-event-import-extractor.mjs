@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractStructuredPageDetails, parseCurrencyPrice } from "../lib/event-import-page-extractor.js";
+import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover } from "../lib/event-import-page-extractor.js";
 
 const html = `
 <!doctype html>
@@ -70,4 +70,13 @@ assert.equal(hkdPrice?.price_label, "HK$520 / 4人；額外每人 HK$140");
 assert.equal(hkdPrice?.min_price, "520");
 assert.equal(hkdPrice?.max_price, "520");
 
+const base = "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307832";
+assert.equal(selectEventCover("/common/images/fa-eye.svg", base), "");
+assert.equal(selectEventCover("/common/images/%66a-eye.svg?x=1", base), "");
+assert.equal(selectEventCover("/images/placeholder.jpg", base), "");
+assert.equal(selectEventCover("javascript:alert(1)", base), "");
+assert.equal(selectEventCover("https://user:pass@example.com/cover.jpg", base), "");
+assert.equal(selectEventCover(["/common/images/fa-eye.svg", "/events/cover.webp"], base), "https://www.hkpl.gov.hk/events/cover.webp");
+assert.equal(selectEventCover([{url:"/favicon.ico"}, {contentUrl:"/events/cover.jpg"}], base), "https://www.hkpl.gov.hk/events/cover.jpg");
+assert.equal(selectEventCover({url:"/events/cover.png"}, base), "https://www.hkpl.gov.hk/events/cover.png");
 console.log("Event import extractor contract passed.");
