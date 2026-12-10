@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, ChevronRight, ArrowUpRight, Sparkles, Heart } from "lucide-react";
 import type { Event } from "@/lib/types";
@@ -44,7 +47,23 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const heroEvents=curated.slice(0,3);
  const mid=unique(approved(middle)).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,2);
  const displayedIds=new Set([...curated,...mid].map(e=>e.id));
- const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!displayedIds.has(e.id)).slice(0,8);
+ const latest=unique([...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)||a.id.localeCompare(b.id))).filter(e=>!displayedIds.has(e.id));
+ const [visibleCount,setVisibleCount]=useState(8);
+ const sentinel=useRef<HTMLDivElement>(null);
+ const [autoScroll,setAutoScroll]=useState(true);
+ const hasMore=visibleCount<latest.length;
+ useEffect(()=>{
+  const target=sentinel.current;
+  if(!target||!hasMore||!autoScroll||typeof IntersectionObserver==="undefined")return;
+  let triggered=false;
+  const observer=new IntersectionObserver(entries=>{
+   if(triggered||!entries.some(entry=>entry.isIntersecting))return;
+   triggered=true;observer.disconnect();
+   setVisibleCount(count=>Math.min(count+8,latest.length));
+  },{rootMargin:"240px 0px"});
+  observer.observe(target);
+  return ()=>observer.disconnect();
+ },[visibleCount,latest.length,hasMore,autoScroll]);
  const links=[
  {href:"/today",label:tr("今日","今日","Today"),icon:Clock3,tone:"bg-amber-50 text-amber-700"},
  {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-[var(--hkff-primary)]"},
@@ -91,7 +110,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
     </div>
   </section>}
   {mid.length>0&&<section data-editorial-placement="home_middle" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8"><p className="mb-3 flex gap-2 text-sm font-semibold text-[var(--hkff-primary)]"><Sparkles size={18}/>{tr("編輯推介・非付費廣告","编辑推荐・非付费广告","Editorial picks · not paid ads")}</p><div className="grid grid-cols-2 gap-3">{mid.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
-  {latest.length>0&&<section className="mx-auto max-w-[var(--hkff-content-width)] border-t border-slate-100 px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("探索更多活動","探索更多活动","Explore more events")}</h2><Link href="/events" className="flex shrink-0 items-center text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div><div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">{latest.map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div></section>}
+  {latest.length>0&&<section className="mx-auto max-w-[var(--hkff-content-width)] border-t border-slate-100 px-4 py-6 sm:px-6 lg:px-8"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("探索更多活動","探索更多活动","Explore more events")}</h2><Link href="/events" className="flex shrink-0 items-center text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div><div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">{latest.slice(0,visibleCount).map(e=><HomeCard key={e.id} event={e} locale={locale}/>)}</div><div ref={sentinel} className="mt-5 min-h-12 text-center text-xs text-slate-500" aria-live="polite"><p>{hasMore?tr("向下滑動，自動顯示更多活動","向下滑动，自动显示更多活动","Scroll down for more events"):tr("已顯示所有符合首頁展示條件的活動","已显示所有符合首页展示条件的活动","All eligible homepage events displayed")}</p>{hasMore&&<div className="mt-2 flex flex-wrap justify-center gap-3"><button type="button" onClick={()=>setAutoScroll(v=>!v)} className="min-h-11 px-2 underline">{autoScroll?tr("暫停自動載入","暂停自动加载","Pause automatic loading"):tr("恢復自動載入","恢复自动加载","Resume automatic loading")}</button><button type="button" onClick={()=>setVisibleCount(n=>Math.min(n+8,latest.length))} className="min-h-11 px-2 font-semibold text-violet-700 underline">{tr("載入下一批","加载下一批","Load next batch")}</button></div>}</div></section>}
   <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-8 sm:px-6 lg:px-8"><Link href="/events" className="block rounded-xl border border-violet-200 py-3 text-center text-sm font-bold text-[var(--hkff-primary)]">{tr("搜尋所有已公開活動","搜索所有已公开活动","Browse all published events")}</Link><p className="mt-3 text-center text-xs leading-5 text-slate-500">{tr("活動安排以主辦方最新公布為準。","活动安排以主办方最新公布为准。","Check the organizer for current arrangements.")}</p></section>
  </main>;
 }
