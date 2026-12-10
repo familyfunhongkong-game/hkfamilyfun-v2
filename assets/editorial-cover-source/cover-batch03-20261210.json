@@ -3,10 +3,10 @@
     "filename": "space-shenzhou13.webp",
     "title_tc": "窗外是藍星之太空旅行",
     "intended_repository_path": "public/images/ai-event-covers/space-shenzhou13.webp",
-    "width": 506,
-    "height": 335,
-    "bytes": 42110,
-    "sha256": "64da956f96097832075f1da5e8d31abb88c2b34d46b1a99191c0da43b60d564f",
+    "width": 881,
+    "height": 437,
+    "bytes": 40918,
+    "sha256": "24079f843947c5f0a0723fefddb19c0defb922cd4c40df1d90b69cb1b7b2ab24",
     "source_url": "https://hk.space.museum/tc/web/spm/shows/sky-show/shenzhou-13.html",
     "event_ids": [
       "f473a36e-8835-42b6-986c-57a29f1f3f4f"
@@ -16,11 +16,27 @@
     ],
     "provenance": {
       "type": "original_ai_illustration",
-      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "generation_id": "b9e46d3a-5a53-405a-bf43-79e08249bfe9",
       "label_tc": "AI示意圖",
-      "not_actual_event_photo": true
+      "not_actual_event_photo": true,
+      "style_standard": "Natural Documentary V4"
     },
-    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+    "status": "development_replacement_committed_pending_visual_and_runtime_approval",
+    "superseded": [
+      {
+        "sha256": "64da956f96097832075f1da5e8d31abb88c2b34d46b1a99191c0da43b60d564f",
+        "bytes": 42110,
+        "width": 506,
+        "height": 335,
+        "provenance": {
+          "type": "original_ai_illustration",
+          "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+          "label_tc": "AI示意圖",
+          "not_actual_event_photo": true
+        },
+        "reason": "Superseded by founder-requested Natural Documentary V4 style; previous bytes retained in Git history."
+      }
+    ]
   },
   {
     "filename": "space-wild-asia.webp",
@@ -49,10 +65,10 @@
     "filename": "space-explore-3d.webp",
     "title_tc": "尋星探宇3D",
     "intended_repository_path": "public/images/ai-event-covers/space-explore-3d.webp",
-    "width": 506,
-    "height": 335,
-    "bytes": 53246,
-    "sha256": "30814e9f501efd5d7e07d826a4f2005ea19ffd142bc49d695a144f120dfc0d9b",
+    "width": 881,
+    "height": 437,
+    "bytes": 38236,
+    "sha256": "dcbbbf69e699d913db219c36a3f158aed5c068ee4fcd53a28117289c334fcdae",
     "source_url": "https://hk.space.museum/tc/web/spm/shows/3d-show/explore-3d.html",
     "event_ids": [
       "51ed27dd-52d8-4c16-9671-c8289fbbab48"
@@ -62,11 +78,27 @@
     ],
     "provenance": {
       "type": "original_ai_illustration",
-      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "generation_id": "b9e46d3a-5a53-405a-bf43-79e08249bfe9",
       "label_tc": "AI示意圖",
-      "not_actual_event_photo": true
+      "not_actual_event_photo": true,
+      "style_standard": "Natural Documentary V4"
     },
-    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+    "status": "development_replacement_committed_pending_visual_and_runtime_approval",
+    "superseded": [
+      {
+        "sha256": "30814e9f501efd5d7e07d826a4f2005ea19ffd142bc49d695a144f120dfc0d9b",
+        "bytes": 53246,
+        "width": 506,
+        "height": 335,
+        "provenance": {
+          "type": "original_ai_illustration",
+          "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+          "label_tc": "AI示意圖",
+          "not_actual_event_photo": true
+        },
+        "reason": "Superseded by founder-requested Natural Documentary V4 style; previous bytes retained in Git history."
+      }
+    ]
   },
   {
     "filename": "space-astronaut-log.webp",
@@ -95,10 +127,10 @@
     "filename": "mplus-life-as-monster.webp",
     "title_tc": "親子隨玩現場：怪獸也有生活",
     "intended_repository_path": "public/images/ai-event-covers/mplus-life-as-monster.webp",
-    "width": 506,
-    "height": 336,
-    "bytes": 49458,
-    "sha256": "66fb0955715f704a731bdc2fab378d89d398c7256cc7addc76302dd107a4e290",
+    "width": 881,
+    "height": 438,
+    "bytes": 54560,
+    "sha256": "1e9a3870490813293022d55a3c5b6f51579d8ac598971664009d3f3c9c64def5",
     "source_url": "https://www.mplus.org.hk/en/events/family-drop-in-life-of-being-a-monster/",
     "event_ids": [
       "ddfa5f8b-7895-403e-9d8e-aad0487663fd",
@@ -114,11 +146,27 @@
     ],
     "provenance": {
       "type": "original_ai_illustration",
-      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "generation_id": "b9e46d3a-5a53-405a-bf43-79e08249bfe9",
       "label_tc": "AI示意圖",
-      "not_actual_event_photo": true
+      "not_actual_event_photo": true,
+      "style_standard": "Natural Documentary V4"
     },
-    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+    "status": "development_replacement_committed_pending_visual_and_runtime_approval",
+    "superseded": [
+      {
+        "sha256": "66fb0955715f704a731bdc2fab378d89d398c7256cc7addc76302dd107a4e290",
+        "bytes": 49458,
+        "width": 506,
+        "height": 336,
+        "provenance": {
+          "type": "original_ai_illustration",
+          "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+          "label_tc": "AI示意圖",
+          "not_actual_event_photo": true
+        },
+        "reason": "Superseded by founder-requested Natural Documentary V4 style; previous bytes retained in Git history."
+      }
+    ]
   },
   {
     "filename": "mplus-building-fantasia.webp",
@@ -174,10 +222,10 @@
     "filename": "lcsd-bubble-show-space.webp",
     "title_tc": "玩轉太空泡泡Show",
     "intended_repository_path": "public/images/ai-event-covers/lcsd-bubble-show-space.webp",
-    "width": 506,
-    "height": 335,
-    "bytes": 48914,
-    "sha256": "38b585b3f2449dbf10bd573c8dae7a28cb317c0e9c1404ecbc44b4d08b0d10d6",
+    "width": 881,
+    "height": 438,
+    "bytes": 42534,
+    "sha256": "69395c913c9c55d3dc75061b69b21facab5d5109bb2fa5d8c4dcd8ef9b171dbe",
     "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
     "event_ids": [],
     "staging_event_ids": [
@@ -186,11 +234,27 @@
     ],
     "provenance": {
       "type": "original_ai_illustration",
-      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "generation_id": "b9e46d3a-5a53-405a-bf43-79e08249bfe9",
       "label_tc": "AI示意圖",
-      "not_actual_event_photo": true
+      "not_actual_event_photo": true,
+      "style_standard": "Natural Documentary V4"
     },
-    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+    "status": "development_replacement_committed_pending_visual_and_runtime_approval",
+    "superseded": [
+      {
+        "sha256": "38b585b3f2449dbf10bd573c8dae7a28cb317c0e9c1404ecbc44b4d08b0d10d6",
+        "bytes": 48914,
+        "width": 506,
+        "height": 335,
+        "provenance": {
+          "type": "original_ai_illustration",
+          "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+          "label_tc": "AI示意圖",
+          "not_actual_event_photo": true
+        },
+        "reason": "Superseded by founder-requested Natural Documentary V4 style; previous bytes retained in Git history."
+      }
+    ]
   },
   {
     "filename": "lcsd-bubble-workshop.webp",
