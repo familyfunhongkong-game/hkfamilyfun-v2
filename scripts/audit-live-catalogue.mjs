@@ -57,7 +57,7 @@ async function inspect(event) {
       ok: response.ok && new URL(response.url).pathname === detailPath &&
         (await response.text()).match(/<title>([^<]+)<\/title>/i)?.[1],
     })),
-    cover && !/placeholder|fallback|generic/i.test(cover)
+    cover && !/placeholder|fallback|generic/i.test(cover) && !/(?:^|\/)fa-eye\.svg(?:[?#]|$)/i.test(cover)
       ? request(cover).then(async (response) => {
           const type = response.headers.get("content-type");
           if (!response.ok || !type?.startsWith("image/") || !response.body) {
