@@ -800,13 +800,35 @@ function StatCard({
   );
 }
 
+
+// Group only matching activity titles, organizers and venues; never use a shared
+// cover image as identity. Keep every matching session and its original link.
+function groupEventCards(records: EventRecord[]): EventRecord[][] {
+  const normalize = (value: unknown) => safeText(value).normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  const groups = new Map<string, EventRecord[]>();
+  for (const event of records) {
+    const title = normalize(event.title_tc || event.title || event.title_en);
+    const organizer = normalize(event.organizer_name || event.merchant_name);
+    const venue = normalize(event.venue_name_tc || event.venue_name || event.address);
+    const key = title && organizer && venue
+      ? JSON.stringify([title, organizer, venue])
+      : event.id;
+    const group = groups.get(key) || [];
+    if (!group.some(session => session.id === event.id)) group.push(event);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 function EventCard({
   event,
+  sessions = [event],
   favoriteIds,
   onToggleFavorite,
   locale,
 }: {
   event: EventRecord;
+  sessions?: EventRecord[];
   favoriteIds: string[];
   onToggleFavorite: (eventId: string) => void;
   locale: AppLocale;
@@ -1070,11 +1092,11 @@ function EventCard({
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50 p-3 text-xs ring-1 ring-slate-100">
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.date}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{formatDateRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{sessions.length > 1 ? uiText(locale, '多個日期／場次', '多个日期／场次', 'Multiple sessions') : formatDateRange(event, locale)}</p>
           </div>
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.time}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{formatTimeRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{sessions.length > 1 ? uiText(locale, '見下方場次', '见下方场次', 'See sessions below') : formatTimeRange(event, locale)}</p>
           </div>
           <div className="col-span-2 min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
@@ -1096,6 +1118,21 @@ function EventCard({
             </p>
           ) : null}
         </div>
+
+        {sessions.length > 1 && (
+          <details className="mt-3 rounded-xl border border-purple-200 p-3">
+            <summary className="cursor-pointer text-sm font-bold text-purple-800">
+              {uiText(locale, "查看全部場次", "查看全部场次", "View all sessions")} ({sessions.length})
+            </summary>
+            <div className="mt-2 grid gap-2">
+              {sessions.map(session => (
+                <Link key={session.id} href={`/events/${session.id}`} className="rounded-lg bg-slate-50 p-2 text-xs font-semibold text-slate-800 hover:bg-purple-50">
+                  {formatDateRange(session, locale)} · {formatTimeRange(session, locale)} · {formatPrice(session, locale)} ↗
+                </Link>
+              ))}
+            </div>
+          </details>
+        )}
 
         {tags.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1475,6 +1512,9 @@ export default function PublicEventsSearchClient({
     sortMode,
   ]);
 
+  const groupedEvents = useMemo(() => groupEventCards(filteredEvents), [filteredEvents]);
+  const uniqueEventCount = useMemo(() => groupEventCards(events).length, [events]);
+
   const todayCount = useMemo(
     () => events.filter((event) => eventMatchesDateFilter(event, "today")).length,
     [events],
@@ -1686,7 +1726,7 @@ export default function PublicEventsSearchClient({
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-bold text-slate-500">
-              {m.shown(filteredEvents.length, events.length)}
+              {m.shown(groupedEvents.length, uniqueEventCount)}
             </p>
 
             <button
@@ -1734,10 +1774,12 @@ export default function PublicEventsSearchClient({
 
         {!loading && filteredEvents.length > 0 ? (
           <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:gap-5 xl:grid-cols-3">
-            {filteredEvents.map((event) => (
+            {groupedEvents.map((sessions) => (
+              
               <EventCard
-                key={event.id}
-                event={event}
+                key={sessions[0].id}
+                event={sessions[0]}
+                sessions={sessions}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={toggleFavorite}
                 locale={locale}
