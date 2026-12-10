@@ -1,0 +1,32 @@
+name: Canonical catalogue release evidence
+on:
+  push:
+    branches: ["relaunch/remaining-gates"]
+    paths:
+      - ".github/workflows/canonical-catalogue-evidence.yml"
+      - "scripts/audit-live-catalogue.mjs"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Independent public HTTP evidence (no deployment bypass or credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://www.hkfamilyfun.com
+          for route in /api/health /images/ai-event-covers/hkpm-silk-roads.webp /images/ai-event-covers/central-christmas-town.webp; do
+            printf '%s ' "$route"
+            curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
+          done
+      - name: Actual canonical catalogue release gate
+        env:
+          HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
+          HKFF_EXPECTED_BUILD_SHA: 1f702564099a6d06adfd48889fb94df74af21b0b
+        run: node scripts/audit-live-catalogue.mjs
