@@ -16,7 +16,10 @@ assert.equal(new Set(libraryBatch.map(e=>e.sha256)).size,6);
 const batch02=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch02-20261210.json","utf8"));
 assert.equal(batch02.length,4);
 assert.equal(new Set([...libraryBatch,...batch02].map(e=>e.sha256)).size,10);
-const libraryByPath=new Map([...libraryBatch,...batch02].map(e=>["/images/ai-event-covers/"+e.filename,e]));
+const batch03=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch03-20261210.json","utf8"));
+assert.equal(batch03.length,9);
+assert.equal(new Set([...libraryBatch,...batch02,...batch03].map(e=>e.sha256)).size,19);
+const libraryByPath=new Map([...libraryBatch,...batch02,...batch03].map(e=>["/images/ai-event-covers/"+e.filename,e]));
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.

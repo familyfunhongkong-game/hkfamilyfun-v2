@@ -24,6 +24,15 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-puppet-workshop.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-clown-movement-workshop.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/library-reading-supernova.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hkpm-silk-roads-exhibition.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/space-shenzhou13.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/space-wild-asia.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/space-explore-3d.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/space-astronaut-log.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-life-as-monster.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-building-fantasia.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-flower-show-2027.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-bubble-show-space.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-bubble-workshop.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {

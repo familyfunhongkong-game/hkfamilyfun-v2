@@ -1,0 +1,216 @@
+[
+  {
+    "filename": "space-shenzhou13.webp",
+    "title_tc": "窗外是藍星之太空旅行",
+    "intended_repository_path": "public/images/ai-event-covers/space-shenzhou13.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 42110,
+    "sha256": "64da956f96097832075f1da5e8d31abb88c2b34d46b1a99191c0da43b60d564f",
+    "source_url": "https://hk.space.museum/tc/web/spm/shows/sky-show/shenzhou-13.html",
+    "event_ids": [
+      "f473a36e-8835-42b6-986c-57a29f1f3f4f"
+    ],
+    "staging_event_ids": [
+      "b396cfd1-ab2b-4ccd-9ca5-14a714c22f94"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "space-wild-asia.webp",
+    "title_tc": "極境亞洲之生命奇跡",
+    "intended_repository_path": "public/images/ai-event-covers/space-wild-asia.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 53438,
+    "sha256": "a9826a5b848ce4fe9936ffd2f7f96877d1f5ee329c6a47f59e00fa8216ac8221",
+    "source_url": "https://hk.space.museum/tc/web/spm/shows/dome-show/wild-asia.html",
+    "event_ids": [
+      "896f8acd-2a40-4720-9580-36cfaa064e79"
+    ],
+    "staging_event_ids": [
+      "c1770f6d-d550-41a7-90f8-7007648af76d"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "space-explore-3d.webp",
+    "title_tc": "尋星探宇3D",
+    "intended_repository_path": "public/images/ai-event-covers/space-explore-3d.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 53246,
+    "sha256": "30814e9f501efd5d7e07d826a4f2005ea19ffd142bc49d695a144f120dfc0d9b",
+    "source_url": "https://hk.space.museum/tc/web/spm/shows/3d-show/explore-3d.html",
+    "event_ids": [
+      "51ed27dd-52d8-4c16-9671-c8289fbbab48"
+    ],
+    "staging_event_ids": [
+      "d89717c4-a457-443f-a148-57f36d4c53e5"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "space-astronaut-log.webp",
+    "title_tc": "逐夢太空──航天員的天宮日誌",
+    "intended_repository_path": "public/images/ai-event-covers/space-astronaut-log.webp",
+    "width": 506,
+    "height": 336,
+    "bytes": 51400,
+    "sha256": "942182a72f791bd19e77d27f8eecb13a6e37051b95528b1133752a5c85af8349",
+    "source_url": "https://hk.space.museum/tc/web/spm/exhibitions/special-exhibitions/alat.html",
+    "event_ids": [
+      "d445b252-8819-495f-b703-d5b89b1a3e9d"
+    ],
+    "staging_event_ids": [
+      "47e9d24b-30f1-4e6d-bced-cf1faa43ae12"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "mplus-life-as-monster.webp",
+    "title_tc": "親子隨玩現場：怪獸也有生活",
+    "intended_repository_path": "public/images/ai-event-covers/mplus-life-as-monster.webp",
+    "width": 506,
+    "height": 336,
+    "bytes": 49458,
+    "sha256": "66fb0955715f704a731bdc2fab378d89d398c7256cc7addc76302dd107a4e290",
+    "source_url": "https://www.mplus.org.hk/en/events/family-drop-in-life-of-being-a-monster/",
+    "event_ids": [
+      "ddfa5f8b-7895-403e-9d8e-aad0487663fd",
+      "8335d32f-f176-4bd0-a61c-f311615661e6",
+      "88f5f2b9-6707-42ae-8daf-fb4d894bc922",
+      "490a06c5-b56f-455a-9da6-ff48c1feffab"
+    ],
+    "staging_event_ids": [
+      "da89ac34-1bf7-4e17-a2f7-6cb64282216c",
+      "369a6452-8c8d-42a3-ae22-8ba4bb4824f8",
+      "977b9e81-940c-4de4-9551-e7a71f1c58e9",
+      "a5a3ad16-95ec-43b4-a54e-e7552cdfa435"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "mplus-building-fantasia.webp",
+    "title_tc": "親子隨玩現場：奇幻創世記",
+    "intended_repository_path": "public/images/ai-event-covers/mplus-building-fantasia.webp",
+    "width": 506,
+    "height": 336,
+    "bytes": 22288,
+    "sha256": "22df4af8e5817017cba5682bd2efa2931b773cc19e27b6ad5571ccd363f568e8",
+    "source_url": "https://www.mplus.org.hk/en/events/family-drop-in-building-fantasia/",
+    "event_ids": [
+      "f2e718fc-695f-4014-901a-f57bcf7b6c01",
+      "b9ff09b5-8498-43b0-a7bc-602a9bc2ce2e",
+      "0c7f2c60-0ca5-42fb-9e42-a641080ee853",
+      "c06c4fc4-8713-4260-b669-8298fa4aa235"
+    ],
+    "staging_event_ids": [
+      "aeabadc4-13be-4864-acf6-fa9bda7519ca",
+      "ab923cdb-d539-4bb5-aecc-719c1d1d575b",
+      "d86e623b-9f3b-4d02-aad3-e0ad91bfb9d6",
+      "6c7c3df7-755a-4d8b-b6a4-7b72e82bab76"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "hong-kong-flower-show-2027.webp",
+    "title_tc": "香港花卉展覽2027",
+    "intended_repository_path": "public/images/ai-event-covers/hong-kong-flower-show-2027.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 51742,
+    "sha256": "964b45dd6db2f6705218c5d9c722ba945fce515c843300bccb58f418e6de280b",
+    "source_url": "https://www.lcsd.gov.hk/en/hkfs/2027/index.html",
+    "event_ids": [
+      "6689bc14-c90b-4377-af65-ff302b43f041"
+    ],
+    "staging_event_ids": [],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "lcsd-bubble-show-space.webp",
+    "title_tc": "玩轉太空泡泡Show",
+    "intended_repository_path": "public/images/ai-event-covers/lcsd-bubble-show-space.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 48914,
+    "sha256": "38b585b3f2449dbf10bd573c8dae7a28cb317c0e9c1404ecbc44b4d08b0d10d6",
+    "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "520d7f63-c470-48d9-9069-ddbfdd921b92",
+      "0e094bcd-39f0-4020-b10c-75e87d8acef6"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "lcsd-bubble-workshop.webp",
+    "title_tc": "親子泡泡體驗工作坊",
+    "intended_repository_path": "public/images/ai-event-covers/lcsd-bubble-workshop.webp",
+    "width": 506,
+    "height": 335,
+    "bytes": 46698,
+    "sha256": "81438caa98d6cd696edcc2a741494cc1e6b33d287a969fe768e97433df2b566c",
+    "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "dc5f916c-bb15-4939-97bb-dc37f6b92b28"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9703744b-9569-4870-b28e-200a8feb8d9d",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  }
+]
