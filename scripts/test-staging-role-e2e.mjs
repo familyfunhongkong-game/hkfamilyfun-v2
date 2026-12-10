@@ -201,7 +201,10 @@ try{
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  await set("ad-status","live");await save("live");
  assert.equal(ok(await anon.from("promo_banners").select("id").eq("id",bannerId).single(),"paid active visible").id,bannerId);
- await go("/");await wait("document.body.innerText.includes("+JSON.stringify(tag)+")");
+ await go("/");await wait("!!document.querySelector('[data-commercial-discovery]') && !!document.querySelector('[data-commercial-placement=home_top]') && document.querySelector('[data-commercial-placement=home_top]').innerText.includes("+JSON.stringify(tag)+")");
+ assert.ok(await ev("!!document.querySelector('[data-commercial-discovery] form[action=\\\"/events\\\"] input[name=q]')"),"Commercial homepage requires search");
+ assert.ok(await ev("document.querySelector('[data-commercial-discovery] form').compareDocumentPosition(document.querySelector('[data-commercial-placement=home_top]')) & Node.DOCUMENT_POSITION_FOLLOWING"),"Search precedes commercial advertising");
+ assert.ok(await ev("!!document.querySelector('[data-commercial-placement=home_top] a[href="+JSON.stringify("/events/"+eventId)+"]')"),"Live sponsored link points to actual activity");
  pass("manual quote, payment confirmation, scheduling and live homepage sponsored placement");
  await go("/admin/advertising");await wait("!!document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"]')");await ev("document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"] [data-testid=ad-manage]').click()");await wait("!!document.querySelector('[data-testid=ad-status]')");
  await set("ad-status","completed");await save("completed");
