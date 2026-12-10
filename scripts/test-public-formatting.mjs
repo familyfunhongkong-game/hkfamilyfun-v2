@@ -59,3 +59,39 @@ const publicCardSource = readFileSync("components/events/PublicEventCard.tsx", "
 assert.match(publicCardSource, /const weeklyLabel = event\.recurrenceType === "weekly"/);
 assert.match(readFileSync("components/events/FeaturedEditorialCard.tsx", "utf8"), /formatWeeklyDays\(event\.recurrenceWeekdays, locale\)/);
 console.log("[public-formatting] PASS — cross-year dates, short single-day dates and category localization");
+
+const priceSource = readFileSync("lib/supabase/events.ts", "utf8");
+const priceStart = priceSource.indexOf("function formatPrice(");
+const priceEnd = priceSource.indexOf("\nfunction localizeDistrict(", priceStart);
+assert.ok(priceStart >= 0 && priceEnd > priceStart, "Event price formatter must exist");
+const priceCode = ts.transpileModule(priceSource.slice(priceStart, priceEnd), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const formatPrice = runInNewContext(priceCode + "\nformatPrice", {}, { timeout: 3000 });
+const unknownPrice = { price_type: "paid", min_price: null, max_price: null, price_min: null, price_max: null };
+assert.equal(formatPrice(unknownPrice, "en"), "See official website for details");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "", max_price: "150" }, "en"), "See official website for details");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "80", max_price: null }, "en"), "HK$80");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "75", max_price: "150" }, "en"), "HK$75 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "0", max_price: "150" }, "en"), "HK$0 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, min_price: "80", max_price: "20" }, "en"), "HK$80");
+assert.equal(formatPrice({ ...unknownPrice, price_min: 75, price_max: 150 }, "en"), "HK$75 - HK$150");
+assert.equal(formatPrice({ ...unknownPrice, price_type: "free" }, "zh-Hant"), "免費");
+assert.equal(formatPrice({ ...unknownPrice, price_label: "Check venue" }, "en"), "Check venue");
+console.log("[public-formatting] PASS — missing, free, valid and reversed event ticket prices");
+
+const { classifyPublicPrice } = importPureTs("lib/events/public-price.ts");
+for (const [record, expected] of [
+  [{price_type:"paid",price_display_mode:"unknown",price_label:"6歲或以下免費"},"paid"],
+  [{price_type:"mixed",price_display_mode:"mixed",price_label:"活動免費；須繳付入場費"},"mixed"],
+  [{price_type:"free",price_display_mode:"unknown",price_label:"主要戶外節慶免費"},"free"],
+  [{price_type:"unknown",price_display_mode:"unknown",price_label:"收費待確認"},"unknown"],
+  [{price_type:"unknown",price_label:"免費"},"unknown"],
+  [{price_type:"paid",price_display_mode:"hidden"},"unknown"],
+  [{price_type:"paid",price_display_mode:"free"},"paid"],
+  [{price_type:"free",price_display_mode:"range"},"paid"],
+  [{price_type:null,price_display_mode:"free"},"free"],
+  [{},"unknown"],
+]) assert.equal(classifyPublicPrice(record),expected,JSON.stringify(record));
+assert.match(readFileSync("components/events/PublicEventsSearchClient.tsx","utf8"), /price === "paid" \|\| price === "mixed"/);
+console.log("PASS public price filters distinguish explicit free, paid, mixed and unconfirmed pricing");

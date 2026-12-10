@@ -10,11 +10,21 @@ const all=await readPublicSearchPages(async query => {
   assert.equal(response.status, 200);
   return response.json();
 });
+const libraryBatch=JSON.parse(await readFile("assets/editorial-cover-source/library-cover-batch-20261210.json","utf8"));
+assert.equal(libraryBatch.length,6);
+assert.equal(new Set(libraryBatch.map(e=>e.sha256)).size,6);
+const batch02=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch02-20261210.json","utf8"));
+assert.equal(batch02.length,4);
+assert.equal(new Set([...libraryBatch,...batch02].map(e=>e.sha256)).size,10);
+const batch03=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch03-20261210.json","utf8"));
+assert.equal(batch03.length,9);
+assert.equal(new Set([...libraryBatch,...batch02,...batch03].map(e=>e.sha256)).size,19);
+const libraryByPath=new Map([...libraryBatch,...batch02,...batch03].map(e=>["/images/ai-event-covers/"+e.filename,e]));
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.
 const centralChristmasCover = "/images/ai-event-covers/central-christmas-town.webp";
-const paths=[...new Set([centralChristmasCover,...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const paths=[...new Set([centralChristmasCover,...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -29,7 +39,15 @@ for(const path of paths){
  const m=await sharp(buf).metadata();
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
- if (path === centralChristmasCover) {
+ const library=libraryByPath.get(path);
+ if(library){
+   assert.equal(createHash("sha256").update(buf).digest("hex"),library.sha256,path+" verified source hash");
+   assert.equal(buf.length,library.bytes,path);
+   assert.equal(m.format,"webp",path);
+   assert.equal(m.width,library.width,path);
+   assert.equal(m.height,library.height,path);
+   assert.deepEqual(buf,await readFile("public"+path),path);
+ } else if (path === centralChristmasCover) {
    assert.deepEqual(buf, await readFile("public" + path), path);
    assert.equal(m.format, "webp", path);
    assert.equal(m.width, 1199, path);
