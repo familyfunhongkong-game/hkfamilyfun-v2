@@ -25,7 +25,13 @@ assert.equal(new Set([...libraryBatch,...batch02,...batch03,...batch04a].map(e=>
 const batch04b=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch04b-20261210.json","utf8"));
 assert.equal(batch04b.length,4);
 assert.equal(new Set([...libraryBatch,...batch02,...batch03,...batch04a,...batch04b].map(e=>e.sha256)).size,27);
-const libraryByPath=new Map([...libraryBatch,...batch02,...batch03,...batch04a,...batch04b].map(e=>["/images/ai-event-covers/"+e.filename,e]));
+const batch05a=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch05a-20261210.json","utf8"));
+assert.equal(batch05a.length,4);
+assert.equal(new Set([...libraryBatch,...batch02,...batch03,...batch04a,...batch04b,...batch05a].map(e=>e.sha256)).size,31);
+const batch05b=JSON.parse(await readFile("assets/editorial-cover-source/cover-batch05b-20261210.json","utf8"));
+assert.equal(batch05b.length,4);
+assert.equal(new Set([...libraryBatch,...batch02,...batch03,...batch04a,...batch04b,...batch05a,...batch05b].map(e=>e.sha256)).size,35);
+const libraryByPath=new Map([...libraryBatch,...batch02,...batch03,...batch04a,...batch04b,...batch05a,...batch05b].map(e=>["/images/ai-event-covers/"+e.filename,e]));
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.

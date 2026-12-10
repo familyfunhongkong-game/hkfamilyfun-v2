@@ -1,0 +1,86 @@
+[
+  {
+    "filename": "science-bat-ecology.webp",
+    "width": 758,
+    "height": 502,
+    "bytes": 62158,
+    "sha256": "c5d2cdeef217f6dbddca8bd7f9af4c24c385c340de2a578981cb92aef573c14a",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "aab72e94-9b12-4ce5-b7e0-0108138b472d"
+    ],
+    "event_date": "2027-01-13",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9a8f4073-9c8b-4761-a4b3-6573987d61b7",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "science-bird-feathers.webp",
+    "width": 758,
+    "height": 502,
+    "bytes": 56190,
+    "sha256": "23bf2c1e96a42e3903b2ee3e2ce5d6d96d460c0dbc1f424880b8e5a1113038f7",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "917f4732-1852-4316-ae8c-8f7323d68932"
+    ],
+    "event_date": "2027-01-17",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9a8f4073-9c8b-4761-a4b3-6573987d61b7",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "science-snail-observation.webp",
+    "width": 758,
+    "height": 502,
+    "bytes": 73452,
+    "sha256": "0e5156cb01a60dc865a64655b515cb038f2ece1cf73f1b57a20f85f08ef8b29f",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef"
+    ],
+    "event_date": "2027-01-20",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9a8f4073-9c8b-4761-a4b3-6573987d61b7",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "science-fossil-making.webp",
+    "width": 758,
+    "height": 502,
+    "bytes": 50758,
+    "sha256": "f1201108dbed478e8db35a290cd7722b27f9f47ebeb93f11137c7b67af84a52f",
+    "source_url": "https://hk.science.museum/en/web/scm/event/pg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "c14d02e4-c7e2-452b-94ea-7371af6bd429"
+    ],
+    "event_date": "2027-02-20",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "9a8f4073-9c8b-4761-a4b3-6573987d61b7",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval"
+  }
+]
