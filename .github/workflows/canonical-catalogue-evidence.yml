@@ -30,10 +30,8 @@ jobs:
             printf '%s ' "$route"
             curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
           done
-      - name: Exact deployed public-first version and all twenty-seven cover hashes
-        run: node scripts/check-public-discovery-release.mjs 714e5f89248fcdd35ff317f83dea9157536df36d
-      - name: Official Family Fun icon and live manifest verification
-        run: node scripts/check-canonical-brand-icons.mjs
+      - name: Exact deployed public-first version and all thirty-one cover hashes
+        run: node scripts/check-public-discovery-release.mjs 06c55242b0455334204849d04acb28a2c9055f0d
       - name: Verify actual Family Fun brand icon bytes and public metadata
         run: node scripts/check-canonical-brand-icons.mjs
       - name: Anonymous browser verification of reviewed event
@@ -43,7 +41,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
-          HKFF_EXPECTED_BUILD_SHA: 714e5f89248fcdd35ff317f83dea9157536df36d
+          HKFF_EXPECTED_BUILD_SHA: 06c55242b0455334204849d04acb28a2c9055f0d
         shell: bash
         run: |
           ids=()
