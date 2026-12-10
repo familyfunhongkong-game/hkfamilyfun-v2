@@ -14,6 +14,16 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/amazing-toy-show-2026.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-design-ah.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/central-christmas-town.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hkpm-silk-roads.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-dinosaur-books.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-creative-arts-crafts.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-winter-stories.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-natural-science.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-little-athletes.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-chinese-poetry.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-puppet-workshop.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-clown-movement-workshop.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/library-reading-supernova.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkpm-silk-roads-exhibition.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
