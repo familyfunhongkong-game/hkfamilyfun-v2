@@ -1,0 +1,136 @@
+[
+  {
+    "filename": "library-dinosaur-books.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-dinosaur-books.webp",
+    "event_ids": [
+      "0437150d-21af-454e-aa25-040b13f2ac4e"
+    ],
+    "subject_tc": "恐龍世界",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306089/children-s-book-display-the-world-of-dinosaurs",
+    "dates_and_venue": "2026-12-01 to 2026-12-31; North Point Public Library",
+    "source_review": "event-specific source verified",
+    "sha256": "cbc7007610628b576e7522ddb8781cdc1ed13894c182f61d1802d4a3f658c471",
+    "bytes": 47348,
+    "width": 764,
+    "height": 337,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "library-creative-arts-crafts.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-creative-arts-crafts.webp",
+    "event_ids": [
+      "65be2d38-eeea-4151-ae9a-a706e655a2e1"
+    ],
+    "subject_tc": "創意藝術與手工藝",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306563/children-s-book-display-creative-arts-and-crafts",
+    "dates_and_venue": "2026-12-01 to 2026-12-31; Quarry Bay Public Library",
+    "source_review": "event-specific source verified",
+    "sha256": "cfb3e705a4edb598149a049aebdf5d3b5631cd36a88407ba6c1be01bf314b142",
+    "bytes": 36262,
+    "width": 764,
+    "height": 337,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "library-winter-stories.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-winter-stories.webp",
+    "event_ids": [
+      "635375b1-4f99-4393-9abb-737fadefc757"
+    ],
+    "subject_tc": "冬日故事",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/307231/children-s-book-display-winter-stories",
+    "dates_and_venue": "2026-12-16 to 2026-12-31; Tsim Sha Tsui Public Library",
+    "source_review": "event-specific source verified",
+    "sha256": "580a5bd58442868b9bad1e6a096129972157e3c15156d6e651579dc4d35880b8",
+    "bytes": 42554,
+    "width": 764,
+    "height": 338,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "library-natural-science.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-natural-science.webp",
+    "event_ids": [
+      "b6525a50-eea3-4cf7-bb15-02b4d2b458c3"
+    ],
+    "subject_tc": "探索自然科學",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/305528/children-s-book-display-exploring-the-natural-science",
+    "dates_and_venue": "2026-12-16 to 2026-12-30; South Lamma Public Library",
+    "source_review": "event-specific source 30 Dec; listing page differs (31 Dec), retain earlier date pending organizer confirmation",
+    "sha256": "a7a0818265f3895777701f03e033f3e46e9d4e4ba241ffd125221daf3b0cac3e",
+    "bytes": 53806,
+    "width": 764,
+    "height": 338,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "library-little-athletes.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-little-athletes.webp",
+    "event_ids": [
+      "da06552e-cc05-487c-a4d9-fec3aef4e037"
+    ],
+    "subject_tc": "運動小健將",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/308019/children-s-book-display-little-athletes",
+    "dates_and_venue": "2027-01-02 to 2027-01-31; Tsing Yi Public Library",
+    "source_review": "event-specific source verified",
+    "sha256": "ad15e18d31ec9df47f7176134b1c917b10cb1f520b7920a3b48c044c0fac5766",
+    "bytes": 34254,
+    "width": 764,
+    "height": 337,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "library-chinese-poetry.webp",
+    "intended_repository_path": "public/images/ai-event-covers/library-chinese-poetry.webp",
+    "event_ids": [
+      "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "581bb912-ef4f-4984-a35e-e624869db922"
+    ],
+    "subject_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026",
+    "dates_and_venue": "Individual venues and dates require renewed verification",
+    "source_review": "individual detail pages unavailable; HOLD pending exact source review",
+    "sha256": "05c55e46a3a121a62f20782710e18fe22d0dabdda9706f0b18c396b86022732d",
+    "bytes": 30910,
+    "width": 764,
+    "height": 337,
+    "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+    "labels": {
+      "zh-Hant": "AI示意圖",
+      "zh-Hans": "AI示意图",
+      "en": "AI Illustration"
+    },
+    "status": "development_asset_committed_pending_runtime_and_editorial_approval"
+  }
+]
