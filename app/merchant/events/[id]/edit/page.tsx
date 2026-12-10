@@ -654,6 +654,8 @@ function statusLabel(status?: string | null) {
   if (["published", "live"].includes(text)) return "已發布";
   if (["rejected", "declined"].includes(text)) return "已拒絕";
   if (["archived", "hidden", "offline"].includes(text)) return "已封存";
+  if (text === "cancelled") return "已取消";
+  if (text === "postponed") return "已延期";
   return "草稿";
 }
 

@@ -144,31 +144,35 @@ function formatPrice(event: DatabaseEvent, locale: AppLocale) {
     return "免費";
   }
 
-  const modernMin = Number(event.min_price);
-  const modernMax = Number(event.max_price);
+  // Null and blank prices mean unknown, never a zero-dollar ticket.
+  const parsePrice = (value: unknown): number | null => {
+    if (typeof value !== "number" && typeof value !== "string") return null;
+    if (typeof value === "string" && !value.trim()) return null;
+    const amount = Number(value);
+    return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  };
+  const modernMin = parsePrice(event.min_price);
+  const modernMax = parsePrice(event.max_price);
 
-  if (Number.isFinite(modernMin) && modernMin >= 0) {
+  if (modernMin !== null) {
     if (
-      Number.isFinite(modernMax) &&
-      modernMax >= 0 &&
-      modernMax !== modernMin
+      modernMax !== null &&
+      modernMax > modernMin
     ) {
       return `HK$${modernMin} - HK$${modernMax}`;
     }
     if (modernMin > 0) return `HK$${modernMin}`;
   }
 
-  if (event.price_min !== null && event.price_max !== null) {
-    if (event.price_min === event.price_max) {
-      return `HK$${event.price_min}`;
-    }
-    return `HK$${event.price_min} - HK$${event.price_max}`;
+  const legacyMin = parsePrice(event.price_min);
+  const legacyMax = parsePrice(event.price_max);
+  if (legacyMin !== null && legacyMax !== null && legacyMax >= legacyMin) {
+    if (legacyMin === legacyMax && legacyMin > 0) return `HK$${legacyMin}`;
+    if (legacyMax > legacyMin) return `HK$${legacyMin} - HK$${legacyMax}`;
   }
 
-  if (event.price_min !== null) {
-    return locale === "en"
-      ? `From HK$${event.price_min}`
-      : `HK$${event.price_min}${locale === "zh-Hans" ? "起" : "起"}`;
+  if (legacyMin !== null && legacyMin > 0) {
+    return locale === "en" ? `From HK$${legacyMin}` : `HK$${legacyMin}起`;
   }
 
   if (event.price_label?.trim()) return event.price_label.trim();

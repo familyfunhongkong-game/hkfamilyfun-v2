@@ -321,16 +321,15 @@ export async function POST(request: NextRequest) {
       return json({ error: "Merchant unavailable" }, 404);
     }
 
-    const label =
-      event.status === "published"
-        ? "已發布"
-        : event.status === "approved"
-          ? "已批准，等待發布"
-          : event.status === "rejected"
-            ? "需要修改"
-            : event.status === "archived"
-              ? "已封存"
-              : event.status;
+    const statusLabels: Record<string, string> = {
+      published: "已發布",
+      approved: "已批准，等待發布",
+      rejected: "需要修改",
+      archived: "已封存",
+      cancelled: "已取消",
+      postponed: "已延期",
+    };
+    const label = statusLabels[event.status] ?? event.status;
 
     const subject = `HK Family Fun｜活動狀態更新：${event.title_tc || "活動"}`;
     const message = [

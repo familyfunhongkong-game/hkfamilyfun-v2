@@ -26,6 +26,17 @@ export default function ResilientEventImage({
   const publicCover = usePublicCoverContext();
   const verifiedCover = publicCover?.src === normalizedSrc;
   const aiIllustration = isAiEventCover(normalizedSrc);
+  const aiDisclosure = publicCover?.locale === "en"
+    ? "AI-generated illustration, not an actual event photograph."
+    : publicCover?.locale === "zh-Hans"
+      ? "AI 示意图，非活动实景。"
+      : "AI 示意圖，非活動實景。";
+  // Keep the visual disclosure short while retaining the full accessible explanation.
+  const aiLabel = publicCover?.locale === "en"
+    ? "AI Illustration"
+    : publicCover?.locale === "zh-Hans"
+      ? "AI示意图"
+      : "AI示意圖";
   const [failedSrc, setFailedSrc] = useState("");
 
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
@@ -40,7 +51,7 @@ export default function ResilientEventImage({
       <img
         key={normalizedSrc}
         src={normalizedSrc}
-        alt={aiIllustration ? alt + " — AI illustration, not an event photograph" : alt}
+        alt={aiIllustration ? `${alt} — ${aiDisclosure}` : alt}
         loading={loading}
         fetchPriority={fetchPriority}
         decoding="async"
@@ -51,7 +62,7 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" aria-label={publicCover?.locale==="en"?"AI illustration, not an event photograph":publicCover?.locale==="zh-Hans"?"AI 示意图，并非活动实拍":"AI 示意圖，並非活動實拍"} title="AI 示意圖／非活動實拍 · AI illustration, not an event photo">{publicCover?.locale==="en"?"AI illustration":publicCover?.locale==="zh-Hans"?"AI 示意图":"AI 示意圖"}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure} aria-label={aiDisclosure}>{aiLabel}</span>}
     </div>
   );
 }

@@ -17,6 +17,8 @@ const PUBLIC_LEGAL_PATHS = new Set([
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const host = request.headers.get("host")?.toLowerCase() || "";
+  const isVercelAlias = host.endsWith(".vercel.app");
   const isReviewLink = pathname === "/event-review" || pathname.startsWith("/event-review/");
   const isPrivatePortal =
     pathname === "/admin" ||
@@ -24,8 +26,8 @@ export function proxy(request: NextRequest) {
     pathname === "/merchant" ||
     pathname.startsWith("/merchant/");
 
-  const withPrivatePortalHeaders = (response: NextResponse) => {
-    if (isPrivatePortal || isReviewLink) {
+  const withRobotsHeaders = (response: NextResponse) => {
+    if (isVercelAlias || isPrivatePortal || isReviewLink) {
       response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       if (isReviewLink) response.headers.set("Referrer-Policy", "no-referrer");
     }
@@ -34,7 +36,7 @@ export function proxy(request: NextRequest) {
 
   if (publicFirstRelease) {
     const decision = publicFirstRoute(pathname, request.method);
-    if (decision === "allow") return withPrivatePortalHeaders(NextResponse.next());
+    if (decision === "allow") return withRobotsHeaders(NextResponse.next());
     if (decision === "api-hold") return NextResponse.json({error:"feature_not_available",message:"Public catalogue only"}, {status:503,headers:{"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"}});
     // A rewrite to a rendered App Router page can return HTTP 200 despite
     // the supplied status. Respond directly so held features are never
@@ -58,15 +60,14 @@ export function proxy(request: NextRequest) {
   }
 
   if (process.env.MAINTENANCE_MODE !== "true") {
-    return withPrivatePortalHeaders(NextResponse.next());
+    return withRobotsHeaders(NextResponse.next());
   }
 
-  const host = request.headers.get("host")?.toLowerCase() || "";
   const isLiveHost =
     host === "hkfamilyfun.com" || host === "www.hkfamilyfun.com";
 
   if (!isLiveHost) {
-    return withPrivatePortalHeaders(NextResponse.next());
+    return withRobotsHeaders(NextResponse.next());
   }
 
   if (
@@ -76,13 +77,13 @@ export function proxy(request: NextRequest) {
     INTERNAL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/")) ||
     PUBLIC_ASSET_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"))
   ) {
-    return withPrivatePortalHeaders(NextResponse.next());
+    return withRobotsHeaders(NextResponse.next());
   }
 
   const url = request.nextUrl.clone();
   url.pathname = "/maintenance";
   url.search = "";
-  return withPrivatePortalHeaders(NextResponse.rewrite(url));
+  return withRobotsHeaders(NextResponse.rewrite(url));
 }
 
 export const config = {

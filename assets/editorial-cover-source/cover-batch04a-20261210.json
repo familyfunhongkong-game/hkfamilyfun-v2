@@ -1,0 +1,94 @@
+[
+  {
+    "filename": "hkac-starry-night-window.webp",
+    "width": 762,
+    "height": 506,
+    "bytes": 80702,
+    "sha256": "78fb6eb54ad78f8f5e5059bf7d4f566de47aceab3ccf024a8d3b4c5ce1fc01d7",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_window_painting_art_camp_english",
+    "event_ids": [
+      "3c1af29a-b029-4261-9934-6f73d9cf0129"
+    ],
+    "staging_event_ids": [
+      "9cfa0dbd-a7ee-4e15-aff4-9b6d245ef0e3"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "6ceb7ce5-408e-4669-a7c6-dcaafedf44ed",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "2026-12-10 HKT: individual HKAC page reconfirmed course dates, fee, age and language; organizer Apply NOW link present; external live availability not verified. Thematic image visually reviewed."
+  },
+  {
+    "filename": "hkac-ink-calligraphy.webp",
+    "width": 762,
+    "height": 506,
+    "bytes": 48200,
+    "sha256": "7bd987b8409cf0fccc776b4120385bc9e3a2870573bafe7e03e7e1b7dd65fb84",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_chinese_ink_calligraphy_english_art_camp",
+    "event_ids": [
+      "847d32ae-fcc5-4fd9-921f-2fd6d82cb58c"
+    ],
+    "staging_event_ids": [
+      "f19dc798-8f5f-4c53-bc77-a156c748edf4"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "6ceb7ce5-408e-4669-a7c6-dcaafedf44ed",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "2026-12-10 HKT: individual HKAC page reconfirmed course dates, fee, age and language; organizer Apply NOW link present; external live availability not verified. Thematic image visually reviewed."
+  },
+  {
+    "filename": "hkac-renaissance-art.webp",
+    "width": 762,
+    "height": 506,
+    "bytes": 56610,
+    "sha256": "a64db44f72b36a2f0310610a79b57978391b30cea220b0e89a6ceb551b2719b8",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_renaissance_painting_art_camp",
+    "event_ids": [
+      "f8c6498c-17f7-473e-9ab2-97dffbcef59c"
+    ],
+    "staging_event_ids": [
+      "bfd1443e-69aa-493d-b6a3-4ce198a9e538"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "6ceb7ce5-408e-4669-a7c6-dcaafedf44ed",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "2026-12-10 HKT: individual HKAC page reconfirmed course dates, fee, age and language; organizer Apply NOW link present; external live availability not verified. Thematic image visually reviewed."
+  },
+  {
+    "filename": "hkac-christmas-picture-book.webp",
+    "width": 762,
+    "height": 506,
+    "bytes": 60122,
+    "sha256": "cd6a055479adf836907bba18ede31ef2b3f5514f81f24b03666b7c2e4fe0611c",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_picture_book_creation_art_camp",
+    "event_ids": [
+      "87d88eec-3974-438e-895c-af9cc7b81756"
+    ],
+    "staging_event_ids": [
+      "9b4026b2-9f87-42dc-a027-d2948d687e93"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "6ceb7ce5-408e-4669-a7c6-dcaafedf44ed",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "2026-12-10 HKT: individual HKAC page reconfirmed course dates, fee, age and language; organizer Apply NOW link present; external live availability not verified. Thematic image visually reviewed."
+  }
+]
