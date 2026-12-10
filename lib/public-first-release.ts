@@ -50,6 +50,7 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/science-bat-ecology.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-bird-feathers.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-snail-observation.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-fossil-making.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/fanling-story-colouring.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/kfbg-owl-totem-pencil.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/kfbg-forest-tales-movement.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");

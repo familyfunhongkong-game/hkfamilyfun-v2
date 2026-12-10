@@ -36,11 +36,12 @@ const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidat
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.
 const centralChristmasCover = "/images/ai-event-covers/central-christmas-town.webp";
+const fanlingCover = "/images/ai-event-covers/fanling-story-colouring.webp";
 const kfbgBatch=JSON.parse(await readFile("assets/editorial-cover-source/kfbg-cover-batch-20261211.json","utf8"));
 assert.equal(kfbgBatch.length,2);
 assert.equal(new Set(kfbgBatch.map(a=>a.sha256)).size,2);
 const kfbgByPath=new Map(kfbgBatch.map(a=>["/images/ai-event-covers/"+a.filename,a]));
-const paths=[...new Set([centralChristmasCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const paths=[...new Set([centralChristmasCover,fanlingCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -71,6 +72,12 @@ for(const path of paths){
    assert.equal(m.format,"webp",path);
    assert.equal(m.width,entry.width,path);
    assert.equal(m.height,entry.height,path);
+ } else if (path === fanlingCover) {
+   const local = await readFile("public" + path);
+   assert.equal(buf.length,123854,path+" byte length");
+   assert.deepEqual(buf,local,path+" served bytes");
+   assert.equal(createHash("sha1").update("blob "+buf.length+"\0").update(buf).digest("hex"),"07bd9c89839f993389c14d41b67fa83917d7d87c",path+" exact reviewed Git object");
+   assert.ok(m.format==="webp"&&m.width>=480&&m.height>=250,path+" decoded dimensions");
  } else if (path === centralChristmasCover) {
    assert.deepEqual(buf, await readFile("public" + path), path);
    assert.equal(m.format, "webp", path);
