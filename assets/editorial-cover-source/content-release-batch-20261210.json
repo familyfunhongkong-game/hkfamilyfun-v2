@@ -1,0 +1,341 @@
+{
+  "candidate": "94ccb9bd53210cfb752388ab333130f2a0d5fd40",
+  "baseline": "1f702564099a6d06adfd48889fb94df74af21b0b",
+  "preview_deployment": "dpl_7QVuE8q2dV6R4Dyv7myuR1n8NkNT",
+  "release_mode": "public-first",
+  "canonical_origin": "https://www.hkfamilyfun.com",
+  "status": "preview_ready_production_approval_required",
+  "assets": [
+    {
+      "filename": "library-dinosaur-books.webp",
+      "sha256": "cbc7007610628b576e7522ddb8781cdc1ed13894c182f61d1802d4a3f658c471",
+      "bytes": 47348,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306089/children-s-book-display-the-world-of-dinosaurs",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "0437150d-21af-454e-aa25-040b13f2ac4e"
+      ]
+    },
+    {
+      "filename": "library-creative-arts-crafts.webp",
+      "sha256": "cfb3e705a4edb598149a049aebdf5d3b5631cd36a88407ba6c1be01bf314b142",
+      "bytes": 36262,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306563/children-s-book-display-creative-arts-and-crafts",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "65be2d38-eeea-4151-ae9a-a706e655a2e1"
+      ]
+    },
+    {
+      "filename": "library-winter-stories.webp",
+      "sha256": "580a5bd58442868b9bad1e6a096129972157e3c15156d6e651579dc4d35880b8",
+      "bytes": 42554,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/307231/children-s-book-display-winter-stories",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "635375b1-4f99-4393-9abb-737fadefc757"
+      ]
+    },
+    {
+      "filename": "library-natural-science.webp",
+      "sha256": "a7a0818265f3895777701f03e033f3e46e9d4e4ba241ffd125221daf3b0cac3e",
+      "bytes": 53806,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/305528/children-s-book-display-exploring-the-natural-science",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "b6525a50-eea3-4cf7-bb15-02b4d2b458c3"
+      ]
+    },
+    {
+      "filename": "library-little-athletes.webp",
+      "sha256": "ad15e18d31ec9df47f7176134b1c917b10cb1f520b7920a3b48c044c0fac5766",
+      "bytes": 34254,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/308019/children-s-book-display-little-athletes",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "da06552e-cc05-487c-a4d9-fec3aef4e037"
+      ]
+    },
+    {
+      "filename": "library-chinese-poetry.webp",
+      "sha256": "05c55e46a3a121a62f20782710e18fe22d0dabdda9706f0b18c396b86022732d",
+      "bytes": 30910,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026",
+      "provenance": "Original AI-generated thematic illustration created in ChatGPT 2026-12-10 HKT; generation 458e5972-e2f3-4a08-9a48-fb6807c9b6b1. Not an actual event photograph.",
+      "event_ids": [
+        "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+        "4c9e904e-a31d-4cd1-9728-0b077141d331",
+        "581bb912-ef4f-4984-a35e-e624869db922"
+      ]
+    },
+    {
+      "filename": "lcsd-puppet-workshop.webp",
+      "sha256": "5300a622a2d2637bd06c5b2220c42946ffe6cf15b98437eae56f3ad938e42bd5",
+      "bytes": 56800,
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2010.html",
+      "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+      "event_ids": [
+        "c6b2cc48-446a-4ee4-9dbe-2a6c87883d8c"
+      ]
+    },
+    {
+      "filename": "lcsd-clown-movement-workshop.webp",
+      "sha256": "7097fc6103fa4aeb4812fdd12aaae94d0d2f26cbea2b66a2f288108ffcc4e8e6",
+      "bytes": 43116,
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html",
+      "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+      "event_ids": [
+        "c9442448-9d38-48b7-b0c3-3866e46807e4"
+      ]
+    },
+    {
+      "filename": "library-reading-supernova.webp",
+      "sha256": "064599c8ab716ed091ba19f2a0a76865a915f50aeac6989046aa116e78af2359",
+      "bytes": 60620,
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026",
+      "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+      "event_ids": [
+        "d089551c-8871-44d0-aea5-f75b90b57521",
+        "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+        "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61"
+      ]
+    },
+    {
+      "filename": "hkpm-silk-roads-exhibition.webp",
+      "sha256": "98ee4dbf068a8e7f5fc0ec75819d9420a0682b62c0277135c68ddc659078b001",
+      "bytes": 75482,
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/gs-charity-foundation-presents-cultural-exchange-and-buddhist-art-along-the-silk-roads",
+      "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+      "event_ids": [
+        "5cae3af8-bb58-4106-b609-ce69553eb533"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "65be2d38-eeea-4151-ae9a-a706e655a2e1",
+      "title_tc": "兒童書籍展覽：創意藝術與手工藝",
+      "venue_name": "鰂魚涌公共圖書館",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "updated_at": "2026-12-09 13:59:06.390383+00",
+      "cover_image_url": "/images/ai-event-covers/children-book-fair.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306563/children-s-book-display-creative-arts-and-crafts",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-creative-arts-crafts.webp"
+    },
+    {
+      "id": "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "venue_name": "香港中央圖書館（兒童圖書館）",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-23",
+      "updated_at": "2026-12-09 01:56:53.853138+00",
+      "cover_image_url": "/images/verified-event-placeholder.svg",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-category/23426/reading-activities",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": false,
+      "proposed_cover": "/images/ai-event-covers/library-reading-supernova.webp"
+    },
+    {
+      "id": "b6525a50-eea3-4cf7-bb15-02b4d2b458c3",
+      "title_tc": "兒童書籍展覽：探索自然科學",
+      "venue_name": "南丫島南段公共圖書館",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-30",
+      "updated_at": "2026-12-09 13:59:06.390383+00",
+      "cover_image_url": "/images/ai-event-covers/library-storytime.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/all-events/search?lib_id=994",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-natural-science.webp"
+    },
+    {
+      "id": "d089551c-8871-44d0-aea5-f75b90b57521",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "venue_name": "屯門公共圖書館",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-23",
+      "updated_at": "2026-12-09 02:14:18.1469+00",
+      "cover_image_url": "/images/ai-event-covers/children-book-fair.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306458/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-reading-supernova.webp"
+    },
+    {
+      "id": "581bb912-ef4f-4984-a35e-e624869db922",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "venue_name": "將軍澳公共圖書館",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "updated_at": "2026-12-09 02:14:18.1469+00",
+      "cover_image_url": "/images/ai-event-covers/children-book-fair.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/304395/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-chinese-poetry.webp"
+    },
+    {
+      "id": "635375b1-4f99-4393-9abb-737fadefc757",
+      "title_tc": "兒童書籍展覽：冬日故事",
+      "venue_name": "尖沙咀公共圖書館",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-31",
+      "updated_at": "2026-12-09 13:59:06.390383+00",
+      "cover_image_url": "/images/ai-event-covers/library-storytime.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/all-events/search?lib_id=1041",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-winter-stories.webp"
+    },
+    {
+      "id": "0437150d-21af-454e-aa25-040b13f2ac4e",
+      "title_tc": "兒童書籍展覽：恐龍世界",
+      "venue_name": "北角公共圖書館",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "updated_at": "2026-12-09 13:59:06.390383+00",
+      "cover_image_url": "/images/ai-event-covers/children-book-fair.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306089/children-s-book-display-the-world-of-dinosaurs",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-dinosaur-books.webp"
+    },
+    {
+      "id": "5cae3af8-bb58-4106-b609-ce69553eb533",
+      "title_tc": "香港故宮文化博物館｜雲光萬里──絲綢之路的文化交流與佛教藝術",
+      "venue_name": "香港故宮文化博物館 展廳8",
+      "start_date": "2026-12-11",
+      "end_date": "2027-05-05",
+      "updated_at": "2026-12-10 00:10:31.191576+00",
+      "cover_image_url": "/images/ai-event-covers/hkpm-silk-roads.webp",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/gs-charity-foundation-presents-cultural-exchange-and-buddhist-art-along-the-silk-roads",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": false,
+      "proposed_cover": "/images/ai-event-covers/hkpm-silk-roads-exhibition.webp"
+    },
+    {
+      "id": "c9442448-9d38-48b7-b0c3-3866e46807e4",
+      "title_tc": "冬日開懷集｜鬼馬劇團親子小丑×形體工作坊",
+      "venue_name": "屯門大會堂文娛廳",
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-09",
+      "updated_at": "2026-12-08 13:00:51.636821+00",
+      "cover_image_url": "/images/ai-event-covers/lcsd-four-days.webp",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/lcsd-clown-movement-workshop.webp"
+    },
+    {
+      "id": "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "venue_name": "保安道公共圖書館",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-26",
+      "updated_at": "2026-12-09 01:56:53.853138+00",
+      "cover_image_url": "/images/verified-event-placeholder.svg",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-category/23426/reading-activities",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": false,
+      "proposed_cover": "/images/ai-event-covers/library-reading-supernova.webp"
+    },
+    {
+      "id": "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "venue_name": "元朗公共圖書館",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "updated_at": "2026-12-09 13:48:39.657376+00",
+      "cover_image_url": "/images/ai-event-covers/library-storytime.webp",
+      "source_url": "https://www2.hkpl.gov.hk/en/extension-activities/event-detail/304393/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-chinese-poetry.webp"
+    },
+    {
+      "id": "c6b2cc48-446a-4ee4-9dbe-2a6c87883d8c",
+      "title_tc": "冬日開懷集｜SSAK創意劇團木偶劇工作坊",
+      "venue_name": "沙田大會堂文娛廳",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "updated_at": "2026-12-08 13:00:51.636821+00",
+      "cover_image_url": "/images/ai-event-covers/lcsd-fantasy-space.webp",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2010.html",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/lcsd-puppet-workshop.webp"
+    },
+    {
+      "id": "da06552e-cc05-487c-a4d9-fec3aef4e037",
+      "title_tc": "兒童書籍介紹：運動小健將｜青衣公共圖書館",
+      "venue_name": "青衣公共圖書館",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "updated_at": "2026-12-09 02:14:18.1469+00",
+      "cover_image_url": "/images/ai-event-covers/library-storytime.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/308019/children-s-book-display-little-athletes",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-little-athletes.webp"
+    },
+    {
+      "id": "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "venue_name": "九龍公共圖書館",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-30",
+      "updated_at": "2026-12-09 02:14:18.1469+00",
+      "cover_image_url": "/images/ai-event-covers/children-book-fair.webp",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/304400/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026",
+      "status": "published",
+      "hidden_pending_confirmation": false,
+      "is_full": false,
+      "gallery_count": 0,
+      "visible": true,
+      "proposed_cover": "/images/ai-event-covers/library-chinese-poetry.webp"
+    }
+  ],
+  "note": "Recheck live event source and booking availability, verify exact approved production deployment and served bytes, then use existing exact-revision editorial approval process. No blanket RLS bypass. Existing public rows must not disappear. Three newly visible rows are potential only; two are venues of the same touring exhibition."
+}
