@@ -1,0 +1,15 @@
+{
+  "event_id": "6e77a67f-6672-4e94-8144-f3801565c0d2",
+  "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307541/storytelling-for-children-cantonese",
+  "source_review": "2026-12-11 HKT: official page rechecked, Dec 19 2026 14:00–15:00, Fanling Public Library extension activities room, ages 4–12, Cantonese Thousand Character Classic picture-book storytelling, drawing and colouring, limited first-come seats, telephone 2669 4444. No fee shown; do not assume free.",
+  "cover_path": "/images/ai-event-covers/fanling-story-colouring.webp",
+  "bytes": 123854,
+  "git_blob_sha": "07bd9c89839f993389c14d41b67fa83917d7d87c",
+  "preview_commit": "929fa804586fac186638046882c75f7ad3e26d23",
+  "preview_deployment": "dpl_FRNzjBnRfo8QuvqTGH5JPEY4Sg1C",
+  "preview_build_state": "READY",
+  "staging_association_verified": true,
+  "production_association": false,
+  "source_provenance_status": "Original generation evidence not yet located; do not assert image licensing or final editorial approval.",
+  "runtime_integrity_status": "Pending exact served-byte and decode verification. Do not publish association before canonical asset verification and approval."
+}
