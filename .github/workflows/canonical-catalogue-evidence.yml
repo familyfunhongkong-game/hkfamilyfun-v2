@@ -30,8 +30,8 @@ jobs:
             printf '%s ' "$route"
             curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
           done
-      - name: Exact deployed public-first version and all nineteen cover hashes
-        run: node scripts/check-public-discovery-release.mjs 552bbe032c546ae501fe390df5b5df2290cc7a14
+      - name: Exact deployed public-first version and all twenty-three cover hashes
+        run: node scripts/check-public-discovery-release.mjs 0050b9c6628eee32077286befe0e67dc5b3c1a60
       - name: Anonymous browser verification of reviewed event
         if: ${{ !cancelled() }}
         run: node scripts/test-canonical-approved-event.mjs
@@ -39,7 +39,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
-          HKFF_EXPECTED_BUILD_SHA: 552bbe032c546ae501fe390df5b5df2290cc7a14
+          HKFF_EXPECTED_BUILD_SHA: 0050b9c6628eee32077286befe0e67dc5b3c1a60
         shell: bash
         run: |
           ids=()
