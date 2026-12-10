@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ResilientEventImage from "@/components/resilient-event-image";
@@ -713,35 +713,6 @@ function calendarTemplateUrl(event: EventRecord, locale: AppLocale) {
   });
 
   return "https://calendar.google.com/calendar/render?" + params.toString();
-}
-
-function Badge({
-  children,
-  tone = "purple",
-}: {
-  children: ReactNode;
-  tone?: "purple" | "green" | "amber" | "slate" | "rose" | "orange";
-}) {
-  const className =
-    tone === "green"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
-      : tone === "amber"
-        ? "bg-amber-50 text-amber-700 ring-amber-100"
-        : tone === "orange"
-          ? "bg-orange-50 text-orange-700 ring-orange-100"
-          : tone === "rose"
-            ? "bg-rose-50 text-rose-700 ring-rose-100"
-            : tone === "slate"
-              ? "bg-slate-100 text-slate-700 ring-slate-200"
-              : "bg-purple-50 text-[var(--hkff-primary)] ring-purple-100";
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-black ring-1 ${className}`}
-    >
-      {children}
-    </span>
-  );
 }
 
 function EventCard({
