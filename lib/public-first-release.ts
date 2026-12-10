@@ -38,6 +38,10 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-ink-calligraphy.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-renaissance-art.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-christmas-picture-book.webp");
 for (const asset of ["/favicon-32.png","/apple-touch-icon.png","/family-fun-192.png","/family-fun-512.png","/family-fun-maskable-512.png","/manifest.webmanifest"]) PUBLIC_ASSETS.add(asset);
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-landscape-oil.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-nature-atelier.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-young-painter.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/science-microorganisms.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
