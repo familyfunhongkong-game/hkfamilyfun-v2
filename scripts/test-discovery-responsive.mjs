@@ -114,6 +114,17 @@ try {
  await cmd("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
  await cmd("Page.navigate",{url:base+"/events"});
  await ready("!!document.querySelector('[data-search-keyword]') && !!document.querySelector('article a[href^=\"/events/\"]')");
+ const resultBefore=await evaluate("Number(document.querySelector('[data-public-result-count]').dataset.publicResultCount)");
+ assert.ok(resultBefore>0,"Expected unfiltered public catalogue");
+ assert.ok(await evaluate("!/圖片完成|图片完成|Image Ready|已有活動封面或 Gallery|Events with a cover or gallery/i.test(document.querySelector('main').innerText)"),"Internal image QA metrics visible");
+ await evaluate("document.querySelector('[data-sen-filter]').click()");
+ await ready("document.querySelector('[data-sen-filter]').getAttribute('aria-pressed')==='true'");
+ const hasSenEmpty=await evaluate("!!document.querySelector('[data-clear-sen]')");
+ if(hasSenEmpty){await evaluate("document.querySelector('[data-clear-sen]').click()");await ready("document.querySelector('[data-sen-filter]').getAttribute('aria-pressed')==='false'");}
+ await evaluate("document.querySelector('[data-clear-public-filters]').click()");
+ await ready("document.querySelector('[data-sen-filter]').getAttribute('aria-pressed')==='false' && Number(document.querySelector('[data-public-result-count]').dataset.publicResultCount)>0");
+ assert.equal(await evaluate("Number(document.querySelector('[data-public-result-count]').dataset.publicResultCount)"),resultBefore);
+ console.log("PASS consumer-only search, SEN filter and clear-all restore results");
  await evaluate("document.querySelector('[data-event-cover-link]').scrollIntoView({block:'center',behavior:'instant'})");
  await sleep(300);
  const point=await evaluate(`(()=>{const link=document.querySelector('[data-event-cover-link]');const r=link.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);if(!hit||!link.contains(hit))throw Error("image link covered by "+hit?.outerHTML?.slice(0,300)+" at "+x+","+y);return {x,y}})()`);
