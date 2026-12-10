@@ -33,6 +33,10 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-building-fantasia.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-flower-show-2027.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-bubble-show-space.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-bubble-workshop.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-starry-night-window.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-ink-calligraphy.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-renaissance-art.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/hkac-christmas-picture-book.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
