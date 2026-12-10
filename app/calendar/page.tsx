@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { activityIdentity, groupActivities } from "@/lib/events/activity-identity";
+import type { Event } from "@/lib/types";
 import { getPublishedEvents } from "@/lib/supabase/events";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
@@ -90,12 +92,14 @@ export default async function CalendarPage({
       ),
   );
 
+  const identity = (e: Event) => activityIdentity(e.id, e.title, e.organizer, e.venue || e.address);
+  const monthGroups = groupActivities(monthEvents, identity);
   const eventsByDay = new Map<number, typeof monthEvents>();
   for (let day = 1; day <= daysInMonth; day += 1) {
     const date = `${selectedMonth}-${String(day).padStart(2, "0")}`;
     eventsByDay.set(
       day,
-      monthEvents
+      groupActivities(monthEvents
         .filter((event) =>
           eventOccursOn(
             {
@@ -113,7 +117,7 @@ export default async function CalendarPage({
           const timeDiff = eventTimeSortValue(a.time) - eventTimeSortValue(b.time);
           if (timeDiff !== 0) return timeDiff;
           return a.title.localeCompare(b.title, "zh-HK");
-        }),
+        }), identity).map(group => group[0]),
     );
   }
 
@@ -323,19 +327,22 @@ export default async function CalendarPage({
               <h2 className="mt-1 text-2xl font-black">{p.publishedEvents}</h2>
             </div>
             <span className="rounded-full bg-slate-100 px-4 py-2 text-sm font-black text-slate-700">
-              {monthEvents.length} {p.eventsUnit}
+              {monthGroups.length} {p.eventsUnit}
             </span>
           </div>
 
           {monthEvents.length ? (
             <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {monthEvents.map((event) => (
+              {monthGroups.map((group) => (
+                <div key={group[0].id}>
                 <PublicEventCard
-                  key={event.id}
-                  event={event}
+                  key={group[0].id}
+                  event={group[0]}
                   locale={locale}
                   compact
                 />
+                {group.length > 1 && <details className="mt-1 rounded-xl border bg-white p-3 text-xs"><summary className="cursor-pointer font-bold">{locale === "en" ? "All sessions" : locale === "zh-Hans" ? "全部场次" : "全部場次"} ({group.length})</summary>{group.map(session => <Link key={session.id} href={`/events/${session.id}`} className="block py-2 text-violet-700">{session.date} · {session.time}</Link>)}</details>}
+                </div>
               ))}
             </div>
           ) : (
