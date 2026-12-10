@@ -82,7 +82,8 @@ assert.match(endpoint, /request.cookies.get\(CONSENT_COOKIE\)\?\.value !== ANALY
 assert.match(endpoint, /body.pagePath.includes\("\?"\)/, "Server must reject querystrings");
 assert.match(layout, /<CookiePreferences locale=\{locale\}/);
 assert.match(layout, /<CookieSettingsButton locale=\{locale\}/);
-assert.match(layout, /href="\/cookies"/);
+assert.equal((layout.match(/<CookieSettingsButton\s+locale=\{locale\}/g)||[]).length,1,"Exactly one footer Cookie entry");
+assert.doesNotMatch(layout, /href="\/cookies"/, "No duplicate footer policy link; full policy is on the settings page");
 assert.match(proxy, /"\/cookies"/);
 for (const locale of ['"zh-Hant"', '"zh-Hans"', '"en"']) {
   assert.ok(policy.includes(locale), `Missing cookie policy for ${locale}`);
