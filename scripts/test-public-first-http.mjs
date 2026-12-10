@@ -61,7 +61,10 @@ console.log("PASS: canonical indexing and Vercel alias noindex headers");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();assert.ok(browser,"browser required");
 const inspect=(path,size)=>{const r=spawnSync(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--virtual-time-budget=12000","--window-size="+size,"--dump-dom",base+path],{encoding:"utf8",timeout:45000,maxBuffer:12*1024*1024});assert.equal(r.status,0,path+" browser failed");assert.ok(!r.stdout.includes("Application error: a client-side exception"),path);return r.stdout};
 for(const size of ["390,844","1440,1000"]){const dom=inspect("/events/"+sample,size);const visibleDom=dom.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");assert.match(visibleDom,/<img\b[^>]*src="(?:\/images\/ai-event-covers\/|https:\/\/)[^"]+"/,"eligible image not rendered "+size);assert.doesNotMatch(visibleDom,/<img\b[^>]*src="[^"]*(?:placeholder|fallback|generic)[^"]*"/i,"placeholder rendered "+size);assert.ok(!dom.includes("找不到此活動"),size);assert.ok(!dom.includes("/merchant/claim-event/"),"claim CTA visible");}
-const aiSample=all.events.find(e=>String(e.cover_image_url||"").startsWith("/images/ai-event-covers/"));if(aiSample){const dom=inspect("/events/"+aiSample.id,"390,844");assert.ok(dom.includes('data-ai-cover-label="true"'),"AI disclosure not rendered");}
+const aiSample=all.events.find(e=>/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(String(e.cover_image_url||"")));
+assert.ok(aiSample,"Expected a reviewed AI event in catalogue");
+const disclosure=spawnSync(process.execPath,["scripts/test-public-ai-disclosure.mjs",base,aiSample.id,aiSample.cover_image_url],{stdio:"inherit",timeout:90000});
+assert.equal(disclosure.status,0,"AI disclosure browser check failed for "+aiSample.id+" "+aiSample.cover_image_url);
 console.log("PASS: eligible event mobile and desktop DOM and AI disclosure");
 const held=inspect("/events/5e59f970-0223-48a9-a2d6-5bc5b1885f4e","390,844");assert.ok(held.includes("找不到此活動"),"unapproved event visible");
 console.log("PASS actual production-mode HTTP, browser mobile/desktop, allowlist, image, SEO, held event and API gates");
