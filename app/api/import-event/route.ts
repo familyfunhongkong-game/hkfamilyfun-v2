@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
-import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover } from "@/lib/event-import-page-extractor";
+import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover, parseExplicitOfferPrice } from "@/lib/event-import-page-extractor";
 
 export const runtime = "nodejs";
 
@@ -533,7 +533,7 @@ function applyJsonLd(
   const addressValue = location.address;
   const addressObject = isJsonObject(addressValue) ? addressValue : null;
 
-  const offerPrice = Number(offers.price);
+  const offerPrice = parseExplicitOfferPrice(offers.price);
   const offerCurrency = cleanText(offers.priceCurrency).toUpperCase();
   const hasOfferPrice = Number.isFinite(offerPrice) && offerPrice >= 0;
 

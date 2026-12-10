@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { resolveApprovalRecipient } from "./approval-recipient.mjs";
+import { selectEventCover, parseExplicitOfferPrice } from "../lib/event-import-page-extractor.js";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -108,12 +109,7 @@ function getDescription(html) {
 }
 
 function getImage(html, baseUrl) {
-  const value = getMeta(html, [
-    "og:image",
-    "twitter:image",
-    "twitter:image:src",
-  ]);
-  return value ? absoluteUrl(value, baseUrl) : "";
+  return selectEventCover(["og:image", "twitter:image", "twitter:image:src"].map(name => getMeta(html, [name])), baseUrl);
 }
 
 function extractJsonLd(html) {
@@ -487,7 +483,7 @@ function extractImageCandidates(html, baseUrl) {
   for (const match of html.matchAll(
     /<img\s+[^>]*(?:src|data-src|data-original)=["']([^"']+)["'][^>]*>/gi,
   )) {
-    const url = absoluteUrl(match[1], baseUrl);
+    const url = selectEventCover(match[1], baseUrl);
     if (!url) continue;
     if (/logo|icon|sprite|avatar|pixel|tracking|spinner/i.test(url)) continue;
     candidates.push(url);
@@ -681,8 +677,8 @@ async function validateImageUrl(value) {
       response.headers.get("content-type") || ""
     ).toLowerCase();
 
-    if (response.ok && contentType.startsWith("image/")) {
-      return response.url || parsed.toString();
+    if (response.ok && /^image\/(?:jpeg|png|webp|gif|avif|bmp|tiff)(?:;|$)/i.test(contentType)) {
+      return selectEventCover(response.url || parsed.toString(), parsed.toString());
     }
 
     response = await fetch(parsed.toString(), {
@@ -701,13 +697,13 @@ async function validateImageUrl(value) {
       response.headers.get("content-type") || ""
     ).toLowerCase();
 
-    if (response.ok && contentType.startsWith("image/")) {
-      try {
-        await response.body?.cancel();
-      } catch {
-        // Ignore cancellation errors.
-      }
-      return response.url || parsed.toString();
+    try {
+      await response.body?.cancel();
+    } catch {
+      // Ignore cancellation errors.
+    }
+    if (response.ok && /^image\/(?:jpeg|png|webp|gif|avif|bmp|tiff)(?:;|$)/i.test(contentType)) {
+      return selectEventCover(response.url || parsed.toString(), parsed.toString());
     }
   } catch {
     // Invalid/unreachable image candidate: leave blank for Admin review.
@@ -801,19 +797,9 @@ async function extractEvent(url, sourceName) {
     ? jsonLd.offers[0]
     : jsonLd?.offers || {};
 
-  const imageValue = Array.isArray(jsonLd?.image)
-    ? jsonLd.image[0]
-    : jsonLd?.image;
-
-  const rawImageValue =
-    typeof imageValue === "string"
-      ? imageValue
-      : imageValue && typeof imageValue === "object"
-        ? imageValue.url || imageValue.contentUrl || ""
-        : "";
-
+  const imageValues = Array.isArray(jsonLd?.image) ? jsonLd.image : [jsonLd?.image];
   const imageCandidates = [
-    absoluteUrl(String(rawImageValue || ""), url),
+    ...imageValues.map(value => selectEventCover(value, url)),
     ...extractImageCandidates(html, url),
   ].filter(Boolean);
 
@@ -821,8 +807,8 @@ async function extractEvent(url, sourceName) {
   for (const candidate of [...new Set(imageCandidates)]) {
     if (
       hkplDetail &&
-      /\/common\/(?:thematic|mainsite|tc\/common|en\/common)\/images\//i.test(
-        candidate,
+      /\/common\/(?:images\/|(?:thematic|mainsite|tc\/common|en\/common)\/images\/)/i.test(
+        new URL(candidate).pathname,
       )
     ) {
       continue;
@@ -831,11 +817,9 @@ async function extractEvent(url, sourceName) {
     if (image) break;
   }
 
-  const offerPrice = Number(offers?.price);
-  const isFree =
-    /免費|\bfree\b/i.test(
-      String(offers?.price || "") + " " + title + " " + description,
-    ) || offerPrice === 0;
+  const offerPrice = parseExplicitOfferPrice(offers?.price);
+  const isFree = offerPrice === 0 || (!Number.isFinite(offerPrice) &&
+    /免費(?:入場|參加|參與)|費用全免|free admission|free entry/i.test(title + " " + description));
 
   const organizerName = cleanText(
     hkplOrganizer || jsonLd?.organizer?.name || sourceName,

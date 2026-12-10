@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover } from "../lib/event-import-page-extractor.js";
+import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover, parseExplicitOfferPrice } from "../lib/event-import-page-extractor.js";
 
 const html = `
 <!doctype html>
@@ -79,4 +79,11 @@ assert.equal(selectEventCover("https://user:pass@example.com/cover.jpg", base), 
 assert.equal(selectEventCover(["/common/images/fa-eye.svg", "/events/cover.webp"], base), "https://www.hkpl.gov.hk/events/cover.webp");
 assert.equal(selectEventCover([{url:"/favicon.ico"}, {contentUrl:"/events/cover.jpg"}], base), "https://www.hkpl.gov.hk/events/cover.jpg");
 assert.equal(selectEventCover({url:"/events/cover.png"}, base), "https://www.hkpl.gov.hk/events/cover.png");
+for (const missing of [null, undefined, "", "   ", false, [], {}, "-1", "free", "Infinity"]) {
+  assert.ok(Number.isNaN(parseExplicitOfferPrice(missing)), "Unknown offer must not be zero");
+}
+assert.equal(parseExplicitOfferPrice("0"), 0);
+assert.equal(parseExplicitOfferPrice(0), 0);
+assert.equal(parseExplicitOfferPrice("68.50"), 68.5);
+assert.equal(parseExplicitOfferPrice(120), 120);
 console.log("Event import extractor contract passed.");
