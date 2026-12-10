@@ -56,13 +56,20 @@ try {
   assert.ok(result.search>200);
   const order=await evaluate("document.querySelector('[data-editorial-placement=home_top]').compareDocumentPosition(document.querySelector('[data-discovery-home] nav')) & Node.DOCUMENT_POSITION_FOLLOWING");
   assert.ok(order,"Image-led hero must precede quick discovery categories");
+  for(const href of ["/today","/calendar","/events/map","/events?sen=true","/events?price=free"]){
+    assert.ok(await evaluate(`!!document.querySelector(\'[data-discovery-home] nav a[href="${href}"]\')`),"Missing home discovery shortcut: "+href);
+  }
   if(await evaluate("!!document.querySelector('[data-hero-next]')")){
     await evaluate("document.querySelector('[data-hero-next]').click()");
     await ready("document.querySelector('[data-hero-dot=\\\"1\\\"]')?.getAttribute('aria-current')==='true'");
     await evaluate("document.querySelector('[data-hero-prev]').click()");
     await ready("document.querySelector('[data-hero-dot=\\\"0\\\"]')?.getAttribute('aria-current')==='true'");
     assert.ok(await evaluate("document.querySelector('[data-hero-prev]').disabled"),"First slide must disable previous button");
-    console.log("PASS interactive hero next/previous",width);
+    await evaluate("document.querySelector('[data-hero-track]').focus();document.querySelector('[data-hero-track]').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));");
+    await ready("document.querySelector('[data-hero-next]').disabled");
+    await evaluate("document.querySelector('[data-hero-track]').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));");
+    await ready("document.querySelector('[data-hero-prev]').disabled");
+    console.log("PASS interactive hero next/previous and keyboard Home/End",width);
   }
   const credits=await evaluate(`(()=>Array.from(document.querySelectorAll('[data-ai-cover-label]')).map(label=>{const parent=label.parentElement;const img=parent.querySelector('img');const s=getComputedStyle(label);const a=label.getBoundingClientRect();const b=img.getBoundingClientRect();return {count:parent.querySelectorAll('[data-ai-cover-label]').length,font:s.fontSize,background:s.backgroundColor,backgroundImage:s.backgroundImage,position:s.position,padding:s.padding,border:s.borderWidth,inside:a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1};}))()`);
   assert.ok(credits.length>0,"AI credits required");

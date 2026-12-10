@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import {publicFirstRelease} from "@/lib/public-first-release";
 import Link from "next/link";
-import { Search, MapPin } from "lucide-react";
+import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, Heart, Building2 } from "lucide-react";
 import { uiText } from "@/lib/i18n/config";
 import type { Event } from "@/lib/types";
 import { getPublishedEvents } from "@/lib/supabase/events";
@@ -89,12 +89,15 @@ export default async function HomePage() {
   ];
 
   const categories = [
-    { label: p.freeEvents, href: "/events?price=free", icon: "🎁" },
-    { label: p.mallEvents, href: "/events?category=mall", icon: "🏬" },
-    { label: p.workshops, href: "/events?category=workshop", icon: "🎨" },
-    { label: p.senFriendly, href: "/events?sen=true", icon: "💛" },
-    { label: p.indoorEvents, href: "/events?indoor=true", icon: "🏠" },
-    { label: p.weekend, href: "/events?date=weekend", icon: "🌈" },
+    { label: uiText(locale,"今日","今日","Today"), href:"/today", icon:Clock3, tone:"bg-amber-50 text-amber-700" },
+    { label: p.weekend, href:"/events?date=weekend", icon:CalendarDays, tone:"bg-violet-50 text-violet-700" },
+    { label: p.freeEvents, href:"/events?price=free", icon:Gift, tone:"bg-emerald-50 text-emerald-700" },
+    { label: p.workshops, href:"/events?category=workshop", icon:Palette, tone:"bg-rose-50 text-rose-700" },
+    { label: uiText(locale,"活動日曆","活动日历","Calendar"), href:"/calendar", icon:CalendarDays, tone:"bg-indigo-50 text-indigo-700" },
+    { label: uiText(locale,"地點探索","地点探索","Explore map"), href:"/events/map", icon:MapPin, tone:"bg-sky-50 text-sky-700" },
+    { label: p.indoorEvents, href:"/events?indoor=true", icon:Trees, tone:"bg-lime-50 text-lime-800" },
+    { label: p.senFriendly, href:"/events?sen=true", icon:Heart, tone:"bg-pink-50 text-pink-700" },
+    { label: p.mallEvents, href:"/events?category=mall", icon:Building2, tone:"bg-orange-50 text-orange-800" },
   ];
 
   // Keep active Admin-managed inventory separate from editorial fallback.
@@ -146,10 +149,10 @@ export default async function HomePage() {
       </section>
       {/* Preserve approved live advertising and tracking. Empty inventory promotes real events, not a merchant sales pitch. */}
       {topBanners.length>0
-        ? <div data-commercial-placement="home_top"><PromotionSlot banners={topBanners} variant="horizontal" /></div>
+        ? <div data-commercial-placement="home_top"><PromotionSlot banners={topBanners} variant="horizontal" locale={locale} /></div>
         : <PublicEditorialPromotion events={events} banners={[]} locale={locale} placement="home_top" />}
-      <nav aria-label={uiText(locale,"快速探索","快速探索","Quick discovery")} className="mx-auto grid max-w-[var(--hkff-content-width)] grid-cols-3 gap-2 px-4 pb-4 sm:grid-cols-6 sm:px-6 lg:px-8">
-        {categories.map(item=><Link key={item.href} href={item.href} className="flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-2 text-center text-xs font-bold text-slate-700 transition hover:border-violet-200 hover:shadow-sm sm:text-sm"><span aria-hidden="true" className="text-2xl">{item.icon}</span>{item.label}</Link>)}
+      <nav aria-label={uiText(locale,"快速探索","快速探索","Quick discovery")} className="mx-auto grid max-w-[var(--hkff-content-width)] grid-cols-3 gap-2 px-4 pb-4 sm:grid-cols-5 sm:px-6 lg:grid-cols-9 lg:px-8">
+        {categories.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-2 text-center text-xs font-bold text-slate-700 transition hover:border-violet-200 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:text-sm"><span aria-hidden="true" className={"grid h-11 w-11 place-items-center rounded-xl "+tone}><Icon size={23}/></span>{label}</Link>)}
       </nav>
       {(featuredEvents.length > 0 || !publicFirstRelease) && <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -220,7 +223,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
+      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} locale={locale} />}
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
