@@ -1390,6 +1390,14 @@ export default function PublicEventsSearchClient({
     sortMode,
   ]);
 
+  function clearSenFilter() {
+    setSenOnly(false);
+    const url = new URL(window.location.href);
+    for (const key of ["sen", "is_sen", "is_sen_friendly"]) url.searchParams.delete(key);
+    if (url.searchParams.get("category") === "sen") url.searchParams.delete("category");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   function clearFilters() {
     setKeyword("");
     setDateFilter("all");
@@ -1530,7 +1538,7 @@ export default function PublicEventsSearchClient({
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" aria-pressed={priceFilter==="free"} onClick={()=>setPriceFilter(priceFilter==="free"?"all":"free")} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${priceFilter==="free"?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{priceFilterLabel(locale,"free")}</button>
             <button type="button" aria-pressed={indoorOnly} onClick={()=>setIndoorOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${indoorOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"室內活動","室内活动","Indoor")}</button>
-            <button data-sen-filter type="button" aria-pressed={senOnly} onClick={()=>setSenOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${senOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}</button>
+            <button data-sen-filter type="button" aria-pressed={senOnly} onClick={()=>{if(senOnly)clearSenFilter();else setSenOnly(true);}} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${senOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}</button>
             <Link href="/favorites" className="inline-flex min-h-10 items-center rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600">{m.savedCount(favoriteIds.length)}</Link>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -1572,7 +1580,7 @@ export default function PublicEventsSearchClient({
             <p className="mt-2 text-sm leading-6 text-slate-500">
               {senOnly ? uiText(locale,"可以取消 SEN 友善篩選，探索其他活動。未標示 SEN 友善不代表已確認適合個別需要。","可以取消 SEN 友善筛选，探索其他活动。未标示 SEN 友善不代表已确认适合个别需要。","Remove the SEN-friendly filter to explore other events. Unlabelled events are not verified as suitable for individual needs.") : m.emptyDesc}
             </p>
-            {senOnly && <button data-clear-sen type="button" onClick={()=>{setSenOnly(false);const url=new URL(window.location.href);for(const key of ["sen","is_sen","is_sen_friendly"])url.searchParams.delete(key);if(url.searchParams.get("category")==="sen")url.searchParams.delete("category");window.history.replaceState(null,"",url.pathname+url.search+url.hash);}} className="mt-4 mr-2 rounded-full border border-violet-300 px-5 py-3 text-sm font-semibold text-violet-800">{uiText(locale,"取消 SEN 篩選","取消 SEN 筛选","Remove SEN filter")}</button>}
+            {senOnly && <button data-clear-sen type="button" onClick={clearSenFilter} className="mt-4 mr-2 rounded-full border border-violet-300 px-5 py-3 text-sm font-semibold text-violet-800">{uiText(locale,"取消 SEN 篩選","取消 SEN 筛选","Remove SEN filter")}</button>}
             <button
               type="button"
               onClick={clearFilters}

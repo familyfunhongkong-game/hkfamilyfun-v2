@@ -125,6 +125,16 @@ try {
  await ready("document.querySelector('[data-sen-filter]').getAttribute('aria-pressed')==='false' && Number(document.querySelector('[data-public-result-count]').dataset.publicResultCount)>0");
  assert.equal(await evaluate("Number(document.querySelector('[data-public-result-count]').dataset.publicResultCount)"),resultBefore);
  console.log("PASS consumer-only search, SEN filter and clear-all restore results");
+ // CoverGate deliberately withholds links while images are being decoded.
+ // Check that the actual link reappears, not just the result counter.
+ await ready("!!document.querySelector('[data-event-cover-link]')");
+ await cmd("Page.navigate",{url:base+"/events?category=sen&is_sen_friendly=true"});
+ await ready("location.pathname==='/events' && new URLSearchParams(location.search).get('category')==='sen' && document.querySelector('[data-sen-filter]')?.getAttribute('aria-pressed')==='true'");
+ await evaluate("document.querySelector('[data-sen-filter]').click()");
+ await ready("document.querySelector('[data-sen-filter]').getAttribute('aria-pressed')==='false' && !new URLSearchParams(location.search).has('category') && !new URLSearchParams(location.search).has('is_sen_friendly') && !!document.querySelector('[data-event-cover-link]')");
+ await cmd("Page.reload");
+ await ready("document.readyState==='complete' && document.querySelector('[data-sen-filter]')?.getAttribute('aria-pressed')==='false' && Number(document.querySelector('[data-public-result-count]')?.dataset.publicResultCount)==="+resultBefore+" && !!document.querySelector('[data-event-cover-link]')");
+ console.log("PASS legacy SEN URL cleared; restored catalogue and real cover links after reload");
  await evaluate("document.querySelector('[data-event-cover-link]').scrollIntoView({block:'center',behavior:'instant'})");
  await sleep(300);
  const point=await evaluate(`(()=>{const link=document.querySelector('[data-event-cover-link]');const r=link.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;const hit=document.elementFromPoint(x,y);if(!hit||!link.contains(hit))throw Error("image link covered by "+hit?.outerHTML?.slice(0,300)+" at "+x+","+y);return {x,y}})()`);
