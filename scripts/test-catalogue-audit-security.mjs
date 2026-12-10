@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { programmeKey } from "./catalogue-programme-key.mjs";
 
 const source = await readFile(new URL("./audit-live-catalogue.mjs", import.meta.url), "utf8");
 const start = source.indexOf("const request = async (path) => {");
@@ -21,3 +22,12 @@ assert.ok(outcomes.slice(0, -1).every(result => result.status === "rejected"));
 assert.equal(outcomes.at(-1).status, "fulfilled");
 assert.equal(calls.length, 2, "blocked destinations must never reach fetch");
 console.log("Catalogue request isolation and URL policy regression passed");
+
+const common = { organizer_name: "康樂及文化事務署", source_url: "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html" };
+const showA = { ...common, title_tc: "冬日開懷集｜玩轉太空泡泡Show（香港大會堂）" };
+const showB = { ...common, title_tc: "冬日開懷集｜玩轉太空泡泡Show（大埔）" };
+assert.equal(programmeKey(showA), programmeKey(showB));
+assert.notEqual(programmeKey(showA), programmeKey({ ...common, title_tc: "冬日開懷集｜親子泡泡體驗工作坊" }));
+assert.notEqual(programmeKey(showA), programmeKey({ ...showB, source_url: "https://example.org/other-event" }));
+assert.notEqual(programmeKey(showA), programmeKey({ ...showB, organizer_name: "Other organizer" }));
+console.log("Verified touring show grouping; distinct workshop and unrelated source remain separate");

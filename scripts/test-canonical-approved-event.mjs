@@ -6,9 +6,14 @@ import { join } from "node:path";
 
 // Read-only verification of the exact newly reviewed public event.
 // No session, login, payment, or deployment bypass.
-const id="540b9ed3-427a-42e7-8153-5e44cd63f7f7";
 const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Hong_Kong"}).format(new Date());
-if(today>"2027-01-05"){console.log("Christmas event review window ended; skip targeted browser check.");process.exit(0);}
+const targets=[
+ {id:"540b9ed3-427a-42e7-8153-5e44cd63f7f7",end:"2027-01-05",cover:"central-christmas-town.webp",title:/聖誕小鎮|圣诞小镇|Christmas Town/i},
+ {id:"581bb912-ef4f-4984-a35e-e624869db922",end:"2027-04-30",cover:"library-chinese-poetry.webp",title:/詩詞|诗词|Chinese Poetry/i},
+ {id:"d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",end:"2027-04-30",cover:"library-chinese-poetry.webp",title:/詩詞|诗词|Chinese Poetry/i},
+ {id:"4c9e904e-a31d-4cd1-9728-0b077141d331",end:"2027-04-30",cover:"library-chinese-poetry.webp",title:/詩詞|诗词|Chinese Poetry/i},
+].filter(target=>today<=target.end);
+if(!targets.length){console.log("Reviewed event windows ended; skip targeted browser check.");process.exit(0);}
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();
 assert.ok(browser,"Chrome required");
 const profile=await mkdtemp(join(tmpdir(),"hkff-canonical-event-"));
@@ -40,15 +45,17 @@ try{
  const ev=async expression=>{const r=await cmd("Runtime.evaluate",{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
  await cmd("Page.enable");await cmd("Runtime.enable");
  await cmd("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
+ for(const {id,cover,title} of targets){
  await cmd("Page.navigate",{url:"https://www.hkfamilyfun.com/events/"+id});
  let evidence;
  for(let i=0;i<120;i++){
-  try{evidence=await ev(`(()=>{const root=document.querySelector('[data-event-detail]');const img=root?.querySelector('img[src*="central-christmas-town.webp"]');const label=root?.querySelector('[data-ai-cover-label]');return {path:location.pathname,title:root?.querySelector('h1')?.textContent||"",width:img?.naturalWidth||0,label:label?.textContent||"",scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};})()`);if(evidence?.width>0&&evidence?.title&&evidence?.label)break;}catch{}await sleep(250);
+  try{evidence=await ev(`(()=>{const root=document.querySelector('[data-event-detail]');const img=root?.querySelector('img[src*="${cover}"]');const label=root?.querySelector('[data-ai-cover-label]');return {path:location.pathname,title:root?.querySelector('h1')?.textContent||"",width:img?.naturalWidth||0,label:label?.textContent||"",scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};})()`);if(evidence?.path==="/events/"+id&&evidence?.width>0&&evidence?.title&&evidence?.label)break;}catch{}await sleep(250);
  }
  assert.equal(evidence?.path,"/events/"+id);
- assert.match(evidence?.title||"",/聖誕小鎮|圣诞小镇|Christmas Town/i);
+ assert.match(evidence?.title||"",title);
  assert.ok(evidence?.width>0,"Actual decoded cover required");
  assert.match(evidence?.label||"",/AI/i);
  assert.ok(evidence.scroll<=evidence.viewport+2,"Mobile page must not overflow");
- console.log("PASS canonical Christmas Town actual browser rendering",JSON.stringify(evidence));
+ console.log("PASS canonical reviewed event actual browser rendering",JSON.stringify(evidence));
+ }
 }finally{ws?.close();chrome.kill();await sleep(250);await rm(profile,{recursive:true,force:true}).catch(()=>{});}

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
+import { programmeKey } from "./catalogue-programme-key.mjs";
 
 const origin = new URL(process.env.HKFF_AUDIT_ORIGIN ?? "https://www.hkfamilyfun.com");
 const threshold = 100;
@@ -104,7 +105,7 @@ for (const event of catalogue.events) {
     const url = new URL(event.cover_image_url, origin);
     key = url.origin + url.pathname;
   } catch { continue; }
-  const programme = JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)]);
+  const programme = programmeKey(event);
   const group = coverGroups.get(key) ?? [];
   group.push({ id: event.id, programme });
   coverGroups.set(key, group);
@@ -121,7 +122,7 @@ const eventsById = new Map(catalogue.events.map(event => [event.id, event]));
 for (const result of results) {
   if (!result.coverHash) continue;
   const event = eventsById.get(result.id);
-  const programme = JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)]);
+  const programme = programmeKey(event);
   const group = hashGroups.get(result.coverHash) ?? [];
   group.push({ id: result.id, programme });
   hashGroups.set(result.coverHash, group);
@@ -137,7 +138,7 @@ const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
-  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)])
+  programmeKey(event)
 )).size;
 const eligibleIds = new Set(eligible.map(({ id }) => id));
 const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
