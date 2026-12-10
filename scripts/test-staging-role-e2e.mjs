@@ -144,6 +144,8 @@ try{
   // Check and click atomically after the new document is ready; do not suppress a missing button.
   await wait("(()=>{const button=document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button');if(!button||button.disabled)return false;button.click();return true;})()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
+ const removedBookmark=ok(await member.c.from("user_saved_events").select("event_id").eq("event_id",eventId),"removed event persistence");
+ assert.equal(removedBookmark.length,0,"removed bookmark must be absent in database");
  pass("member browser login, add, reload persistence, isolation, remove");
  // Community real browser member -> pending -> Admin browser moderation -> anonymous.
  await go("/community");
