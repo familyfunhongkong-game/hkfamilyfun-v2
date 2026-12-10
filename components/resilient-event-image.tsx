@@ -31,6 +31,12 @@ export default function ResilientEventImage({
     : publicCover?.locale === "zh-Hans"
       ? "AI 示意图，非活动实景。"
       : "AI 示意圖，非活動實景。";
+  // Keep the visual disclosure short while retaining the full accessible explanation.
+  const aiLabel = publicCover?.locale === "en"
+    ? "AI Illustration"
+    : publicCover?.locale === "zh-Hans"
+      ? "AI示意图"
+      : "AI示意圖";
   const [failedSrc, setFailedSrc] = useState("");
 
   const imageFailed = !normalizedSrc || failedSrc === normalizedSrc;
@@ -56,7 +62,7 @@ export default function ResilientEventImage({
         style={style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
-      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure}>{aiDisclosure}</span>}
+      {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure} aria-label={aiDisclosure}>{aiLabel}</span>}
     </div>
   );
 }
