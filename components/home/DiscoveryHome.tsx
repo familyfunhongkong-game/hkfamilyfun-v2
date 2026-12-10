@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, ChevronRight, ArrowUpRight, Sparkles, Heart } from "lucide-react";
+import { activityIdentity, groupActivities } from "@/lib/events/activity-identity";
 import type { Event } from "@/lib/types";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
 import type { PublicPromotionBanner } from "@/lib/content/public";
@@ -38,13 +39,14 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const byId=new Map(eligible.map(e=>[e.id,e]));
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
  const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
- const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
+ const identity=(e:Event)=>activityIdentity(e.id,e.title,e.organizer,e.venue||e.address);
+ const unique=(items:Event[])=>groupActivities(items,identity).map(group=>group[0]);
  const curated=unique([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible]).slice(0,5);
  const lead=curated[0];
  const heroEvents=curated.slice(0,3);
- const mid=unique(approved(middle)).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,2);
- const displayedIds=new Set([...curated,...mid].map(e=>e.id));
- const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!displayedIds.has(e.id)).slice(0,8);
+ const mid=unique(approved(middle)).filter(e=>!curated.some(c=>identity(c)===identity(e))).slice(0,2);
+ const displayedIds=new Set([...curated,...mid].map(identity));
+ const latest=unique([...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date))).filter(e=>!displayedIds.has(identity(e))).slice(0,8);
  const links=[
  {href:"/today",label:tr("今日","今日","Today"),icon:Clock3,tone:"bg-amber-50 text-amber-700"},
  {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-[var(--hkff-primary)]"},
