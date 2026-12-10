@@ -7,23 +7,23 @@ import ResilientEventImage from "@/components/resilient-event-image";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 import {isCoverCandidate} from "@/lib/events/cover-gate";
 
-const SEASONAL=["697e3aba-a507-4c2a-bd8f-5d7dd8feba41","e6a7ad2a-0920-4048-bc42-397749ff8956","ef678194-4882-419f-be81-bd1ffee5d438"];
+const SEASONAL=["540b9ed3-427a-42e7-8153-5e44cd63f7f7","697e3aba-a507-4c2a-bd8f-5d7dd8feba41","e6a7ad2a-0920-4048-bc42-397749ff8956","ef678194-4882-419f-be81-bd1ffee5d438"];
 function usableCover(e:Event){return isCoverCandidate(e.image);}
 function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
  const href="/events/"+event.id;
  const dates=event.date===event.endDate||!event.endDate?event.date:event.date+" – "+event.endDate;
- return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white">
+ return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="group min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md">
   <Link href={href} className="block">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-    <ResilientEventImage src={event.image} alt={event.title} className="h-full w-full object-cover" compactFallback/>
+    <ResilientEventImage src={event.image} alt={event.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" compactFallback/>
    </div>
    <div className="min-w-0 p-3 sm:p-4">
-    <p className="text-xs font-semibold text-[var(--hkff-primary)]">{event.category}</p>
+    <p className="inline-block rounded-md bg-violet-50 px-2 py-1 text-xs font-bold text-[var(--hkff-primary)]">{event.category}</p>
     <h3 className="mt-1 line-clamp-2 break-words text-sm font-bold leading-5 text-slate-950 sm:text-base">{event.title}</h3>
     <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{dates}</span></p>
     <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="truncate">{event.district}</span></p>
-    <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">{event.price||(event.priceType==="free"?tr("免費","免费","Free"):tr("收費詳情見官網","收费详情见官网","See official pricing"))}</p>
+    <p className={"mt-3 line-clamp-2 text-sm font-extrabold "+(event.priceType==="free"?"text-emerald-700":"text-slate-900")}>{event.price||(event.priceType==="free"?tr("免費","免费","Free"):tr("收費詳情見官網","收费详情见官网","See official pricing"))}</p>
    </div>
   </Link>
  </article></PublicCoverGate>
@@ -54,39 +54,45 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  {href:"/events?indoor=true",label:tr("室內活動","室内活动","Indoor"),icon:Trees,tone:"bg-lime-50 text-lime-800"},
  {href:"/events?sen=true",label:tr("SEN 友善","SEN 友善","SEN friendly"),icon:Heart,tone:"bg-pink-50 text-pink-700"}
  ];
- return <main data-discovery-home className="w-full min-w-0 bg-white text-slate-950">
-  <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 pt-5 sm:px-6 lg:px-8">
+ return <main data-discovery-home className="w-full min-w-0 bg-[#faf9fc] text-slate-950">
+  <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-4 pt-6 sm:px-6 sm:pt-9 lg:px-8">
    <p className="flex items-center gap-1 text-xs font-semibold text-[var(--hkff-primary)]"><MapPin size={14}/>{tr("香港 · 親子好去處","香港 · 亲子好去处","Hong Kong · Family outings")}</p>
-   <h1 className="mt-2 text-[28px] font-extrabold leading-tight tracking-tight sm:text-4xl">{tr("今日同小朋友去邊度？","今天和孩子去哪里？","Find your next family adventure")}</h1>
-   <p className="mt-1.5 text-sm leading-6 text-slate-600">{tr("發掘適合一家大細的精彩活動。","发现适合全家的精彩活动。","Discover things to do together.")}</p>
-   <form action="/events" method="get" className="mt-4 flex min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-white p-2 shadow-sm focus-within:border-violet-600">
+   <h1 className="mt-2 text-[30px] font-extrabold leading-tight tracking-tight sm:text-5xl">{tr("今日同小朋友去邊度？","今天和孩子去哪里？","Find your next family adventure")}</h1>
+   <p className="mt-1.5 text-sm leading-6 text-slate-600">{tr("由免費好去處到週末工作坊，按興趣、日期及地區探索香港親子活動。","从免费好去处到周末工作坊，按兴趣、日期及地区探索香港亲子活动。","Find free outings, weekend workshops and family events by interest, date and district.")}</p>
+   <form action="/events" method="get" className="mt-5 flex min-w-0 items-center gap-2 rounded-2xl border border-violet-200 bg-white p-2 shadow-md focus-within:border-violet-600">
     <Search className="ml-2 shrink-0 text-slate-500" size={20}/>
     <input name="q" aria-label={tr("搜尋活動","搜索活动","Search events")} placeholder={tr("搜尋活動、地點或興趣","搜索活动、地点或兴趣","Search events, places or interests")} className="min-w-0 flex-1 bg-transparent px-1 text-base outline-none"/>
-    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-[var(--hkff-primary)] px-4 text-sm font-bold text-white">{tr("搜尋","搜索","Search")}</button>
+    <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-[var(--hkff-primary)] px-4 text-sm font-bold text-white sm:px-8">{tr("搜尋","搜索","Search")}</button>
    </form>
-   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="mt-5 grid grid-cols-4 gap-x-1 gap-y-3 sm:grid-cols-7">
-    {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-lg text-center text-[10px] font-semibold sm:text-xs text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"><span className={"grid h-10 w-10 place-items-center rounded-xl sm:h-12 sm:w-12 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
-   </nav>
+
   </section>
-  {christmasSeason&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><div className="relative overflow-hidden rounded-[var(--hkff-hero-radius)] bg-gradient-to-br from-[#24163D] via-[#6D28D9] to-[#BE185D] p-5 text-white sm:p-8"><span aria-hidden="true" className="pointer-events-none absolute right-5 top-4 text-5xl opacity-20 sm:text-8xl">❄</span><p className="text-sm font-bold text-amber-200">{tr("節日探索","节日探索","Seasonal discovery")}</p><h2 className="relative mt-2 text-2xl font-extrabold sm:text-4xl">{tr("聖誕親子好去處","圣诞亲子好去处","Christmas family outings")}</h2><p className="relative mt-2 text-sm text-white/90">{tr("發掘已公開的節日活動，計劃家庭時光。","发现已公开的节日活动，计划家庭时光。","Explore published seasonal events and plan family time.")}</p><Link href={"/events?q="+encodeURIComponent(tr("聖誕","圣诞","Christmas"))} className="relative mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[var(--hkff-deep)]">{tr("搜尋聖誕活動","搜索圣诞活动","Find Christmas events")}<ArrowUpRight size={16}/></Link></div></section>}
   {!eligible.length&&<section role="status" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{tr("暫未有符合首頁展示條件的活動，請查看活動搜尋頁。","暂未有符合首页展示条件的活动，请查看活动搜索页。","No events currently meet homepage display criteria. Please check the event search page.")}</p></section>}
   {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
    <div tabIndex={0} aria-label={tr("精選推廣，可左右捲動","精选推广，可左右滚动","Featured promotions, scroll horizontally")} className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-   {heroEvents.map((lead)=><div key={lead.id} className="w-full min-w-0 shrink-0 snap-start"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 grid-cols-2 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white">
-    <div className="relative min-h-[180px] overflow-hidden sm:min-h-64"><ResilientEventImage src={lead.image} alt={lead.title} loading="eager" fetchPriority="high" className="h-full w-full object-cover"/></div>
-    <div className="flex min-w-0 flex-col justify-center p-3 sm:p-8">
+   {heroEvents.map((lead,index)=><div key={lead.id} className="w-[92%] min-w-0 shrink-0 snap-start sm:w-full"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white shadow-sm sm:grid-cols-[1.4fr_1fr]">
+    <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:min-h-[300px] lg:min-h-[350px]"><ResilientEventImage src={lead.image} alt={lead.title} loading={index===0?"eager":"lazy"} fetchPriority={index===0?"high":"auto"} className="h-full w-full object-cover"/></div>
+    <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
-     <h2 className="mt-2 text-base font-extrabold leading-snug sm:text-3xl">{lead.title}</h2>
-     <p className="mt-2 line-clamp-2 text-xs leading-5 text-white/80 sm:text-sm">{lead.shortDescription}</p>
-     <span className="mt-3 inline-flex self-start items-center gap-1 rounded-full bg-white px-3 py-2 text-xs sm:text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
+     <h2 className="mt-2 text-xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">{lead.title}</h2>
+     <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/90">{lead.shortDescription}</p>
+     <span className="mt-4 inline-flex min-h-11 self-start items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
    </Link></PublicCoverGate></div>)}
    </div>
    {heroEvents.length>1&&<p className="mt-1 text-center text-xs text-slate-500">{tr("左右滑動查看更多精選推廣","左右滑动查看更多精选推广","Swipe or scroll for more featured promotions")}</p>}
   </section>}
+  <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-7 sm:px-6 lg:px-8">
+   <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+    <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{tr("按興趣探索","按兴趣探索","Explore by interest")}</h2>
+    {christmasSeason&&<Link href={"/events?q="+encodeURIComponent(tr("聖誕","圣诞","Christmas"))} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-rose-50 px-4 text-sm font-bold text-rose-800">{tr("聖誕專區","圣诞专区","Christmas")}<ChevronRight size={16}/></Link>}
+   </div>
+   <nav aria-label={tr("快速探索","快速探索","Quick discovery")} className="grid grid-cols-4 gap-2 sm:grid-cols-7 sm:gap-3">
+    {links.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-2 text-center text-[11px] font-bold text-slate-700 transition hover:border-violet-200 hover:shadow-sm sm:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"><span className={"grid h-11 w-11 place-items-center rounded-xl sm:h-14 sm:w-14 "+tone}><Icon size={23}/></span><span>{label}</span></Link>)}
+   </nav>
+  </section>
   {curated.length>heroEvents.length&&<section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-6 sm:px-6 lg:px-8">
     <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold">{tr("精選活動","精选活动","Handpicked events")}</h2><Link href="/events" className="flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--hkff-primary)]">{tr("查看全部","查看全部","View all")}<ChevronRight size={16}/></Link></div>
-    <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+    <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-2">
     {curated.slice(heroEvents.length).map(e=><div key={e.id} className="w-[76%] min-w-0 max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none"><HomeCard event={e} locale={locale}/></div>)}
     </div>
   </section>}
