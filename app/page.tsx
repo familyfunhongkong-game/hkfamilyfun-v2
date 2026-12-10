@@ -97,6 +97,9 @@ export default async function HomePage() {
     { label: p.weekend, href: "/events?date=weekend", icon: "🌈" },
   ];
 
+  // Keep active Admin-managed inventory separate from editorial fallback.
+  const topBanners = homeTopBanners;
+
   const labels =
     locale === "en"
       ? {
@@ -142,8 +145,8 @@ export default async function HomePage() {
         </form>
       </section>
       {/* Preserve approved live advertising and tracking. Empty inventory promotes real events, not a merchant sales pitch. */}
-      {homeTopBanners.length>0
-        ? <div data-commercial-placement="home_top"><PromotionSlot banners={homeTopBanners} variant="horizontal" /></div>
+      {topBanners.length>0
+        ? <div data-commercial-placement="home_top"><PromotionSlot banners={topBanners} variant="horizontal" /></div>
         : <PublicEditorialPromotion events={events} banners={[]} locale={locale} placement="home_top" />}
       <nav aria-label={uiText(locale,"快速探索","快速探索","Quick discovery")} className="mx-auto grid max-w-[var(--hkff-content-width)] grid-cols-3 gap-2 px-4 pb-4 sm:grid-cols-6 sm:px-6 lg:px-8">
         {categories.map(item=><Link key={item.href} href={item.href} className="flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-2 text-center text-xs font-bold text-slate-700 transition hover:border-violet-200 hover:shadow-sm sm:text-sm"><span aria-hidden="true" className="text-2xl">{item.icon}</span>{item.label}</Link>)}
