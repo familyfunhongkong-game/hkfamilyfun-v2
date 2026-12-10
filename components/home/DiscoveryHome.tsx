@@ -5,6 +5,7 @@ import { uiText, type AppLocale } from "@/lib/i18n/config";
 import type { PublicPromotionBanner } from "@/lib/content/public";
 import ResilientEventImage from "@/components/resilient-event-image";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
+import DiscoveryHeroCarousel from "@/components/home/DiscoveryHeroCarousel";
 import {isCoverCandidate} from "@/lib/events/cover-gate";
 
 const SEASONAL=["540b9ed3-427a-42e7-8153-5e44cd63f7f7","697e3aba-a507-4c2a-bd8f-5d7dd8feba41","e6a7ad2a-0920-4048-bc42-397749ff8956","ef678194-4882-419f-be81-bd1ffee5d438"];
@@ -68,7 +69,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
   </section>
   {!eligible.length&&<section role="status" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{tr("暫未有符合首頁展示條件的活動，請查看活動搜尋頁。","暂未有符合首页展示条件的活动，请查看活动搜索页。","No events currently meet homepage display criteria. Please check the event search page.")}</p></section>}
   {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
-   <div tabIndex={0} aria-label={tr("精選推廣，可左右捲動","精选推广，可左右滚动","Featured promotions, scroll horizontally")} className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+   <DiscoveryHeroCarousel label={tr("精選推廣，可左右捲動","精选推广，可左右滚动","Featured promotions, scroll horizontally")} previous={tr("上一張","上一张","Previous promotion")} next={tr("下一張","下一张","Next promotion")} slideLabel={tr("推介","推荐","Promotion")}>
    {heroEvents.map((lead,index)=><div key={lead.id} className="w-[92%] min-w-0 shrink-0 snap-start sm:w-full"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white shadow-sm sm:grid-cols-[1.4fr_1fr]">
     <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:min-h-[300px] lg:min-h-[350px]"><ResilientEventImage src={lead.image} alt={lead.title} loading={index===0?"eager":"lazy"} fetchPriority={index===0?"high":"auto"} className="h-full w-full object-cover"/></div>
     <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10">
@@ -78,8 +79,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
      <span className="mt-4 inline-flex min-h-11 self-start items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
    </Link></PublicCoverGate></div>)}
-   </div>
-   {heroEvents.length>1&&<p className="mt-1 text-center text-xs text-slate-500">{tr("左右滑動查看更多精選推廣","左右滑动查看更多精选推广","Swipe or scroll for more featured promotions")}</p>}
+   </DiscoveryHeroCarousel>
   </section>}
   <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-7 sm:px-6 lg:px-8">
    <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
