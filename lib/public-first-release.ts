@@ -50,6 +50,8 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/science-bat-ecology.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-bird-feathers.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-snail-observation.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-fossil-making.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/kfbg-owl-totem-pencil.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/kfbg-forest-tales-movement.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {

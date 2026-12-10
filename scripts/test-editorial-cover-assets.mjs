@@ -36,7 +36,11 @@ const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidat
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.
 const centralChristmasCover = "/images/ai-event-covers/central-christmas-town.webp";
-const paths=[...new Set([centralChristmasCover,...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const kfbgBatch=JSON.parse(await readFile("assets/editorial-cover-source/kfbg-cover-batch-20261211.json","utf8"));
+assert.equal(kfbgBatch.length,2);
+assert.equal(new Set(kfbgBatch.map(a=>a.sha256)).size,2);
+const kfbgByPath=new Map(kfbgBatch.map(a=>["/images/ai-event-covers/"+a.filename,a]));
+const paths=[...new Set([centralChristmasCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -59,6 +63,14 @@ for(const path of paths){
    assert.equal(m.width,library.width,path);
    assert.equal(m.height,library.height,path);
    assert.deepEqual(buf,await readFile("public"+path),path);
+ } else if (kfbgByPath.has(path)) {
+   const entry=kfbgByPath.get(path);
+   assert.equal(buf.length,entry.bytes,path+" byte length");
+   assert.equal(createHash("sha256").update(buf).digest("hex"),entry.sha256,path+" SHA256");
+   assert.deepEqual(buf,await readFile("public"+path),path+" served bytes");
+   assert.equal(m.format,"webp",path);
+   assert.equal(m.width,entry.width,path);
+   assert.equal(m.height,entry.height,path);
  } else if (path === centralChristmasCover) {
    assert.deepEqual(buf, await readFile("public" + path), path);
    assert.equal(m.format, "webp", path);
