@@ -30,8 +30,14 @@ jobs:
             printf '%s ' "$route"
             curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
           done
+      - name: Anonymous browser verification of reviewed event
+        run: node scripts/test-canonical-approved-event.mjs
       - name: Actual canonical catalogue release gate
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
           HKFF_EXPECTED_BUILD_SHA: 1f702564099a6d06adfd48889fb94df74af21b0b
-        run: node scripts/audit-live-catalogue.mjs
+        shell: bash
+        run: |
+          ids=()
+          if [[ "$(TZ=Asia/Hong_Kong date +%F)" < 2027-01-06 ]]; then ids+=(540b9ed3-427a-42e7-8153-5e44cd63f7f7); fi
+          node scripts/audit-live-catalogue.mjs "${ids[@]}"
