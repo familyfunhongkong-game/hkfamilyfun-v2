@@ -23,6 +23,7 @@ import {
   formatEventCategory,
   normalizeEventTags,
 } from "@/lib/events/display-normalization";
+import { activityIdentity, groupActivities } from "@/lib/events/activity-identity";
 import type { EventRecord } from "@/lib/events/public-event-records";
 import { displayTag, tagTone } from "@/lib/events/tag-tone";
 
@@ -801,23 +802,8 @@ function StatCard({
 }
 
 
-// Group only matching activity titles, organizers and venues; never use a shared
-// cover image as identity. Keep every matching session and its original link.
 function groupEventCards(records: EventRecord[]): EventRecord[][] {
-  const normalize = (value: unknown) => safeText(value).normalize("NFKC").toLowerCase().replace(/\s+/g, "");
-  const groups = new Map<string, EventRecord[]>();
-  for (const event of records) {
-    const title = normalize(event.title_tc || event.title || event.title_en);
-    const organizer = normalize(event.organizer_name || event.merchant_name);
-    const venue = normalize(event.venue_name_tc || event.venue_name || event.address);
-    const key = title && organizer && venue
-      ? JSON.stringify([title, organizer, venue])
-      : event.id;
-    const group = groups.get(key) || [];
-    if (!group.some(session => session.id === event.id)) group.push(event);
-    groups.set(key, group);
-  }
-  return [...groups.values()];
+  return groupActivities(records, event => activityIdentity(event.id, event.title_tc || event.title || event.title_en, event.organizer_name || event.merchant_name, event.venue_name_tc || event.venue_name || event.address));
 }
 
 function EventCard({
