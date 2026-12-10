@@ -340,13 +340,12 @@ function SiteFooter({ m, locale }: { m: ReturnType<typeof getMessages>; locale: 
                 : "平台營運方：Peyto Dev Hub Limited"}
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link href="/about" className="hover:text-purple-700">{m.about}</Link>
             <Link href="/contact" className="hover:text-purple-700">{m.contact}</Link>
             <Link href="/report" className="hover:text-purple-700">{m.report}</Link>
             <Link href="/terms" className="hover:text-purple-700">{m.terms}</Link>
             <Link href="/privacy" className="hover:text-purple-700">{m.privacy}</Link>
-            <Link href="/cookies" className="hover:text-purple-700">{locale === "en" ? "Cookies Policy" : locale === "zh-Hans" ? "Cookies 政策" : "Cookies 政策"}</Link>
             <CookieSettingsButton locale={locale} />
             <Link href="/disclaimer" className="hover:text-purple-700">{m.disclaimer}</Link>
             <Link href="/merchant-terms" className="hover:text-purple-700">{m.merchantTerms}</Link>
