@@ -204,6 +204,42 @@ for (const signal of [
   }
 }
 
+
+// Regression coverage for activity grouping, executed from the actual TS module.
+const { default: ts } = await import("typescript");
+const identitySource = await readFile("lib/events/activity-identity.ts", "utf8");
+const compiled = ts.transpileModule(identitySource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { activityIdentity, groupActivities } = await import("data:text/javascript;base64," + Buffer.from(compiled).toString("base64"));
+const fixtures = [
+  { id: "1", title: "親子工作坊", organizer: "A", venue: "Hall", date: "2026-12-19" },
+  { id: "2", title: "親子工作坊", organizer: "A", venue: "Hall", date: "2026-12-20" },
+  { id: "3", title: "親子工作坊", organizer: "A", venue: "Other Hall", date: "2026-12-20" },
+  { id: "4", title: "親子工作坊", organizer: "B", venue: "Hall", date: "2026-12-20" },
+  { id: "5", title: "親子工作坊", organizer: "A", venue: "待定", date: "2026-12-20" },
+  { id: "6", title: "親子工作坊", organizer: "A", venue: "待定", date: "2026-12-21" },
+];
+const identity = e => activityIdentity(e.id, e.title, e.organizer, e.venue);
+const groups = groupActivities([...fixtures, fixtures[0]], identity);
+if (groups.length !== 5 || groups[0].length !== 2 || groups.flat().length !== 6) {
+  console.error("[event-card] activity grouping lost sessions or merged distinct venues/organizers");
+  failed = true;
+}
+const dateGroups = groupActivities(fixtures.filter(e => e.date === "2026-12-20"), identity);
+if (dateGroups.length !== 4 || dateGroups.flat().some(e => e.id === "1")) {
+  console.error("[event-card] activity grouping must preserve date-filter results");
+  failed = true;
+}
+for (const [file, signal] of [
+  ["components/events/PublicEventsSearchClient.tsx", "groupEventCards(filteredEvents)"],
+  ["components/home/DiscoveryHome.tsx", "groupActivities(items,identity)"],
+  ["app/calendar/page.tsx", "groupActivities(monthEvents, identity)"],
+]) {
+  if (!(await readFile(file, "utf8")).includes(signal)) {
+    console.error("[event-card] missing grouping on " + file);
+    failed = true;
+  }
+}
+
 if (failed) process.exit(1);
 
 console.log(
