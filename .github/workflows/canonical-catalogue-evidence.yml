@@ -34,6 +34,8 @@ jobs:
         run: node scripts/check-public-discovery-release.mjs 714e5f89248fcdd35ff317f83dea9157536df36d
       - name: Official Family Fun icon and live manifest verification
         run: node scripts/check-canonical-brand-icons.mjs
+      - name: Verify actual Family Fun brand icon bytes and public metadata
+        run: node scripts/check-canonical-brand-icons.mjs
       - name: Anonymous browser verification of reviewed event
         if: ${{ !cancelled() }}
         run: node scripts/test-canonical-approved-event.mjs
