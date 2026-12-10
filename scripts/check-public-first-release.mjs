@@ -17,3 +17,5 @@ assert.ok(sql.includes("updated_at="));
 assert.ok(sql.includes("hidden_pending_confirmation"));
 assert.ok((await readFile("public/images/verified-event-placeholder.svg","utf8")).includes("Not an official event photo"));
 console.log("PASS: Public First route/method allowlist, 15 revision-pinned rows, generic cover");
+
+await import("./check-brand-app-icons.mjs");
