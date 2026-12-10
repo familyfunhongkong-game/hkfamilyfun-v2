@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// Read-only verification of the exact newly reviewed public event.
+// No session, login, payment, or deployment bypass.
+const id="540b9ed3-427a-42e7-8153-5e44cd63f7f7";
+const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Hong_Kong"}).format(new Date());
+if(today>"2027-01-05"){console.log("Christmas event review window ended; skip targeted browser check.");process.exit(0);}
+const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();
+assert.ok(browser,"Chrome required");
+const profile=await mkdtemp(join(tmpdir(),"hkff-canonical-event-"));
+const chrome=spawn(browser,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let ws;
+try{
+ let port;for(let i=0;i<80;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
+ assert.ok(port,"Chrome debugging port");
+ const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+ ws=new WebSocket(tabs.find(t=>t.type==="page").webSocketDebuggerUrl);
+ await new Promise((resolve,reject)=>{ws.addEventListener("open",resolve,{once:true});ws.addEventListener("error",reject,{once:true});});
+ let seq=0;const pending=new Map();
+ ws.addEventListener("message",e=>{const m=JSON.parse(e.data);const f=pending.get(m.id);if(!f)return;pending.delete(m.id);m.error?f.reject(Error(JSON.stringify(m.error))):f.resolve(m.result);});
+ const cmd=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+ const ev=async expression=>{const r=await cmd("Runtime.evaluate",{expression,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+ await cmd("Page.enable");await cmd("Runtime.enable");
+ await cmd("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
+ await cmd("Page.navigate",{url:"https://www.hkfamilyfun.com/events/"+id});
+ let evidence;
+ for(let i=0;i<120;i++){
+  try{evidence=await ev(`(()=>{const root=document.querySelector('[data-event-detail]');const img=root?.querySelector('img[src*="central-christmas-town.webp"]');const label=root?.querySelector('[data-ai-cover-label]');return {path:location.pathname,title:root?.querySelector('h1')?.textContent||"",width:img?.naturalWidth||0,label:label?.textContent||"",scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};})()`);if(evidence?.width>0&&evidence?.title&&evidence?.label)break;}catch{}await sleep(250);
+ }
+ assert.equal(evidence?.path,"/events/"+id);
+ assert.match(evidence?.title||"",/聖誕小鎮|圣诞小镇|Christmas Town/i);
+ assert.ok(evidence?.width>0,"Actual decoded cover required");
+ assert.match(evidence?.label||"",/AI/i);
+ assert.ok(evidence.scroll<=evidence.viewport+2,"Mobile page must not overflow");
+ console.log("PASS canonical Christmas Town actual browser rendering",JSON.stringify(evidence));
+}finally{ws?.close();chrome.kill();await sleep(250);await rm(profile,{recursive:true,force:true}).catch(()=>{});}
