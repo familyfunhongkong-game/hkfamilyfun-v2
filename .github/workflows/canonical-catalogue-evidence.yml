@@ -33,6 +33,7 @@ jobs:
       - name: Anonymous browser verification of reviewed event
         run: node scripts/test-canonical-approved-event.mjs
       - name: Actual canonical catalogue release gate
+        if: ${{ !cancelled() }}
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
           HKFF_EXPECTED_BUILD_SHA: 1f702564099a6d06adfd48889fb94df74af21b0b

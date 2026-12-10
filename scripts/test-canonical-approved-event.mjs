@@ -12,13 +12,27 @@ if(today>"2027-01-05"){console.log("Christmas event review window ended; skip ta
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();
 assert.ok(browser,"Chrome required");
 const profile=await mkdtemp(join(tmpdir(),"hkff-canonical-event-"));
-const chrome=spawn(browser,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+const chrome=spawn(browser,["--headless=new","--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:["ignore","ignore","pipe"]});
+let chromeDiagnostics="";
+chrome.stderr?.on("data",chunk=>{chromeDiagnostics=(chromeDiagnostics+String(chunk)).slice(-4000);});
+let launchError;
+chrome.on("error",err=>{launchError=err;});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let ws;
 try{
- let port;for(let i=0;i<80;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port,"Chrome debugging port");
- const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
- ws=new WebSocket(tabs.find(t=>t.type==="page").webSocketDebuggerUrl);
+ let page;
+ const deadline=Date.now()+30000;
+ while(Date.now()<deadline){
+  if(launchError||chrome.exitCode!==null)break;
+  try{
+   const port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];
+   if(!/^\d+$/.test(port))throw Error("Invalid CDP port");
+   const response=await fetch("http://127.0.0.1:"+port+"/json/list",{signal:AbortSignal.timeout(1000)});
+   if(response.ok){const tabs=await response.json();page=tabs.find(t=>t.type==="page"&&t.webSocketDebuggerUrl);if(page)break;}
+  }catch{}
+  await sleep(200);
+ }
+ assert.ok(page,"Chrome CDP startup failed: "+(launchError?.message||"exit="+chrome.exitCode)+"; "+chromeDiagnostics);
+ ws=new WebSocket(page.webSocketDebuggerUrl);
  await new Promise((resolve,reject)=>{ws.addEventListener("open",resolve,{once:true});ws.addEventListener("error",reject,{once:true});});
  let seq=0;const pending=new Map();
  ws.addEventListener("message",e=>{const m=JSON.parse(e.data);const f=pending.get(m.id);if(!f)return;pending.delete(m.id);m.error?f.reject(Error(JSON.stringify(m.error))):f.resolve(m.result);});
