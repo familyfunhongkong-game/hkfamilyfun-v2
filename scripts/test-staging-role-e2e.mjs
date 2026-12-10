@@ -136,10 +136,13 @@ try{
  await wait("!document.querySelector('[data-testid=member-save]').disabled");
  await ev("document.querySelector('[data-testid=member-save]').click()");
  await wait("!!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
- await cmd("Page.reload");await wait("!!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
+  const beforeReload = await ev("performance.timeOrigin");
+  await cmd("Page.reload");
+  await wait("performance.timeOrigin!=="+JSON.stringify(beforeReload)+" && document.readyState==='complete' && !!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  assert.equal(ok(await member.c.from("user_saved_events").select("event_id").eq("event_id",eventId).single(),"saved event").event_id,eventId);
  const other=ok(await merchant.c.from("user_saved_events").select("event_id").eq("user_id",member.id),"other account read");assert.equal(other.length,0);
- await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
+  // Check and click atomically after the new document is ready; do not suppress a missing button.
+  await wait("(()=>{const button=document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button');if(!button||button.disabled)return false;button.click();return true;})()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  pass("member browser login, add, reload persistence, isolation, remove");
  // Community real browser member -> pending -> Admin browser moderation -> anonymous.
