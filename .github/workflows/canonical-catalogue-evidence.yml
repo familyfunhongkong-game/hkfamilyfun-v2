@@ -30,13 +30,16 @@ jobs:
             printf '%s ' "$route"
             curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
           done
+      - name: Exact deployed public-first version and all nineteen cover hashes
+        run: node scripts/check-public-discovery-release.mjs 552bbe032c546ae501fe390df5b5df2290cc7a14
       - name: Anonymous browser verification of reviewed event
+        if: ${{ !cancelled() }}
         run: node scripts/test-canonical-approved-event.mjs
       - name: Actual canonical catalogue release gate
         if: ${{ !cancelled() }}
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
-          HKFF_EXPECTED_BUILD_SHA: 1f702564099a6d06adfd48889fb94df74af21b0b
+          HKFF_EXPECTED_BUILD_SHA: 552bbe032c546ae501fe390df5b5df2290cc7a14
         shell: bash
         run: |
           ids=()
