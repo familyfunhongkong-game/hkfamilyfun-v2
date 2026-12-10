@@ -39,13 +39,25 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const byId=new Map(eligible.map(e=>[e.id,e]));
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
  const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
- const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
- const curated=unique([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible]).slice(0,5);
+ // A repeated programme or shared cover should not dominate the landing page.
+ // This is presentation-only; all eligible records remain discoverable in search.
+ const displayedIds=new Set<string>();
+ const displayedCovers=new Set<string>();
+ const chooseDistinct=(items:Event[],limit:number)=>{
+  const selected:Event[]=[];
+  for(const e of items){
+   const cover=String(e.image||"").trim();
+   if(displayedIds.has(e.id)||displayedCovers.has(cover))continue;
+   displayedIds.add(e.id);displayedCovers.add(cover);selected.push(e);
+   if(selected.length===limit)break;
+  }
+  return selected;
+ };
+ const curated=chooseDistinct([...approved(top),...seasonal,...eligible.filter(e=>e.featured),...eligible],5);
  const lead=curated[0];
  const heroEvents=curated.slice(0,3);
- const mid=unique([...approved(middle),...seasonal,...eligible.filter(e=>e.featured),...eligible]).filter(e=>!curated.some(c=>c.id===e.id)).slice(0,2);
- const displayedIds=new Set([...curated,...mid].map(e=>e.id));
- const latest=[...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)).filter(e=>!displayedIds.has(e.id)).slice(0,8);
+ const mid=chooseDistinct([...approved(middle),...seasonal,...eligible.filter(e=>e.featured),...eligible],2);
+ const latest=chooseDistinct([...eligible].sort((a,b)=>(b.updatedAt||b.date).localeCompare(a.updatedAt||a.date)),8);
  const links=[
  {href:"/today",label:tr("今日","今日","Today"),icon:Clock3,tone:"bg-amber-50 text-amber-700"},
  {href:"/events?date=weekend",label:tr("週末","周末","Weekend"),icon:CalendarDays,tone:"bg-violet-50 text-[var(--hkff-primary)]"},
