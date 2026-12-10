@@ -8,6 +8,7 @@ import PublicCoverGate from "@/components/events/PublicCoverGate";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 
 const seasonalIds = [
+  "540b9ed3-427a-42e7-8153-5e44cd63f7f7",
   "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
   "e6a7ad2a-0920-4048-bc42-397749ff8956",
   "ef678194-4882-419f-be81-bd1ffee5d438",
@@ -21,7 +22,7 @@ export default function PublicEditorialPromotion({events,banners,locale,placemen
 }) {
   const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const eligible=events.filter(e=>hasCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(!e.endDate||e.endDate>=today));
+  const eligible=events.filter(e=>hasCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
   const byId=new Map(eligible.map(e=>[e.id,e]));
   // Only active, unpaid house placements pointing at an already visible event.
   // Use the event's verified title and cover, never unreviewed advertiser copy.
@@ -30,8 +31,9 @@ export default function PublicEditorialPromotion({events,banners,locale,placemen
     const event=id?byId.get(id):undefined;
     return event?[event]:[];
   });
-  const seasonal=seasonalIds.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]);
-  const chosen=[...new Map([...approved,...seasonal,...eligible.filter(e=>e.featured),...eligible].map(e=>[e.id,e])).values()];
+  const seasonal=today.slice(5,7)==="12"?seasonalIds.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
+  const covers=new Set<string>();
+  const chosen=[...new Map([...approved,...seasonal,...eligible.filter(e=>e.featured),...eligible].map(e=>[e.id,e])).values()].filter(e=>{const cover=String(e.image||"").trim();if(covers.has(cover))return false;covers.add(cover);return true;});
   const picks=placement==="home_top"?chosen.slice(0,3):approved.length?[...new Map(approved.map(e=>[e.id,e])).values()].slice(0,2):chosen.slice(3,5);
   if(!picks.length)return null;
   return <section data-editorial-placement={placement} className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8" aria-label={tr("首頁推廣位置","首页推广位置","Homepage promotion placement")}>
