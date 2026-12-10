@@ -20,6 +20,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL("https://www.hkfamilyfun.com"),
+    manifest: "/manifest.webmanifest",
+    applicationName: "HK Family Fun",
+    icons: {
+      icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/favicon-32.png", sizes: "32x32", type: "image/png" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+      shortcut: ["/favicon.ico"],
+    },
+    appleWebApp: { capable: true, title: "Family Fun", statusBarStyle: "default" },
     title: {
       default: "HK Family Fun｜香港親子活動平台",
       template: "%s｜HK Family Fun",
