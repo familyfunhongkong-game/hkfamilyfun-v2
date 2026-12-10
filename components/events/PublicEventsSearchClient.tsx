@@ -6,6 +6,7 @@ import Link from "next/link";
 import ResilientEventImage from "@/components/resilient-event-image";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { classifyPublicPrice } from "@/lib/events/public-price";
 import ClientPromotionSlot from "@/components/client-promotion-slot";
 import { publicFirstRelease } from "@/lib/public-first-release";
 import { Search, SlidersHorizontal } from "lucide-react";
@@ -451,17 +452,7 @@ function canShowPublic(event: EventRecord): boolean {
 }
 
 function isFreeEvent(event: EventRecord): boolean {
-  const priceMode = safeText(
-    event.price_display_mode || event.price_type,
-  ).toLowerCase();
-  const priceText = safeText(event.price_label || event.price_text).toLowerCase();
-
-  return (
-    priceMode === "free" ||
-    priceText.includes("免費") ||
-    priceText.includes("免费") ||
-    priceText === "free"
-  );
+  return classifyPublicPrice(event) === "free";
 }
 
 function getHongKongToday(): string {
@@ -1289,7 +1280,10 @@ export default function PublicEventsSearchClient({
     }
 
     if (priceFilter === "paid") {
-      next = next.filter((event) => !isFreeEvent(event));
+      next = next.filter((event) => {
+        const price = classifyPublicPrice(event);
+        return price === "paid" || price === "mixed";
+      });
     }
 
     if (districtFilter !== "all") {

@@ -79,3 +79,19 @@ assert.equal(formatPrice({ ...unknownPrice, price_min: 75, price_max: 150 }, "en
 assert.equal(formatPrice({ ...unknownPrice, price_type: "free" }, "zh-Hant"), "免費");
 assert.equal(formatPrice({ ...unknownPrice, price_label: "Check venue" }, "en"), "Check venue");
 console.log("[public-formatting] PASS — missing, free, valid and reversed event ticket prices");
+
+const { classifyPublicPrice } = importPureTs("lib/events/public-price.ts");
+for (const [record, expected] of [
+  [{price_type:"paid",price_display_mode:"unknown",price_label:"6歲或以下免費"},"paid"],
+  [{price_type:"mixed",price_display_mode:"mixed",price_label:"活動免費；須繳付入場費"},"mixed"],
+  [{price_type:"free",price_display_mode:"unknown",price_label:"主要戶外節慶免費"},"free"],
+  [{price_type:"unknown",price_display_mode:"unknown",price_label:"收費待確認"},"unknown"],
+  [{price_type:"unknown",price_label:"免費"},"unknown"],
+  [{price_type:"paid",price_display_mode:"hidden"},"unknown"],
+  [{price_type:"paid",price_display_mode:"free"},"paid"],
+  [{price_type:"free",price_display_mode:"range"},"paid"],
+  [{price_type:null,price_display_mode:"free"},"free"],
+  [{},"unknown"],
+]) assert.equal(classifyPublicPrice(record),expected,JSON.stringify(record));
+assert.match(readFileSync("components/events/PublicEventsSearchClient.tsx","utf8"), /price === "paid" \|\| price === "mixed"/);
+console.log("PASS public price filters distinguish explicit free, paid, mixed and unconfirmed pricing");
