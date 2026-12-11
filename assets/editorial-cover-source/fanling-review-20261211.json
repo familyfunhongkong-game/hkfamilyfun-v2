@@ -10,6 +10,13 @@
   "preview_build_state": "READY",
   "staging_association_verified": true,
   "production_association": false,
-  "source_provenance_status": "Original generation evidence not yet located; do not assert image licensing or final editorial approval.",
-  "runtime_integrity_status": "Pending exact served-byte and decode verification. Do not publish association before canonical asset verification and approval."
+  "source_provenance_status": "Original AI generation artifact located. The resized PNG and checked-in WebP visually match. Editorial approval remains separate.",
+  "runtime_integrity_status": "Preview browser decoded the standalone asset at 1199×750. Preview event detail still renders library-storytime.webp. Canonical standalone asset returns HTTP 503; served-byte comparison and production association remain pending.",
+  "cover_sha256": "5dfc7b7a05904ed451ee888d707a294aca298340aa41c58614f9445e07e4e5d5",
+  "cover_dimensions": [
+    1199,
+    750
+  ],
+  "generation_artifact": "exec-c20e590b-08ce-4293-9fcc-2233f66e5bab.png",
+  "generation_artifact_sha256": "125652f376604ee322a132de6c21d1dcdf38b3b7e1e26b97f8a92ccdbf45d928"
 }
