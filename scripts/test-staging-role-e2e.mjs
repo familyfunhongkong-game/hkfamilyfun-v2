@@ -152,7 +152,7 @@ try{
  const editorialCover=admin.c.storage.from("event-images").getPublicUrl(fixturePath).data.publicUrl;
  assert.deepEqual(storedAiCover(editorialCover),{project:"gwoiocllrgdwuxzibcuu",sha256:fixtureDigest});
  const stored=await fetch(editorialCover,{redirect:"error",signal:AbortSignal.timeout(20000)});
- assert.equal(stored.status,200);assert.match(stored.headers.get("content-type")||"",/^image\\/webp(?:;|$)/);
+ assert.equal(stored.status,200);assert.equal((stored.headers.get("content-type")||"").split(";")[0].trim().toLowerCase(),"image/webp");
  const downloaded=Buffer.from(await stored.arrayBuffer());
  assert.equal(downloaded.length,fixtureBytes.length);
  assert.equal(createHash("sha256").update(downloaded).digest("hex"),fixtureDigest);
