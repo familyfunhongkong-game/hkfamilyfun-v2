@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover, parseExplicitOfferPrice } from "../lib/event-import-page-extractor.js";
+import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover, parseExplicitOfferPrice, hasExplicitFreeAdmission } from "../lib/event-import-page-extractor.js";
 
 const html = `
 <!doctype html>
@@ -86,4 +86,13 @@ assert.equal(parseExplicitOfferPrice("0"), 0);
 assert.equal(parseExplicitOfferPrice(0), 0);
 assert.equal(parseExplicitOfferPrice("68.50"), 68.5);
 assert.equal(parseExplicitOfferPrice(120), 120);
+for (const text of ["免費入場，先到先得", "免費參加，毋須登記", "免費入場，名額有限", "费用全免", "价格：免费", "Free admission. No advance booking required.", "Admission: free"]) {
+  assert.equal(hasExplicitFreeAdmission(text), true, text);
+  assert.equal(parseCurrencyPrice(text)?.price_display_mode, "free", text);
+}
+for (const text of ["不設免費入場", "並非免費參加", "免費登記", "免費報名，但需購票", "免費入場，工作坊另收費", "免費參加，須持有效入場券", "會員免費入場", "指定人士免費參加", "部分活動免費入場", "Free registration", "No free admission", "Admission is not free", "Free entry is not available", "Free admission; additional fee applies", "Free entry with paid admission", "Free entry for members", "Children under 5 enter free", "Free trial", "Free parking"]) {
+  assert.equal(hasExplicitFreeAdmission(text), false, text);
+  assert.notEqual(parseCurrencyPrice(text)?.price_display_mode, "free", text);
+}
+assert.equal(parseCurrencyPrice("免費登記，票價 HK$120")?.price_label, "HK$120");
 console.log("Event import extractor contract passed.");

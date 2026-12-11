@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { resolveApprovalRecipient } from "./approval-recipient.mjs";
-import { selectEventCover, parseExplicitOfferPrice } from "../lib/event-import-page-extractor.js";
+import { selectEventCover, parseExplicitOfferPrice, hasExplicitFreeAdmission } from "../lib/event-import-page-extractor.js";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -819,7 +819,7 @@ async function extractEvent(url, sourceName) {
 
   const offerPrice = parseExplicitOfferPrice(offers?.price);
   const isFree = offerPrice === 0 || (!Number.isFinite(offerPrice) &&
-    /免費(?:入場|參加|參與)|費用全免|free admission|free entry/i.test(title + " " + description));
+    hasExplicitFreeAdmission(title + " " + description));
 
   const organizerName = cleanText(
     hkplOrganizer || jsonLd?.organizer?.name || sourceName,
