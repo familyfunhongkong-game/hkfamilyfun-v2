@@ -150,6 +150,34 @@ try {
  await ready("location.pathname.startsWith('/events/') && !!document.querySelector('[data-event-detail]')");
  console.log("PASS clickable result image and detail navigation");
 
+ // Calendar controls: actual mobile navigation, filtering and date selection.
+ await cmd("Page.navigate",{url:base+"/calendar?month=2026-12"});
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarMonth==='2026-12'");
+ for(const selector of ["[data-calendar-prev]","[data-calendar-next]","[data-calendar-current]","[data-calendar-apply]"]){
+   const size=await evaluate("(()=>{const e=document.querySelector("+JSON.stringify(selector)+");const r=e.getBoundingClientRect();return {w:r.width,h:r.height}})()");
+   assert.ok(size.h>=44&&size.w>=44,JSON.stringify({selector,...size}));
+ }
+ await evaluate("document.querySelector('[data-calendar-next]').click()");
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarMonth==='2027-01'");
+ await evaluate("document.querySelector('[data-calendar-prev]').click()");
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarMonth==='2026-12'");
+ await evaluate("document.querySelector('[data-calendar-filters] select[name=price]').value='free';document.querySelector('[data-calendar-apply]').click()");
+ await ready("new URLSearchParams(location.search).get('price')==='free' && document.querySelector('[data-calendar-filters] select[name=price]')?.value==='free'");
+ await evaluate("document.querySelector('[data-calendar-next]').click()");
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarMonth==='2027-01' && new URLSearchParams(location.search).get('price')==='free'");
+ await evaluate("document.querySelector('[data-calendar-date=\\\"2027-01-01\\\"]').click()");
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarDay==='2027-01-01' && !!document.querySelector('[data-calendar-results]') && new URLSearchParams(location.search).get('price')==='free'");
+ await evaluate("document.querySelector('[data-calendar-reset]').click()");
+ await ready("!new URLSearchParams(location.search).has('price') && document.querySelector('[data-calendar-page]')?.dataset.calendarDay==='2027-01-01'");
+ await evaluate("document.querySelector('[data-calendar-all-days]').click()");
+ await ready("document.querySelector('[data-calendar-page]')?.dataset.calendarDay===''");
+ assert.ok(await evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"));
+ await evaluate("window.scrollTo(0,0)");
+ const calendarShot=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+ await writeFile("qa-screenshots/calendar-controls-390.png",Buffer.from(calendarShot.data,"base64"));
+ console.log("PASS calendar mobile month controls, preserved filters, selected date, reset and whole month");
+
+
  // Verify the founder's actual duplicate-tour regression using the public rows,
  // not simulated HTML. Original physical-session links remain intact.
  const poetryIds=["581bb912-ef4f-4984-a35e-e624869db922","d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a","4c9e904e-a31d-4cd1-9728-0b077141d331"];
