@@ -25,7 +25,7 @@ import {
   normalizeEventTags,
 } from "@/lib/events/display-normalization";
 import type { EventRecord } from "@/lib/events/public-event-records";
-import {groupProgrammeCards,verifiedProgramme,multiDistrictLabel} from "@/lib/events/programme-groups";
+import {groupProgrammeCards,verifiedProgramme,multiDistrictLabel,programmeScheduleLabel} from "@/lib/events/programme-groups";
 import { displayTag, tagTone } from "@/lib/events/tag-tone";
 
 type GalleryImage = {
@@ -765,8 +765,9 @@ function EventCard({
     ),
   });
   const districts=[...new Set(sessions.map(s=>safeText(s.district||s.area)).filter(Boolean))];
-  const multi=districts.length>1;
-  const district = multi?multiDistrictLabel(districts,locale):safeText(event.district || event.area);
+  const multiDistrict=districts.length>1;
+  const multi=sessions.length>1;
+  const district = multiDistrict?multiDistrictLabel(districts,locale):safeText(event.district || event.area);
   const mtr = safeText(event.mtr_station);
   const price = formatPrice(event, locale);
   const category = getCategoryLabel(event, locale);
@@ -981,16 +982,16 @@ function EventCard({
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50 p-3 text-xs ring-1 ring-slate-100">
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.date}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multi?uiText(locale,"各區日期不同","各区日期不同","Dates vary by venue"):formatDateRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multiDistrict?uiText(locale,"各區日期不同","各区日期不同","Dates vary by venue"):multi?programmeScheduleLabel(sessions.length,locale):formatDateRange(event, locale)}</p>
           </div>
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.time}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multi?uiText(locale,"查看各區場次","查看各区场次","See venue schedule"):formatTimeRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multi?uiText(locale,"查看場次安排","查看场次安排","See session schedule"):formatTimeRange(event, locale)}</p>
           </div>
           <div className="col-span-2 min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
             <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">
-              {multi?districts.join(" · "):<>{venue}{district && venue !== district ? ` · ${district}` : ""}</>}
+              {multiDistrict?districts.join(" · "):<>{venue}{district && venue !== district ? ` · ${district}` : ""}</>}
             </p>
           </div>
           <div className="min-w-0 border-t border-slate-200/80 pt-2">
@@ -1028,7 +1029,7 @@ function EventCard({
                 {m.details}
               </Link>
 
-              {multi ? <Link href={`/events/${event.id}#programme-venues`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 py-2 text-xs font-bold text-white">{uiText(locale,"選擇場地","选择场地","Choose venue")}</Link> : actionUrl ? (
+              {multi ? <Link href={`/events/${event.id}#programme-venues`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 py-2 text-xs font-bold text-white">{multiDistrict?uiText(locale,"選擇場地","选择场地","Choose venue"):uiText(locale,"選擇場次","选择场次","Choose date")}</Link> : actionUrl ? (
                 <a
                   href={actionUrl}
                   target="_blank"

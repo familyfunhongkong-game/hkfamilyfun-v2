@@ -8,7 +8,7 @@ import PublicCoverGate from "@/components/events/PublicCoverGate";
 import DiscoveryHeroCarousel from "@/components/home/DiscoveryHeroCarousel";
 import {isCoverCandidate} from "@/lib/events/cover-gate";
 import {formatEventCardDate} from "@/lib/events/card-date";
-import {groupProgrammeCards,multiDistrictLabel} from "@/lib/events/programme-groups";
+import {groupProgrammeCards,multiDistrictLabel,programmeScheduleLabel} from "@/lib/events/programme-groups";
 
 const SEASONAL=["540b9ed3-427a-42e7-8153-5e44cd63f7f7","697e3aba-a507-4c2a-bd8f-5d7dd8feba41","e6a7ad2a-0920-4048-bc42-397749ff8956","ef678194-4882-419f-be81-bd1ffee5d438"];
 function usableCover(e:Event){return isCoverCandidate(e.image);}
@@ -18,6 +18,7 @@ export function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const dates=formatEventCardDate(event.date,event.endDate,locale,true);
  const districts=event.programmeDistricts??[];
  const multi=districts.length>1;
+ const multiSession=(event.programmeSessionCount??0)>1;
  return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card data-programme-card={event.programmeKey} className="group h-full min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md">
   <Link href={href} className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
@@ -30,7 +31,7 @@ export function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
      {event.indoor&&<span className="rounded-md bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-800">{tr("室內","室内","Indoor")}</span>}
     </div>
     <h3 className="mt-1 line-clamp-2 break-words text-sm font-bold leading-5 text-slate-950 sm:text-base">{event.title}</h3>
-    <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{multi?tr("各區展期不同，查看詳情","各区展期不同，查看详情","Dates vary by venue · see details"):dates}</span></p>
+    <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{multi?tr("各區展期不同，查看詳情","各区展期不同，查看详情","Dates vary by venue · see details"):multiSession?programmeScheduleLabel(event.programmeSessionCount??0,locale):dates}</span></p>
     <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="min-w-0 break-words">{multi?multiDistrictLabel(districts,locale):event.district}</span></p>
     {multi&&<p data-programme-districts className="mt-1 break-words text-xs leading-5 text-slate-600">{districts.join(" · ")}</p>}
     {event.ageRange&&!/待定|\bTBC\b/i.test(event.ageRange)&&<p className="mt-1 text-xs leading-5 text-slate-600">{tr("年齡","年龄","Age")}：{event.ageRange}</p>}
@@ -47,7 +48,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const christmasSeason=part("month")==="12";
  const eligibleRows=events.filter(e=>usableCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
  const grouped=groupProgrammeCards(eligibleRows,eligibleRows,e=>e.programmeKey);
- const eligible=grouped.map(({event,sessions})=>({...event,programmeDistricts:[...new Set(sessions.map(s=>s.district))]}));
+ const eligible=grouped.map(({event,sessions})=>({...event,programmeDistricts:[...new Set(sessions.map(s=>s.district))],programmeSessionCount:sessions.length}));
  const byId=new Map(grouped.flatMap(({sessions},i)=>sessions.map(s=>[s.id,eligible[i]] as const)));
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
  const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
@@ -101,7 +102,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>
      <h2 className="mt-2 text-xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">{lead.title}</h2>
      <p className="mt-3 line-clamp-2 text-sm leading-6 text-white/90">{lead.shortDescription}</p>
-     {(lead.programmeDistricts?.length??0)>1&&<p className="mt-2 text-sm text-white/90">{multiDistrictLabel(lead.programmeDistricts??[],locale)} · {lead.programmeDistricts?.join(" · ")}</p>}
+     {(lead.programmeSessionCount??0)>1&&<p className="mt-2 text-sm text-white/90">{(lead.programmeDistricts?.length??0)>1?`${multiDistrictLabel(lead.programmeDistricts??[],locale)} · ${lead.programmeDistricts?.join(" · ")}`:programmeScheduleLabel(lead.programmeSessionCount??0,locale)}</p>}
      <span className="mt-4 inline-flex min-h-11 self-start items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-violet-950">{tr("查看詳情","查看详情","View event")}<ArrowUpRight size={16}/></span>
     </div>
    </Link></PublicCoverGate></div>)}

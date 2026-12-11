@@ -1123,7 +1123,8 @@ export default function PublicEventDetailPage() {
   });
   const district = safeText(event.district, "");
   const programmeDistricts=[...new Set(programmeSessions.map(s=>safeText(s.district)).filter(Boolean))];
-  const multi=programmeDistricts.length>1;
+  const multiDistrict=programmeDistricts.length>1;
+  const multi=programmeSessions.length>1;
   const mtr = safeText(event.mtr_station, "");
   const categoryLabel = getCategoryLabel(event, locale);
   const priceDisplay = formatPrice(event, locale);
@@ -1322,13 +1323,13 @@ export default function PublicEventDetailPage() {
                 <div className="col-span-2 sm:col-span-1">
                   <InfoPill
                     label={m.location}
-                    value={multi?multiDistrictLabel(programmeDistricts,locale):venue}
+                    value={multiDistrict?multiDistrictLabel(programmeDistricts,locale):venue}
                     icon={<MapPin size={17} />}
                   />
                 </div>
               </div>
 
-              {multi&&<a href="#programme-venues" data-programme-summary className="mt-3 block rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-900"><span className="block break-words">{programmeDistricts.join(" · ")}</span><span className="mt-1 inline-block underline">{uiText(locale,"查看各區展期及場地","查看各区展期及场地","See all venue dates and locations")}</span></a>}
+              {multi&&<a href="#programme-venues" data-programme-summary className="mt-3 block rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-900"><span className="block break-words">{programmeDistricts.join(" · ")}</span><span className="mt-1 inline-block underline">{multiDistrict?uiText(locale,"查看各區展期及場地","查看各区展期及场地","See all venue dates and locations"):uiText(locale,"查看所有場次","查看所有场次","See all session dates")}</span></a>}
               <div className="mt-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 p-4 ring-1 ring-amber-100">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-amber-700 shadow-sm">
@@ -1490,15 +1491,15 @@ export default function PublicEventDetailPage() {
             </SectionCard>
           ) : null}
 
-          {multi&&<section id="programme-venues" data-programme-venues className="scroll-mt-24"><SectionCard title={uiText(locale,"各區舉辦安排","各区举办安排","Programme venues and dates")} icon="📍">
-            <p className="mb-4 text-sm text-slate-600">{uiText(locale,"同一活動於多個地點舉辦，請選擇適合的場地及日期；下方原有交通及報名資訊屬所選場次。","同一活动于多个地点举办，请选择适合的场地及日期；下方交通及报名信息属于所选场次。","Choose a venue and date. The transport and booking information below applies to the selected venue.")}</p>
+          {multi&&<section id="programme-venues" data-programme-venues className="scroll-mt-24"><SectionCard title={multiDistrict?uiText(locale,"各區舉辦安排","各区举办安排","Programme venues and dates"):uiText(locale,"活動場次安排","活动场次安排","Programme schedule")} icon="📍">
+            <p className="mb-4 text-sm text-slate-600">{uiText(locale,"請選擇適合的場地及日期；下方交通及報名資訊屬所選場次。","请选择适合的场地及日期；下方交通及报名信息属于所选场次。","Choose a venue and date. Transport and booking information below applies to the selected session.")}</p>
             <div className="grid gap-3">{programmeSessions.map(s=><article key={s.id} data-programme-session={s.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-bold text-violet-700">{safeText(s.district)}{s.id===event.id?uiText(locale," · 目前場地"," · 当前场地"," · Selected venue"):""}</p>
+              <p className="text-xs font-bold text-violet-700">{safeText(s.district)}{s.id===event.id?uiText(locale," · 所選場次"," · 所选场次"," · Selected session"):""}</p>
               <h3 className="mt-1 break-words font-bold">{localizedText(locale,{tc:s.venue_name_tc||s.venue_name,sc:s.venue_name_sc,en:s.venue_name_en})}</h3>
               <p className="mt-1 text-sm text-slate-700">{formatDateRange(s,locale)} · {formatTimeRange(s,locale)}</p>
               <p className="mt-1 break-words text-sm text-slate-600">{localizedText(locale,{tc:s.address_tc||s.address,sc:s.address_sc,en:s.address_en})}</p>
               <p className="mt-1 text-sm font-semibold">{formatPrice(s,locale)}{s.is_full?uiText(locale," · 已額滿"," · 已额满"," · Full"):""}</p>
-              {s.id!==event.id&&<Link href={`/events/${s.id}#programme-venues`} className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-violet-50 px-3 text-sm font-bold text-violet-800">{uiText(locale,"查看此場地詳情","查看此场地详情","View this venue")}</Link>}
+              {s.id!==event.id&&<Link href={`/events/${s.id}#programme-venues`} className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-violet-50 px-3 text-sm font-bold text-violet-800">{uiText(locale,"查看此場次詳情","查看此场次详情","View this session")}</Link>}
             </article>)}</div>
           </SectionCard></section>}
           <SectionCard title={multi?uiText(locale,"所選場地交通","所选场地交通","Selected venue transport"):m.transport} icon="📍">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {verifiedProgramme,groupProgrammeCards,multiDistrictLabel,currentProgrammeSession} from "../lib/events/programme-groups.ts";
+import {verifiedProgramme,groupProgrammeCards,multiDistrictLabel,currentProgrammeSession,programmeScheduleLabel} from "../lib/events/programme-groups.ts";
 const source="https://www.hkpl.gov.hk/en/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026";
 const base=JSON.parse(await readFile(new URL("./fixtures/programme-group-public.json",import.meta.url),"utf8"));
 const rows=[{...base,id:"581bb912-ef4f-4984-a35e-e624869db922",district:"西貢區"},{...base,id:"d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",district:"元朗區"},{...base,id:"4c9e904e-a31d-4cd1-9728-0b077141d331",district:"九龍城區",start_date:"2027-04-01"}];
@@ -19,4 +19,9 @@ assert.equal(multiDistrictLabel(rows.map(r=>r.district),"zh-Hant"),"多區舉辦
 assert.equal(currentProgrammeSession({...rows[0],status:"draft"},"2027-03-01"),false);
 assert.equal(currentProgrammeSession(rows[0],"2027-05-01"),false);
 assert.equal(currentProgrammeSession(rows[0],"2027-03-01"),true);
-console.log("PASS verified touring programmes, district-filtered representative, unrelated events and expired/held isolation");
+const mplusFixtures=[{"key":"mplus-building-fantasia","ids":["f2e718fc-695f-4014-901a-f57bcf7b6c01","b9ff09b5-8498-43b0-a7bc-602a9bc2ce2e","0c7f2c60-0ca5-42fb-9e42-a641080ee853","c06c4fc4-8713-4260-b669-8298fa4aa235"],"organizer_name":"M+ 博物館","title_tc":"M+｜親子隨玩現場：奇幻創世記","source_url":"https://www.mplus.org.hk/en/events/family-drop-in-building-fantasia/"},{"key":"mplus-life-as-monster","ids":["ddfa5f8b-7895-403e-9d8e-aad0487663fd","8335d32f-f176-4bd0-a61c-f311615661e6","88f5f2b9-6707-42ae-8daf-fb4d894bc922","490a06c5-b56f-455a-9da6-ff48c1feffab"],"organizer_name":"M+ 博物館","title_tc":"M+｜親子隨玩現場：怪獸也有生活","source_url":"https://www.mplus.org.hk/en/events/family-drop-in-life-of-being-a-monster/"},{"key":"mplus-everyday-wonders","ids":["7b7bf3c8-2fae-49cf-952f-bddecdc1372a","c6e0ae68-ffa0-4c33-ac19-84f43091b9be"],"organizer_name":"M+ 博物館","title_tc":"M+｜親子隨玩現場：日常的奇妙時刻","source_url":"https://www.mplus.org.hk/en/events/family-drop-in-story-time-with-everyday-wonders/"},{"key":"mplus-unusual-drawing","ids":["fa3bfeab-30af-42e2-874c-e43ef007e8d4","0679e771-67e3-4104-878d-a85efcd4d47b"],"organizer_name":"M+ 博物館","title_tc":"M+｜親子隨玩現場：畫畫不尋常","source_url":"https://www.mplus.org.hk/en/events/family-drop-in-unusual-drawing/"}];
+const repeatRows=mplusFixtures.flatMap(g=>g.ids.map(id=>({...g,id,district:"油尖旺區"})));
+assert.equal(groupProgrammeCards(repeatRows,repeatRows,key).length,4);
+for(const g of mplusFixtures){const row=repeatRows.find(r=>r.id===g.ids[0]);assert.equal(key(row),g.key);assert.equal(groupProgrammeCards([row],repeatRows,key)[0].sessions.length,g.ids.length);}
+assert.equal(programmeScheduleLabel(4,"zh-Hant"),"多場次 · 4個日期安排");
+console.log("PASS verified touring and same-venue recurring programmes, filtered representatives, unrelated events and expired/held isolation");

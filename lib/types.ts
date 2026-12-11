@@ -4,6 +4,7 @@ export interface Event {
   id: string;
   programmeKey?: string;
   programmeDistricts?: string[];
+  programmeSessionCount?: number;
   title: string;
   shortDescription: string;
   description: string;
