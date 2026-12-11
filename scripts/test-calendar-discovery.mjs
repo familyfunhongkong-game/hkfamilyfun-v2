@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {monthKey,shiftMonth,selectedDay,calendarFilters,matchesCalendarFilters,calendarHref} from "../lib/events/calendar-discovery.ts";
+assert.equal(monthKey("2026-13","2026-12-11"),"2026-12");
+assert.equal(monthKey(["2027-01"],"2026-12-11"),"2026-12");
+assert.equal(shiftMonth("2026-12",1),"2027-01");
+assert.equal(shiftMonth("2027-01",-1),"2026-12");
+assert.equal(selectedDay("2027-02-29","2027-02"),"");
+assert.equal(selectedDay("2028-02-29","2028-02"),"2028-02-29");
+assert.equal(selectedDay("2027-01-01","2026-12"),"");
+const filters=calendarFilters({q:" Science ",district:"西貢區",category:"workshop",price:"free",sen:"true",indoor:"true"},["西貢區"],["workshop"]);
+const event={title:"Science lab",district:"西貢區",category:"workshop",priceType:"free",senFriendly:true,indoor:true};
+assert.equal(matchesCalendarFilters(event,filters),true);
+for(const change of [{title:"Art"},{district:"元朗區"},{category:"museum"},{priceType:"mixed"},{senFriendly:false},{indoor:false}])assert.equal(matchesCalendarFilters({...event,...change},filters),false);
+const url=new URL(calendarHref("2027-01",filters,"2027-01-05",true),"https://example.com");
+assert.equal(url.searchParams.get("q"),"Science");assert.equal(url.searchParams.get("district"),"西貢區");assert.equal(url.searchParams.get("month"),"2027-01");assert.equal(url.searchParams.get("day"),"2027-01-05");assert.equal(url.hash,"#calendar-results");
+assert.equal(calendarFilters({district:"unknown",price:"unknown"},[],[]).price,"");
+console.log("PASS calendar month validation, year boundaries, date selection, combined filters and preserved navigation");

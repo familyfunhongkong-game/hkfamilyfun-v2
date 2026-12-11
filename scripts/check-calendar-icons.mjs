@@ -47,7 +47,7 @@ for (const signal of [
   "dayEvents.length - DESKTOP_DAY_ICON_LIMIT",
   "eventOccursOn(",
   "getHongKongPublicHoliday(",
-  'href={`/events?date=${date}`}',
+  "href={dayHref(date)}",
 ]) assert.ok(calendarSource.includes(signal), `Calendar missing: ${signal}`);
 assert.ok(!calendarSource.includes("dayEvents.length - 2"), "Do not render zero or negative +N badges");
 for (const count of [0, 1, 2, 3, 4, 10]) {
