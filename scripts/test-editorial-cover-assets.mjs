@@ -47,7 +47,8 @@ assert.equal(fourBatch.length,4);
 assert.equal(new Set([...libraryByPath.values(),...kfbgBatch,...scienceBatch,...fourBatch].map(a=>a.sha256)).size,43);
 assert.equal(new Set([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>a.filename)).size,8);
 const kfbgByPath=new Map([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>["/images/ai-event-covers/"+a.filename,a]));
-const paths=[...new Set([centralChristmasCover,fanlingCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const cantoManifest=JSON.parse(await readFile("assets/editorial-cover-source/canto-mas-official-20261211.json","utf8"));
+const paths=[...new Set([cantoManifest.path,centralChristmasCover,fanlingCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -55,15 +56,21 @@ for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_reject
 }
 const thumbs=[];
 for(const path of paths){
- assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
- const r=await fetch(base+path);assert.equal(r.status,200,path);
+ assert.ok(path===cantoManifest.path||path.startsWith("/images/ai-event-covers/"),"Expected exact official poster or owned AI cover "+path);
+ const r=await fetch(base+path,{redirect:"error",signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,path);
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
  const library=libraryByPath.get(path);
- if(library){
+ if(path===cantoManifest.path){
+   assert.equal(buf.length,cantoManifest.bytes,path+" byte length");
+   assert.equal(createHash("sha256").update(buf).digest("hex"),cantoManifest.sha256,path+" original poster SHA256");
+   assert.deepEqual(buf,await readFile("public"+path),path+" original poster bytes");
+   assert.equal(m.format,"webp",path);assert.equal(m.width,cantoManifest.width,path);assert.equal(m.height,cantoManifest.height,path);
+   console.log("PASS exact served CANTO-mas organizer poster");
+ } else if(library){
    assert.equal(createHash("sha256").update(buf).digest("hex"),library.sha256,path+" verified source hash");
    assert.equal(buf.length,library.bytes,path);
    assert.equal(m.format,"webp",path);
@@ -107,12 +114,3 @@ await mkdir("qa-screenshots",{recursive:true});
 await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
 console.log("PASS current public covers, Central Christmas Town and 10 photo candidates; 61 rejected records remain held");
 
-// Organizer-supplied official image is distinct from AI illustrations. Check exact HTTP bytes.
-const cantoManifest=JSON.parse(await readFile("assets/editorial-cover-source/canto-mas-official-20261211.json","utf8"));
-const cantoResponse=await fetch("http://127.0.0.1:3001"+cantoManifest.path,{redirect:"error"});
-assert.equal(cantoResponse.status,200);
-assert.equal((cantoResponse.headers.get("content-type")||"").split(";")[0],"image/webp");
-const cantoBytes=Buffer.from(await cantoResponse.arrayBuffer());
-assert.equal(cantoBytes.length,cantoManifest.bytes);
-assert.equal(createHash("sha256").update(cantoBytes).digest("hex"),cantoManifest.sha256);
-console.log("PASS exact served CANTO-mas organizer poster");
