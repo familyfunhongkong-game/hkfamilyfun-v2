@@ -1,0 +1,96 @@
+{
+  "asOf": "2026-12-11 HKT",
+  "status": "private editorial queue only; no approval or deployment",
+  "imagePolicy": "Original AI illustrations only if rights-cleared organiser art unavailable; no text, badge, logo, infographic, real venue claims or duplicated cover. Export each independent 16:9 or similar landscape photo, WebP, decoded width >=480, height >=250. Track generation ID and hash. AI示意圖 on website. Do not publish until exact row, image, source and availability gates pass.",
+  "rejectedGeneration": {
+    "id": "c688e3dc-276e-4afa-851e-afc16804b9b1",
+    "reason": "Output is an infographic with incorrect progress and embedded labels; discard, do not crop or upload.",
+    "used": false
+  },
+  "entries": [
+    {
+      "id": "2f1c897f-fcb1-41ca-b60f-ba590e1547d6",
+      "date": "2026-12-19",
+      "revision": "2026-12-11 00:22:44.999164+00",
+      "theme": "HKPL STEM+AI day camp",
+      "filename": "library-stem-ai-future-living.webp",
+      "brief": "Family exploring an interactive tablet and science activity table, generic library interior, no real venue likeness",
+      "blocker": "confirm consolidated official link and availability",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "72be93ef-1cd9-4fec-b9bb-d6d8b080254e",
+      "date": "2026-12-20",
+      "revision": "2026-12-11 00:35:09.883766+00",
+      "theme": "Amphibians and reptiles",
+      "filename": "science-amphibian-reptile.webp",
+      "brief": "Child and parent observe a frog and small lizard in separate supervised display enclosures, no touching",
+      "blocker": "confirm current programme",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "6beb84e2-2861-4fbb-9a52-7a50e05768eb",
+      "date": "2026-12-23",
+      "revision": "2026-12-11 00:35:09.883766+00",
+      "theme": "Electromagnetism",
+      "filename": "science-electromagnetism.webp",
+      "brief": "Child and parent examine a low-voltage science education demonstration of magnet and coil, with educator",
+      "blocker": "confirm current programme",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "65cba325-a6c7-4914-88ed-3e05828f2813",
+      "date": "2027-01-02",
+      "revision": "2026-12-11 00:29:14.161268+00",
+      "theme": "Fantastic Festivals",
+      "filename": "library-fantastic-festivals.webp",
+      "brief": "Children browse illustrated festival-themed books, festive lantern craft, generic library",
+      "blocker": "confirm fees and registration",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "d4114af4-5d3b-449a-85ed-c75f40de539b",
+      "date": "2027-01-02",
+      "revision": "2026-12-11 00:29:14.161268+00",
+      "theme": "Science Discovery books",
+      "filename": "library-science-discovery-books.webp",
+      "brief": "Children reading illustrated science books with magnifier and planet illustrations, generic library",
+      "blocker": "confirm fees and registration",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "22379ce5-75ca-44ec-9cba-5ee973087b0a",
+      "date": "2027-02-13",
+      "revision": "2026-12-11 00:35:09.883766+00",
+      "theme": "Stream insects",
+      "filename": "science-stream-insects.webp",
+      "brief": "Family using magnifying lens over shallow specimen tray of stream insect larvae, supervised indoor science table",
+      "blocker": "confirm current programme",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    },
+    {
+      "id": "77eedeaa-f7c9-44f6-8608-9ac11966fed9",
+      "date": "2027-03-13",
+      "revision": "2026-12-11 00:35:09.883766+00",
+      "theme": "Ocean currents and layering",
+      "filename": "science-ocean-currents.webp",
+      "brief": "Transparent rectangular water tank with distinct tinted layers illustrating density and currents, parent and child observing",
+      "blocker": "confirm current programme",
+      "project": "production",
+      "state": "cover_pending",
+      "public": false
+    }
+  ]
+}
