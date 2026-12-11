@@ -46,6 +46,7 @@ jobs:
 
       - name: Verify programme grouping and venue selection
         run: |
+          node scripts/test-catalogue-audit-security.mjs
           node --experimental-strip-types scripts/test-programme-groups.mjs
           node --experimental-strip-types scripts/test-calendar-discovery.mjs
 
