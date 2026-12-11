@@ -19,6 +19,7 @@ export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const host = request.headers.get("host")?.toLowerCase() || "";
   const isVercelAlias = host.endsWith(".vercel.app");
+  const isNetlifyAlias = host.endsWith(".netlify.app");
   const isReviewLink = pathname === "/event-review" || pathname.startsWith("/event-review/");
   const isPrivatePortal =
     pathname === "/admin" ||
@@ -27,7 +28,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/merchant/");
 
   const withRobotsHeaders = (response: NextResponse) => {
-    if (isVercelAlias || isPrivatePortal || isReviewLink) {
+    if (isVercelAlias || isNetlifyAlias || isPrivatePortal || isReviewLink) {
       response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       if (isReviewLink) response.headers.set("Referrer-Policy", "no-referrer");
     }

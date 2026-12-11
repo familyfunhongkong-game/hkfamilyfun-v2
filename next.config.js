@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Public build identity only, no credentials. Netlify COMMIT_REF is build-time.
+  env: { HKFF_BUILD_SHA: process.env.COMMIT_REF || process.env.VERCEL_GIT_COMMIT_SHA || '' },
   images: {
     remotePatterns: [
       {

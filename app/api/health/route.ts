@@ -40,7 +40,7 @@ export async function GET() {
       releaseMode: publicFirstRelease ? "public-first" : process.env.MAINTENANCE_MODE === "true" ? "maintenance" : "full",
       publicEventCount: count ?? 0,
       samplePublicEventId: data?.[0]?.id || null,
-      buildSha: process.env.VERCEL_GIT_COMMIT_SHA || null,
+      buildSha: process.env.HKFF_BUILD_SHA || process.env.VERCEL_GIT_COMMIT_SHA || null,
       runtimeRegion: process.env.VERCEL_REGION || null,
       checkedAt: new Date().toISOString(),
     },
