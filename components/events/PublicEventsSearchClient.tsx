@@ -1,5 +1,6 @@
 "use client";
 
+import { localizeRegistrationLink } from "@/lib/events/registration-link";
 import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -773,7 +774,7 @@ function EventCard({
   const category = getCategoryLabel(event, locale);
   const tags = getTagArray(event.tags);
   const ctaLabel = getPrimaryActionLabel(event, locale);
-  const actionUrl = getPrimaryActionUrl(event);
+  const actionUrl = localizeRegistrationLink(getRegistrationUrl(event), locale) || getPrimaryActionUrl(event);
   const officialUrl = getOfficialWebsiteUrl(event);
   const registrationUrl = getRegistrationUrl(event);
   const mapUrl = getGoogleMapUrl(event);

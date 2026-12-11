@@ -1,4 +1,5 @@
 ﻿"use client";
+import { localizeRegistrationLink } from "@/lib/events/registration-link";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import {verifiedProgramme,currentProgrammeSession,multiDistrictLabel} from "@/lib/events/programme-groups";
 import { publicFirstRelease } from "@/lib/public-first-release";
@@ -1140,7 +1141,7 @@ export default function PublicEventDetailPage() {
   );
 
   const officialUrl = getOfficialWebsiteUrl(event);
-  const actionUrl = getPrimaryActionUrl(event);
+  const actionUrl = localizeRegistrationLink(getRegistrationUrl(event), locale) || getPrimaryActionUrl(event);
   const actionLabel = getPrimaryActionLabel(event, locale);
   const phoneUrl = getPhoneUrl(event.organizer_phone || event.contact_phone);
   const emailUrl = getEmailUrl(event.organizer_email || event.contact_email);
