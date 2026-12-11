@@ -6,12 +6,14 @@ on:
       - ".github/workflows/canonical-catalogue-evidence.yml"
       - "scripts/audit-live-catalogue.mjs"
       - "scripts/check-public-discovery-release.mjs"
+      - "scripts/check-canonical-commercial-entrypoints.mjs"
   pull_request:
     branches: ["main"]
     paths:
       - ".github/workflows/canonical-catalogue-evidence.yml"
       - "scripts/audit-live-catalogue.mjs"
       - "scripts/check-public-discovery-release.mjs"
+      - "scripts/check-canonical-commercial-entrypoints.mjs"
   workflow_dispatch:
     inputs:
       expected_build_sha:
@@ -55,6 +57,9 @@ jobs:
       - name: Anonymous browser verification of reviewed event
         if: ${{ !cancelled() }}
         run: node scripts/test-canonical-approved-event.mjs
+      - name: Verify commercial entry pages on canonical full mode
+        if: ${{ !cancelled() && inputs.expected_release_mode == 'full' }}
+        run: node scripts/check-canonical-commercial-entrypoints.mjs "$HKFF_EXPECTED_BUILD_SHA"
       - name: Actual canonical catalogue release gate
         if: ${{ !cancelled() }}
         env:
