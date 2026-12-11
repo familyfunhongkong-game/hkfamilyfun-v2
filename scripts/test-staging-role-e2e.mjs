@@ -117,6 +117,38 @@ try{
  ok(await merchant.c.storage.from("event-images").upload(storagePath,bytes,{contentType:"image/webp",upsert:false}),"merchant image upload");
  const cover=merchant.c.storage.from("event-images").getPublicUrl(storagePath).data.publicUrl;
  assert.ok((await fetch(cover)).ok);ok(await merchant.c.from("events").update({cover_image_url:cover}).eq("id",eventId).select("id").single(),"save cover");
+
+ // Real merchant edit browser: dispatch native clipboard event with both MIME representations.
+ // This synthetic payload tests formatting without storing the organizer's outdated ticket prices.
+ const emojiUrl="https://fonts.gstatic.com/s/e/notoemoji/17.0/1f575_fe0f_200d_2642_fe0f/32.png";
+ const plainPress="🎄 Synthetic Christmas family event\nFree Entry! QA fixture only.\n\n📅 Dates: 15 January 2030\n🔗 https://example.com/programme";
+ const richPress='<div>🎄 Synthetic Christmas family event</div><div>Free Entry! QA fixture only.</div><div><br></div><div><img src="'+emojiUrl+'"> Kids mission / 親子歷奇</div><div>📅 Dates: 15 January 2030</div><div>🔗 <a href="https://example.com/programme">Official programme</a></div><script>window.hkffPasteExecuted=true</script>';
+ const expectedPress="🎄 Synthetic Christmas family event\nFree Entry! QA fixture only.\n\n🕵️‍♂️ Kids mission / 親子歷奇\n📅 Dates: 15 January 2030\n🔗 Official programme (https://example.com/programme)";
+ await go("/merchant/events/"+eventId+"/edit");
+ await wait("Array.from(document.querySelectorAll('button')).some(b=>b.innerText.includes('6. 內容提交'))");
+ await ev("Array.from(document.querySelectorAll('button')).find(b=>b.innerText.includes('6. 內容提交')).click()");
+ const field="[data-event-copy-editor] textarea";
+ await wait("!!document.querySelector("+JSON.stringify(field)+")&&!document.querySelector("+JSON.stringify(field)+").disabled");
+ const pastePress=async(plain,html)=>ev("(()=>{const node=document.querySelector("+JSON.stringify(field)+");node.focus();node.select();const clipboardData=new DataTransfer();clipboardData.setData('text/plain',"+JSON.stringify(plain)+");if("+JSON.stringify(Boolean(html))+")clipboardData.setData('text/html',"+JSON.stringify(html)+");node.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));return true;})()");
+ await pastePress(plainPress,"");
+ await wait("document.querySelector("+JSON.stringify(field)+")?.value==="+JSON.stringify(plainPress));
+ await wait("!document.querySelector("+JSON.stringify(field)+").disabled");
+ await pastePress(plainPress,richPress);
+ await wait("document.querySelector("+JSON.stringify(field)+")?.value==="+JSON.stringify(expectedPress));
+ assert.equal(await ev("Boolean(window.hkffPasteExecuted)"),false,"pasted script did not execute");
+ await ev("Array.from(document.querySelectorAll('[data-event-copy-editor] button')).find(b=>b.innerText==='預覽貼上內容').click()");
+ await wait("Array.from(document.querySelectorAll('[data-event-copy-editor] [data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector('a[href=\"https://example.com/programme\"]'))");
+ await wait("!document.querySelector('[data-testid=event-save-preview]').disabled");
+ await ev("document.querySelector('[data-testid=event-save-preview]').click()");
+ await wait("location.pathname==="+JSON.stringify("/merchant/events/"+eventId+"/preview"));
+ await wait("Array.from(document.querySelectorAll('[data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector('a[href=\"https://example.com/programme\"]'))");
+ const persisted=ok(await merchant.c.from("events").select("description_tc,status").eq("id",eventId).single(),"saved organizer press copy");
+ assert.equal(persisted.description_tc,expectedPress);assert.equal(persisted.status,"draft");
+ assert.equal((await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle()).data,null);
+ await cmd("Page.reload");
+ await wait("Array.from(document.querySelectorAll('[data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+")");
+ pass("merchant browser plain and HTML clipboard paste, emoji recovery, safe URL, save and reload preview, draft private");
+
  ok(await merchant.c.from("events").update({status:"submitted"}).eq("id",eventId).select("id").single(),"submit");
  assert.equal((await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle()).data,null);
  const publishedStatus="published";
@@ -132,6 +164,9 @@ try{
  await wait("document.querySelector('[data-event-detail] h1')?.textContent.includes("+JSON.stringify(title)+")");
  await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(cover)+" && image.complete && image.naturalWidth>0)");
  pass("published event details and uploaded cover render in an anonymous browser");
+ await wait("Array.from(document.querySelectorAll(\'[data-event-detail] [data-event-copy]\')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector(\'a[href=\"https://example.com/programme\"]\'))");
+ assert.equal(await ev("Boolean(window.hkffPasteExecuted)"),false);
+ pass("same merchant-pasted description and safe link on actual public detail after approval");
  // Exercise the actual independent image pipeline on the existing synthetic event.
  // Random, non-personal pixels produce unique bytes; no real event image is changed.
  const fixtureBytes=await sharp(randomBytes(480*270*3),{raw:{width:480,height:270,channels:3}}).webp({quality:60}).toBuffer();
