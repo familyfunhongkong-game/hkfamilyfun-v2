@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+import sharp from "sharp";
+import { storedAiCover } from "../lib/events/editorial-cover-location.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,7 +17,7 @@ const client=(k=key)=>createClient(url,k,{auth:{persistSession:false,autoRefresh
 const seed=client(service), anon=client();
 const tag="HKFF-QA-"+randomUUID().slice(0,12), password="Qz9!"+randomUUID();
 const ids=[], sessions=[], cleanupErrors=[];
-let merchantId,eventId,storagePath,chrome,socket,profile,bannerId,communityId,adminClient;
+let merchantId,eventId,storagePath,editorialTestPath,chrome,socket,profile,bannerId,communityId,adminClient;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(r,label)=>{if(r.error)throw Error(label+": "+r.error.message);return r.data;};
 const pass=label=>console.log("PASS "+label);
@@ -130,6 +132,38 @@ try{
  await wait("document.querySelector('[data-event-detail] h1')?.textContent.includes("+JSON.stringify(title)+")");
  await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(cover)+" && image.complete && image.naturalWidth>0)");
  pass("published event details and uploaded cover render in an anonymous browser");
+ // Exercise the actual independent image pipeline on the existing synthetic event.
+ // Random, non-personal pixels produce unique bytes; no real event image is changed.
+ const fixtureBytes=await sharp(randomBytes(480*270*3),{raw:{width:480,height:270,channels:3}}).webp({quality:60}).toBuffer();
+ const fixtureDigest=createHash("sha256").update(fixtureBytes).digest("hex");
+ const fixtureName=fixtureDigest+".webp";
+ const fixturePath="editorial-ai/v1/"+fixtureName;
+ const bucket=seed.storage.from("event-images");
+ const existing=ok(await bucket.list("editorial-ai/v1",{search:fixtureName,limit:10}),"check unused exact fixture path");
+ assert.ok(!existing.some(x=>x.name===fixtureName),"Refuse to modify an existing editorial object");
+ editorialTestPath=fixturePath;
+ for(const [role,actor] of [["anonymous",anon],["member",member.c],["merchant",merchant.c]]){
+   const denied=await actor.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false});
+   assert.ok(denied.error,role+" must not upload editorial assets");
+ }
+ ok(await admin.c.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false}),"admin editorial upload");
+ const duplicate=await admin.c.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false});
+ assert.ok(duplicate.error,"Create-only upload must reject duplicate path");
+ const editorialCover=admin.c.storage.from("event-images").getPublicUrl(fixturePath).data.publicUrl;
+ assert.deepEqual(storedAiCover(editorialCover),{project:"gwoiocllrgdwuxzibcuu",sha256:fixtureDigest});
+ const stored=await fetch(editorialCover,{redirect:"error",signal:AbortSignal.timeout(20000)});
+ assert.equal(stored.status,200);assert.match(stored.headers.get("content-type")||"",/^image\\/webp(?:;|$)/);
+ const downloaded=Buffer.from(await stored.arrayBuffer());
+ assert.equal(downloaded.length,fixtureBytes.length);
+ assert.equal(createHash("sha256").update(downloaded).digest("hex"),fixtureDigest);
+ const dimensions=await sharp(downloaded).metadata();assert.equal(dimensions.width,480);assert.equal(dimensions.height,270);
+ ok(await admin.c.from("events").update({cover_image_url:editorialCover}).eq("id",eventId).select("id").single(),"associate synthetic editorial cover");
+ assert.equal(ok(await anon.from("public_events_i18n").select("cover_image_url").eq("id",eventId).single(),"anonymous synthetic cover").cover_image_url,editorialCover);
+ await cmd("Page.reload");
+ await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(editorialCover)+" && image.complete && image.naturalWidth>0 && !!image.parentElement?.querySelector('[data-ai-cover-label=true]'))");
+ assert.ok(await ev("Array.from(document.querySelectorAll('[data-ai-cover-label=true]')).some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'&&/AI\\s*(示意[圖图]|Illustration)/i.test(el.innerText)})"),"Visible AI disclosure for stored asset");
+ pass("real staging editorial Storage admin upload, denied anonymous/member/merchant upload, create-only hash and decoded browser AI label");
+
  await login("/member/account",member);await wait("!!document.querySelector('[data-testid=member-dashboard]')");
  await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
  await ev("(()=>{const s=document.querySelector('[data-testid=member-event-select]');s.value="+JSON.stringify(eventId)+";s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
@@ -259,6 +293,7 @@ try{
 
  if(storagePath)await clean("storage",()=>seed.storage.from("event-images").remove([storagePath]));
  if(eventId)await clean("event",()=>seed.from("events").delete().eq("id",eventId));
+ if(editorialTestPath){await clean("editorial test object",()=>seed.storage.from("event-images").remove([editorialTestPath]));const name=editorialTestPath.split("/").at(-1);const remaining=await seed.storage.from("event-images").list("editorial-ai/v1",{search:name,limit:10});if(remaining.error||remaining.data.some(x=>x.name===name))cleanupErrors.push("Editorial test object cleanup not verified");else pass("exact synthetic editorial object removed");}
  if(merchantId)await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));
  // Audit history is intentionally append-only, even to the service API. Never weaken it for tests.
  // Synthetic audit entries retain the QA tag and no real customer information.
