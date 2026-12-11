@@ -1,6 +1,7 @@
 ﻿"use client";
 import { localizeRegistrationLink } from "@/lib/events/registration-link";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { EventCopy, EventOriginalImageLink } from "@/components/events/EventCopy";
 import {verifiedProgramme,currentProgrammeSession,multiDistrictLabel} from "@/lib/events/programme-groups";
 import { publicFirstRelease } from "@/lib/public-first-release";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
@@ -1252,6 +1253,7 @@ export default function PublicEventDetailPage() {
                 </div>
               </div>
 
+              <EventOriginalImageLink src={selectedImage?.url} locale={locale} />
               {images.length > 1 ? (
                 <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-white p-3">
                   {images.map((image, index) => (
@@ -1462,33 +1464,18 @@ export default function PublicEventDetailPage() {
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
           <SectionCard title={m.details} icon="✨">
-            <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-              {description}
-            </div>
+            <EventCopy text={description} />
           </SectionCard>
 
           {highlights ? (
             <SectionCard title={m.highlights} icon="⭐">
-              <ul className="space-y-2.5 text-sm font-medium leading-7 text-slate-700">
-                {highlights
-                  .split(/\n+/)
-                  .map((item) => item.replace(/^[•·*-]\s*/, "").trim())
-                  .filter(Boolean)
-                  .map((item, index) => (
-                    <li key={`${item}-${index}`} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-              </ul>
+              <EventCopy text={highlights} />
             </SectionCard>
           ) : null}
 
           {terms ? (
             <SectionCard title={m.important} icon="⚠️">
-              <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-                {terms}
-              </div>
+              <EventCopy text={terms} />
             </SectionCard>
           ) : null}
 

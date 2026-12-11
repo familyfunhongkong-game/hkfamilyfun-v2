@@ -25,8 +25,10 @@ const requiredSignals = [
   "rel=\"noopener noreferrer\"",
   "structuredLocalizedText",
   "recurrenceDateNote",
-  ".split(/\\n+/)",
-  "bg-purple-500",
+  "<EventCopy text={description}",
+  "<EventCopy text={highlights}",
+  "<EventCopy text={terms}",
+  "<EventOriginalImageLink src={selectedImage?.url}",
 ];
 
 let failed = false;
