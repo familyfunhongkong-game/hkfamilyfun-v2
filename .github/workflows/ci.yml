@@ -44,6 +44,9 @@ jobs:
           node --check scripts/recover-legacy-event-images.mjs
           node --check scripts/merchant-auth-e2e.mjs
 
+      - name: Verify programme grouping and venue selection
+        run: node --experimental-strip-types scripts/test-programme-groups.mjs
+
       - name: Verify Admin approval email routing and fail-closed safeguards
         run: node scripts/test-approval-recipient.mjs
 

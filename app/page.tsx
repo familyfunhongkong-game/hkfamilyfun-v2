@@ -7,7 +7,8 @@ import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
 import PromotionSlot from "@/components/promotion-slot";
 import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
-import DiscoveryHome from "@/components/home/DiscoveryHome";
+import DiscoveryHome, {HomeCard} from "@/components/home/DiscoveryHome";
+import {groupProgrammeCards} from "@/lib/events/programme-groups";
 import PublicEventCard from "@/components/events/PublicEventCard";
 import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
 import {
@@ -41,7 +42,8 @@ export default async function HomePage() {
 
   if (publicFirstRelease) return <DiscoveryHome events={events} top={homeTopBanners} middle={homeMiddleBanners} locale={locale}/>;
 
-  const latestSorted = [...events].sort(
+  const groupedEvents=groupProgrammeCards(events,events,e=>e.programmeKey).map(({event,sessions})=>({...event,programmeDistricts:[...new Set(sessions.map(s=>s.district))],programmeSessionCount:sessions.length}));
+  const latestSorted = [...groupedEvents].sort(
     (a, b) => eventTimestamp(b) - eventTimestamp(a),
   );
 
@@ -207,7 +209,7 @@ export default async function HomePage() {
         {featuredEvents.length ? (
           <div className={featuredGridClass}>
             {featuredEvents.map((event) => (
-              <FeaturedEditorialCard key={event.id} event={event} locale={locale} />
+              (event.programmeSessionCount??0)>1?<HomeCard key={event.id} event={event} locale={locale}/>:<FeaturedEditorialCard key={event.id} event={event} locale={locale} />
             ))}
           </div>
         ) : (
@@ -243,7 +245,7 @@ export default async function HomePage() {
           {latestUpdated.length ? (
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {latestUpdated.map((event) => (
-                <PublicEventCard key={event.id} event={event} locale={locale} />
+                (event.programmeSessionCount??0)>1?<HomeCard key={event.id} event={event} locale={locale}/>:<PublicEventCard key={event.id} event={event} locale={locale} />
               ))}
             </div>
           ) : (
