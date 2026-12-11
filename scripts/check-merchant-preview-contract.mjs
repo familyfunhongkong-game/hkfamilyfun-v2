@@ -69,9 +69,9 @@ const editor = await readFile("app/merchant/events/[id]/edit/page.tsx","utf8");
 const renderer = await readFile("components/events/EventCopy.tsx","utf8");
 const copyEditor = await readFile("components/events/EventCopyEditor.tsx","utf8");
 for (const signal of ["data-testid=\"event-save-preview\"","await saveEvent()","<EventCopyEditor","<EventCopy text={form.description_tc","key: \"mixed\""]) if (!editor.includes(signal)) throw Error("Missing merchant editor contract: "+signal);
-for (const signal of ["whitespace-pre-wrap","[overflow-wrap:anywhere]","{text}","target=\"_blank\"","rel=\"noopener noreferrer\""]) if (!renderer.includes(signal)) throw Error("Missing shared text/image contract: "+signal);
+for (const signal of ["whitespace-pre-wrap","[overflow-wrap:anywhere]","eventCopyTokens(text)","target=\"_blank\"","rel=\"noopener noreferrer\""]) if (!renderer.includes(signal)) throw Error("Missing shared text/image contract: "+signal);
 if (renderer.includes("dangerouslySetInnerHTML") || copyEditor.includes("dangerouslySetInnerHTML")) throw Error("Untrusted rich HTML must never execute");
-if (!copyEditor.includes("selectionStart") || !copyEditor.includes("setSelectionRange") || !copyEditor.includes("e.target.value")) throw Error("Emoji insertion and native paste contract missing");
+if (!copyEditor.includes("selectionStart") || !copyEditor.includes("setSelectionRange") || !copyEditor.includes("e.target.value") || !copyEditor.includes("onPaste={paste}") || !copyEditor.includes("extractClipboardEventCopy")) throw Error("Emoji insertion and native paste contract missing");
 console.log("PASS shared copy renderer, emoji insertion, mixed-price option, save-before-preview and original image link contract");
 
 const {createHash}=await import("node:crypto");
@@ -79,3 +79,5 @@ const manifest=JSON.parse(await readFile("assets/editorial-cover-source/canto-ma
 const bytes=await readFile("public"+manifest.path);
 if(bytes.length!==manifest.bytes || createHash("sha256").update(bytes).digest("hex")!==manifest.sha256)throw Error("Organizer-supplied poster changed");
 console.log("PASS exact organizer-supplied poster bytes");
+
+await import("./test-event-copy-paste.mjs");

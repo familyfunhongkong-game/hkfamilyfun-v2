@@ -2639,10 +2639,11 @@ export default function MerchantEventEditPage() {
           {step === 5 ? (
             <Section
               title="Step 6：內容細節及提交"
-              desc="最後檢查活動內容、注意事項、主辦資料及完整度。"
+              desc="可直接貼上完整主辦方宣傳稿，或使用下方選填欄位整理亮點及注意事項。日期、地點、收費與報名仍須核對結構化欄位，確保搜尋及日曆正確。"
+
             >
               <EventCopyEditor
-                label="詳細介紹（繁中）"
+                label="完整宣傳稿／詳細介紹（繁中或中英混合）"
                 disabled={!editable || saving || autosaveState === "saving"}
                 value={form.description_tc}
                 onChange={(value) => updateField("description_tc", value)}
@@ -2659,6 +2660,7 @@ export default function MerchantEventEditPage() {
                 value={form.description_en}
                 onChange={(value) => updateField("description_en", value)}
               />
+              <p className="md:col-span-2 rounded-xl bg-purple-50 p-3 text-sm leading-6 text-purple-900">下方亮點及注意事項屬選填。如已包含在完整宣傳稿，毋須重複輸入；保留主辦方原文。</p>
               <EventCopyEditor
                 label="活動亮點（繁中）"
                 disabled={!editable || saving || autosaveState === "saving"}

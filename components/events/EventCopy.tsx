@@ -1,11 +1,13 @@
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
+import { eventCopyTokens } from "@/lib/events/event-copy.mjs";
+import { Fragment } from "react";
 
 /** React text only: native pasted Unicode, emoji, bullets and line breaks.
  * No raw HTML, Markdown execution or arbitrary pasted markup.
  */
 export function EventCopy({ text }: { text: string }) {
-  return <div data-event-copy className="min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-medium leading-7 text-slate-700 sm:text-base sm:leading-8" dir="auto">{text}</div>;
+  return <div data-event-copy className="min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm font-medium leading-7 text-slate-700 sm:text-base sm:leading-8" dir="auto">{eventCopyTokens(text).map((part,index)=>part.href ? <a key={index} href={part.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all font-semibold text-purple-700 underline underline-offset-2">{part.text}</a> : <Fragment key={index}>{part.text}</Fragment>)}</div>;
 }
 
 export function EventOriginalImageLink({ src, locale = "zh-Hant" }: { src?: string | null; locale?: AppLocale }) {
