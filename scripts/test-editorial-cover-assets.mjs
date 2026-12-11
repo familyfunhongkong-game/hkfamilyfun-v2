@@ -48,6 +48,23 @@ assert.equal(new Set([...libraryByPath.values(),...kfbgBatch,...scienceBatch,...
 assert.equal(new Set([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>a.filename)).size,8);
 const kfbgByPath=new Map([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>["/images/ai-event-covers/"+a.filename,a]));
 const cantoManifest=JSON.parse(await readFile("assets/editorial-cover-source/canto-mas-official-20261211.json","utf8"));
+// Only canonical local filenames are permitted in this local-asset QA.
+// Reject traversal, URL suffixes and SVG markup before HTTP, disk or contact-sheet use.
+const isLocalCoverPath = path => typeof path === "string" &&
+  /^\/images\/(?:ai-event-covers|official-event-covers)\/[a-z0-9][a-z0-9-]*\.webp$/.test(path) &&
+  (path.startsWith("/images/ai-event-covers/") || path === cantoManifest.path);
+assert.equal(isLocalCoverPath(cantoManifest.path), true);
+assert.equal(isLocalCoverPath(fanlingCover), true);
+for (const invalid of [
+  null, "", "/images/ai-event-covers/../secret.webp",
+  "/images/ai-event-covers/%2e%2e/secret.webp",
+  "/images/ai-event-covers/a.webp?x=1",
+  "/images/ai-event-covers/a.webp#x",
+  "/images/ai-event-covers/a<svg>.webp",
+  "/images/ai-event-covers/a.webp/extra",
+  "https://example.com/images/ai-event-covers/a.webp",
+  "/images/official-event-covers/unreviewed.webp",
+]) assert.equal(isLocalCoverPath(invalid), false, String(invalid));
 const paths=[...new Set([cantoManifest.path,centralChristmasCover,fanlingCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
@@ -56,7 +73,7 @@ for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_reject
 }
 const thumbs=[];
 for(const path of paths){
- assert.ok(path===cantoManifest.path||path.startsWith("/images/ai-event-covers/"),"Expected exact official poster or owned AI cover "+path);
+ assert.ok(isLocalCoverPath(path),"Expected canonical local cover path "+path);
  const r=await fetch(base+path,{redirect:"error",signal:AbortSignal.timeout(30000)});assert.equal(r.status,200,path);
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
