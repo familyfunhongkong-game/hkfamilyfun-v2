@@ -5,18 +5,36 @@ on:
     paths:
       - ".github/workflows/canonical-catalogue-evidence.yml"
       - "scripts/audit-live-catalogue.mjs"
+      - "scripts/check-public-discovery-release.mjs"
   pull_request:
     branches: ["main"]
     paths:
       - ".github/workflows/canonical-catalogue-evidence.yml"
       - "scripts/audit-live-catalogue.mjs"
+      - "scripts/check-public-discovery-release.mjs"
   workflow_dispatch:
+    inputs:
+      expected_build_sha:
+        description: "Exact approved production commit SHA"
+        required: true
+        type: string
+      expected_release_mode:
+        description: "Expected production release mode"
+        required: true
+        default: public-first
+        type: choice
+        options:
+          - public-first
+          - full
 permissions:
   contents: read
 jobs:
   canonical:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      HKFF_EXPECTED_BUILD_SHA: ${{ inputs.expected_build_sha || 'e2862efca335aa5c52de29d6246b5ab4d7083099' }}
+      HKFF_EXPECTED_RELEASE_MODE: ${{ inputs.expected_release_mode || 'public-first' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -30,8 +48,8 @@ jobs:
             printf '%s ' "$route"
             curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
           done
-      - name: Exact deployed public-first version and all thirty-five cover hashes
-        run: node scripts/check-public-discovery-release.mjs e2862efca335aa5c52de29d6246b5ab4d7083099
+      - name: Exact deployed version, release mode and cover hashes
+        run: node scripts/check-public-discovery-release.mjs "$HKFF_EXPECTED_BUILD_SHA" "$HKFF_EXPECTED_RELEASE_MODE"
       - name: Verify actual Family Fun brand icon bytes and public metadata
         run: node scripts/check-canonical-brand-icons.mjs
       - name: Anonymous browser verification of reviewed event
@@ -41,7 +59,6 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
-          HKFF_EXPECTED_BUILD_SHA: e2862efca335aa5c52de29d6246b5ab4d7083099
         shell: bash
         run: |
           ids=()
