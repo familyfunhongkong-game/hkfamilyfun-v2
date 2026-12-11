@@ -823,6 +823,7 @@ export default function PublicEventDetailPage() {
   const [programmeSessions,setProgrammeSessions]=useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState("");
+  const [unavailable, setUnavailable] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -843,6 +844,7 @@ export default function PublicEventDetailPage() {
       setLoading(true);
       setProgrammeSessions([]);
       setErrorText("");
+      setUnavailable(false);
 
       if (!eventId || !UUID_REGEX.test(eventId)) {
         setErrorText(
@@ -892,6 +894,7 @@ export default function PublicEventDetailPage() {
       }
 
       if (!data || !isCoverCandidate((data as EventRecord).cover_image_url)) {
+        setUnavailable(true);
         setErrorText(
           activeLocale === "en"
             ? "This event may have ended or is no longer available."
@@ -1012,7 +1015,7 @@ export default function PublicEventDetailPage() {
         <div className="mx-auto max-w-4xl">
           <div className="rounded-3xl border border-rose-200 bg-white p-8 shadow-sm">
             <p className="text-sm font-extrabold text-rose-600">{m.loadFailed}</p>
-            <p className="mt-2 text-sm text-slate-600">{errorText}</p>
+            <p data-event-unavailable={unavailable ? "" : undefined} className="mt-2 text-sm text-slate-600">{errorText}</p>
             <Link
               href="/events"
               className="mt-6 inline-flex rounded-full bg-slate-950 px-5 py-3 text-sm font-extrabold text-white"

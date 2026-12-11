@@ -273,7 +273,7 @@ try{
  }
  await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
  await go("/events/"+eventId);
- await wait("/This event could not be found|找不到此活動|找不到此活动/.test(document.body.innerText)");
+ await wait("Boolean(document.querySelector('[data-event-unavailable]'))");
  pass("anonymous detail suppresses a withdrawn event");
 
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
