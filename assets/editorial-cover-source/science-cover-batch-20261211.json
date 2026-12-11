@@ -1,0 +1,30 @@
+[
+  {
+    "eventId": "22379ce5-75ca-44ec-9cba-5ee973087b0a",
+    "filename": "science-stream-insects.webp",
+    "sourceUrl": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "bytes": 67746,
+    "width": 1000,
+    "height": 545,
+    "sha256": "ed9b19634ede6467c883dd928d440706b2971a4181b1ce8b072c39550eee661f",
+    "gitBlob": "dc9d1dbe1f50deef76aaa7ecd9a269d39ff7481a",
+    "generationId": "8759b1b4-3180-4d82-aa4f-25169e84819a",
+    "provenance": "Original AI-generated editorial illustration; not actual organiser event photography. Cropped to remove divider, resized and decoded as WebP.",
+    "review": "private_pending",
+    "productionAssociation": false
+  },
+  {
+    "eventId": "77eedeaa-f7c9-44f6-8608-9ac11966fed9",
+    "filename": "science-ocean-currents.webp",
+    "sourceUrl": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+    "bytes": 57528,
+    "width": 1000,
+    "height": 539,
+    "sha256": "2602a880b0a10fd2acac719907fa991a5c406c8eb0718175f50a50c9ad955a94",
+    "gitBlob": "e114d95e8a6a14ad3aabb6f55b5105e43af1e0ff",
+    "generationId": "8759b1b4-3180-4d82-aa4f-25169e84819a",
+    "provenance": "Original AI-generated editorial illustration; not actual organiser event photography. Cropped to remove divider, resized and decoded as WebP.",
+    "review": "private_pending",
+    "productionAssociation": false
+  }
+]

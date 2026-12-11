@@ -40,7 +40,13 @@ const fanlingCover = "/images/ai-event-covers/fanling-story-colouring.webp";
 const kfbgBatch=JSON.parse(await readFile("assets/editorial-cover-source/kfbg-cover-batch-20261211.json","utf8"));
 assert.equal(kfbgBatch.length,2);
 assert.equal(new Set(kfbgBatch.map(a=>a.sha256)).size,2);
-const kfbgByPath=new Map(kfbgBatch.map(a=>["/images/ai-event-covers/"+a.filename,a]));
+const scienceBatch=JSON.parse(await readFile("assets/editorial-cover-source/science-cover-batch-20261211.json","utf8"));
+assert.equal(scienceBatch.length,2);
+const fourBatch=JSON.parse(await readFile("assets/editorial-cover-source/four-cover-batch-20261211.json","utf8"));
+assert.equal(fourBatch.length,4);
+assert.equal(new Set([...libraryByPath.values(),...kfbgBatch,...scienceBatch,...fourBatch].map(a=>a.sha256)).size,43);
+assert.equal(new Set([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>a.filename)).size,8);
+const kfbgByPath=new Map([...kfbgBatch,...scienceBatch,...fourBatch].map(a=>["/images/ai-event-covers/"+a.filename,a]));
 const paths=[...new Set([centralChristmasCover,fanlingCover,...kfbgByPath.keys(),...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
