@@ -106,3 +106,13 @@ const cols=4,rows=Math.ceil(thumbs.length/cols);
 await mkdir("qa-screenshots",{recursive:true});
 await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
 console.log("PASS current public covers, Central Christmas Town and 10 photo candidates; 61 rejected records remain held");
+
+// Organizer-supplied official image is distinct from AI illustrations. Check exact HTTP bytes.
+const cantoManifest=JSON.parse(await readFile("assets/editorial-cover-source/canto-mas-official-20261211.json","utf8"));
+const cantoResponse=await fetch("http://127.0.0.1:3001"+cantoManifest.path,{redirect:"error"});
+assert.equal(cantoResponse.status,200);
+assert.equal((cantoResponse.headers.get("content-type")||"").split(";")[0],"image/webp");
+const cantoBytes=Buffer.from(await cantoResponse.arrayBuffer());
+assert.equal(cantoBytes.length,cantoManifest.bytes);
+assert.equal(createHash("sha256").update(cantoBytes).digest("hex"),cantoManifest.sha256);
+console.log("PASS exact served CANTO-mas organizer poster");

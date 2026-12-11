@@ -4,6 +4,9 @@ import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { EventCopy, EventOriginalImageLink } from "@/components/events/EventCopy";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { localizedText, uiText, type AppLocale } from "@/lib/i18n/config";
 
 type JsonValue =
   | string
@@ -17,9 +20,21 @@ type EventRecord = {
   id: string;
 
   title_tc?: string | null;
+  title_sc?: string | null;
   title_en?: string | null;
   short_description_tc?: string | null;
+  short_description_sc?: string | null;
+  short_description_en?: string | null;
   description_tc?: string | null;
+  description_sc?: string | null;
+  description_en?: string | null;
+  highlights?: string | null;
+  highlights_sc?: string | null;
+  highlights_en?: string | null;
+  terms?: string | null;
+  terms_sc?: string | null;
+  terms_en?: string | null;
+  is_full?: boolean | null;
 
   status?: string | null;
   approval_status?: string | null;
@@ -196,7 +211,7 @@ function uniqueImages(input: string[]): string[] {
 
   for (const raw of input) {
     const url = raw.trim();
-    if (!isValidUrl(url)) continue;
+    if (!isCoverCandidate(url)) continue;
 
     const key = url.toLowerCase();
     if (seen.has(key)) continue;
@@ -209,7 +224,7 @@ function uniqueImages(input: string[]): string[] {
 }
 
 function getGalleryImages(event: EventRecord): GalleryImage[] {
-  const cover = isValidUrl(event.cover_image_url)
+  const cover = isCoverCandidate(event.cover_image_url)
     ? event.cover_image_url.trim()
     : "";
 
@@ -410,6 +425,7 @@ function getTagArray(value: unknown): string[] {
 }
 
 function getPrimaryActionUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isValidUrl(event.registration_url)) return event.registration_url.trim();
   if (isValidUrl(event.booking_url)) return event.booking_url.trim();
   if (isValidUrl(event.official_url)) return event.official_url.trim();
@@ -418,6 +434,7 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord): string {
+  if (event.is_full === true) return "已額滿";
   const custom = safeText(event.cta_label || event.cta_text, "");
   if (custom) return custom;
 
@@ -616,7 +633,8 @@ export default function MerchantEventPreviewPage() {
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [viewMode, setViewMode] = useState<"market" | "detail">("market");
+  const [viewMode, setViewMode] = useState<"market" | "detail">("detail");
+  const [locale, setLocale] = useState<AppLocale>("zh-Hant");
 
   useEffect(() => {
     let ignore = false;
@@ -722,15 +740,11 @@ export default function MerchantEventPreviewPage() {
     );
   }
 
-  const title = safeText(event.title_tc, "未命名活動");
-  const shortDescription = safeText(
-    event.short_description_tc,
-    "系統已根據商戶資料建立活動草稿，請商戶在正式提交審批前確認內容。",
-  );
-  const description = safeText(
-    event.description_tc,
-    "暫未提供詳細活動內容。",
-  );
+  const title = localizedText(locale,{tc:event.title_tc,sc:event.title_sc,en:event.title_en,fallback:uiText(locale,"未命名活動","未命名活动","Untitled event")});
+  const shortDescription = localizedText(locale,{tc:event.short_description_tc,sc:event.short_description_sc,en:event.short_description_en});
+  const description = localizedText(locale,{tc:event.description_tc,sc:event.description_sc,en:event.description_en,fallback:uiText(locale,"暫未提供詳細活動內容。","暂未提供详细活动内容。","Detailed event information is not available yet.")});
+  const highlights = localizedText(locale,{tc:event.highlights,sc:event.highlights_sc,en:event.highlights_en});
+  const terms = localizedText(locale,{tc:event.terms,sc:event.terms_sc,en:event.terms_en});
   const venue = safeText(
     event.venue_name || event.venue_name_tc,
     safeText(event.address || event.address_tc, safeText(event.district, "地點待定")),
@@ -784,6 +798,7 @@ export default function MerchantEventPreviewPage() {
             <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950">
               活動提交前預覽
             </h1>
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="內容預覽語言">{(["zh-Hant","zh-Hans","en"] as const).map(lang=><button key={lang} type="button" aria-pressed={locale===lang} onClick={()=>setLocale(lang)} className={"min-h-10 rounded-xl border px-3 text-sm font-bold "+(locale===lang?"border-purple-700 bg-purple-50 text-purple-700":"border-slate-200")}>{lang==="zh-Hant"?"繁體中文":lang==="zh-Hans"?"简体中文":"English"}</button>)}</div>
             <p className="mt-2 max-w-3xl text-sm font-medium text-slate-500">
               此頁會同步 edit page 的封面裁切、圖片排序及 Gallery 圖片。提交審批前請檢查圖片、日期、地點、收費及報名連結。
             </p>
@@ -1039,13 +1054,14 @@ export default function MerchantEventPreviewPage() {
                 ))}
               </div>
             </div>
+            <EventOriginalImageLink src={selectedImage?.url} locale={locale} />
           </SectionCard>
 
-          <SectionCard title="活動資料" icon="📝">
-            <div className="prose prose-sm max-w-none text-slate-700">
-              <p className="whitespace-pre-wrap leading-7">{description}</p>
-            </div>
+          <SectionCard title={uiText(locale,"活動詳情","活动详情","Event details")} icon="📝">
+            <EventCopy text={description} />
           </SectionCard>
+          {highlights && <SectionCard title={uiText(locale,"活動亮點","活动亮点","Highlights")} icon="⭐"><EventCopy text={highlights} /></SectionCard>}
+          {terms && <SectionCard title={uiText(locale,"注意事項","注意事项","Important information")} icon="⚠️"><EventCopy text={terms} /></SectionCard>}
 
           <SectionCard title="地點及交通" icon="📍">
             <div className="grid gap-3 md:grid-cols-2">
