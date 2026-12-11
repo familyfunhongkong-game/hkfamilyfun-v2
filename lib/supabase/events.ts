@@ -4,7 +4,8 @@ import { verifiedProgramme } from "@/lib/events/programme-groups";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import { localizedText, type AppLocale } from "@/lib/i18n/config";
 import { formatEventAge } from "@/lib/events/age-display";
-import { isExplicitlyExpiredEvent } from "@/lib/events/visibility";
+import { hongKongToday } from "@/lib/events/visibility";
+import { eventSchedule, nextEventOccurrence } from "@/lib/events/recurrence";
 import {
   formatEventCategory,
   normalizeEventTags,
@@ -79,38 +80,10 @@ function formatDate(date: string | null, locale: AppLocale) {
   return "日期待定";
 }
 
-function parseCalendarDate(value: string | null) {
-  if (!value) return null;
-
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) return null;
-
-  const date = new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3]),
-  );
-  date.setHours(0, 0, 0, 0);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
 function isInternalTestEvent(event: DatabaseEvent) {
   const title = String(event.title_tc || "").trim().toUpperCase();
   const venue = String(event.venue_name || "").trim().toUpperCase();
   return title.startsWith("HKFF E2E") || venue.includes("HKFF E2E TEST");
-}
-
-function isExpiredEvent(event: DatabaseEvent) {
-  if (!parseCalendarDate(event.end_date)) return false;
-
-  const todayText = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Hong_Kong",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-
-  return isExplicitlyExpiredEvent(event.end_date, todayText);
 }
 
 function formatTime(
@@ -315,8 +288,9 @@ export async function getPublishedEvents(locale: AppLocale = "zh-Hant"): Promise
     return [];
   }
 
+  const today = hongKongToday();
   return ((data || []) as DatabaseEvent[])
-    .filter((event) => isCoverCandidate(event.cover_image_url) && !isInternalTestEvent(event) && !isExpiredEvent(event))
+    .filter((event) => isCoverCandidate(event.cover_image_url) && !isInternalTestEvent(event) && nextEventOccurrence(eventSchedule(event), today))
     .map((event) => mapDatabaseEvent(event, locale));
 }
 
@@ -344,7 +318,7 @@ export async function getPublishedEventById(
   if (!data) return null;
 
   const event = data as DatabaseEvent;
-  if (!isCoverCandidate(event.cover_image_url) || isInternalTestEvent(event) || isExpiredEvent(event)) return null;
+  if (!isCoverCandidate(event.cover_image_url) || isInternalTestEvent(event)) return null;
 
   return mapDatabaseEvent(event, locale);
 }

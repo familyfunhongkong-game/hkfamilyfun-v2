@@ -1,3 +1,4 @@
+import { eventSchedule, nextEventOccurrence } from "../lib/events/recurrence.ts";
 import { createHash } from "node:crypto";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import { programmeKey } from "./catalogue-programme-key.mjs";
@@ -49,9 +50,7 @@ async function inspect(event) {
   if (!locales.every((locale) => normalize(event[`title_${locale}`]) && normalize(event[`description_${locale}`]))) {
     defects.push("missing translation");
   }
-  if (event.status !== "published" || !event.start_date || ((event.end_date || event.start_date) < today)) {
-    defects.push("ineligible date or status");
-  }
+  if (event.status !== "published" || !event.start_date) defects.push("ineligible status or missing start date");
   if (event.is_full === true) defects.push("registration full");
   if (!event.source_url) defects.push("missing source URL");
   const cover = event.cover_image_url;
@@ -97,14 +96,18 @@ async function inspect(event) {
   return { id: event.id, title: event.title_tc, coverHash: image.status === "fulfilled" ? image.value : null, defects };
 }
 
+const skippedPast = catalogue.events.filter(event =>
+  event.start_date && !nextEventOccurrence(eventSchedule(event), today));
+const skippedPastIds = new Set(skippedPast.map(event => event.id));
+const currentEvents = catalogue.events.filter(event => !skippedPastIds.has(event.id));
 const results = [];
-for (let offset = 0; offset < catalogue.events.length; offset += 5) {
-  results.push(...await Promise.all(catalogue.events.slice(offset, offset + 5).map(inspect)));
+for (let offset = 0; offset < currentEvents.length; offset += 5) {
+  results.push(...await Promise.all(currentEvents.slice(offset, offset + 5).map(inspect)));
 }
 
 // Flag shared covers across distinct programmes, not repeat sessions.
 const coverGroups = new Map();
-for (const event of catalogue.events) {
+for (const event of currentEvents) {
   if (!event.cover_image_url) continue;
   let key;
   try {
@@ -124,7 +127,7 @@ for (const result of results) {
 }
 
 const hashGroups = new Map();
-const eventsById = new Map(catalogue.events.map(event => [event.id, event]));
+const eventsById = new Map(currentEvents.map(event => [event.id, event]));
 for (const result of results) {
   if (!result.coverHash) continue;
   const event = eventsById.get(result.id);
@@ -142,18 +145,19 @@ for (const result of results) {
 
 const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
-const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
+const eligible = currentEvents.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
   programmeKey(event)
 )).size;
 const eligibleIds = new Set(eligible.map(({ id }) => id));
-const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
+const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id) && !skippedPastIds.has(id));
 console.log(JSON.stringify({
   buildSha: health.buildSha,
   missingExpectedIds,
   origin: origin.origin,
   hongKongDate: today,
   publicRows: catalogue.total,
+  skippedPastIds: [...skippedPastIds],
   structurallyEligibleRows: eligible.length,
   programmeEstimate,
   threshold,

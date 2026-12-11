@@ -1,4 +1,6 @@
 ﻿"use client";
+import { eventSchedule, nextEventOccurrence } from "@/lib/events/recurrence";
+import { hongKongToday } from "@/lib/events/visibility";
 import { localizeRegistrationLink } from "@/lib/events/registration-link";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { EventCopy, EventOriginalImageLink } from "@/components/events/EventCopy";
@@ -892,10 +894,10 @@ export default function PublicEventDetailPage() {
       if (!data || !isCoverCandidate((data as EventRecord).cover_image_url)) {
         setErrorText(
           activeLocale === "en"
-            ? "This event could not be found."
+            ? "This event may have ended or is no longer available."
             : activeLocale === "zh-Hans"
-              ? "找不到此活动。"
-              : "找不到此活動。",
+              ? "此活动可能已结束或已下架。"
+              : "此活動可能已結束或已下架。",
         );
         setEvent(null);
         setLoading(false);
@@ -1142,8 +1144,13 @@ export default function PublicEventDetailPage() {
   );
 
   const officialUrl = getOfficialWebsiteUrl(event);
-  const actionUrl = localizeRegistrationLink(getRegistrationUrl(event), locale) || getPrimaryActionUrl(event);
-  const actionLabel = getPrimaryActionLabel(event, locale);
+  const hasUpcomingOccurrence = Boolean(nextEventOccurrence(eventSchedule(event), hongKongToday()));
+  const actionUrl = hasUpcomingOccurrence
+    ? localizeRegistrationLink(getRegistrationUrl(event), locale) || getPrimaryActionUrl(event)
+    : null;
+  const actionLabel = hasUpcomingOccurrence
+    ? getPrimaryActionLabel(event, locale)
+    : uiText(locale, "活動已結束", "活动已结束", "Event ended");
   const phoneUrl = getPhoneUrl(event.organizer_phone || event.contact_phone);
   const emailUrl = getEmailUrl(event.organizer_email || event.contact_email);
   const whatsappUrl = getWhatsAppUrl(event.whatsapp);
