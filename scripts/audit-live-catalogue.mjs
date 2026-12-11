@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import { programmeKey } from "./catalogue-programme-key.mjs";
+import { storedAiCover } from "../lib/events/editorial-cover-location.mjs";
 
 const origin = new URL(process.env.HKFF_AUDIT_ORIGIN ?? "https://www.hkfamilyfun.com");
 const threshold = 100;
@@ -19,9 +20,11 @@ const today = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 }).format(new Date());
 const normalize = (value) => String(value ?? "").normalize("NFKC").trim().toLowerCase();
-const request = async (path) => {
+const request = async (path, allowStoredCover = false) => {
   const url = new URL(path, origin);
-  if (url.origin !== origin.origin) {
+  const stored = allowStoredCover ? storedAiCover(path) : null;
+  // Only reviewed production content-addressed images can cross the origin boundary.
+  if (url.origin !== origin.origin && stored?.project !== "uiyrbqqvgnfhfdhedmav") {
     throw new Error(`Cross-origin audit request blocked: ${url.origin}`);
   }
   if (url.username || url.password || url.protocol !== "https:") {
@@ -59,9 +62,10 @@ async function inspect(event) {
         (await response.text()).match(/<title>([^<]+)<\/title>/i)?.[1],
     })),
     cover && !/placeholder|fallback|generic/i.test(cover) && !/(?:^|\/)fa-eye\.svg(?:[?#]|$)/i.test(cover)
-      ? request(cover).then(async (response) => {
+      ? request(cover, true).then(async (response) => {
           const type = response.headers.get("content-type");
-          if (!response.ok || !type?.startsWith("image/") || !response.body) {
+          const stored = storedAiCover(cover);
+          if (!response.ok || !type?.startsWith("image/") || (stored && type.split(";")[0].trim() !== "image/webp") || !response.body) {
             await response.body?.cancel();
             return null;
           }
@@ -78,7 +82,9 @@ async function inspect(event) {
               if (bytes > limit) throw new Error("Cover exceeds audit byte limit");
               hash.update(value);
             }
-            return bytes ? hash.digest("hex") : null;
+            const digest = bytes ? hash.digest("hex") : null;
+            if (stored && digest !== stored.sha256) throw new Error("Stored cover content hash mismatch");
+            return digest;
           } finally {
             await reader.cancel().catch(() => {});
             reader.releaseLock();

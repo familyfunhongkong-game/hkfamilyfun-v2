@@ -1,3 +1,4 @@
+import { isEditorialAiCover } from "../lib/events/editorial-cover-location.mjs";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
@@ -60,8 +61,8 @@ assert.doesNotMatch(canonicalHome.headers["x-robots-tag"] || "", /\bnoindex\b/);
 console.log("PASS: canonical indexing and Vercel alias noindex headers");
 // Use real elapsed CDP checks instead of --dump-dom/virtual time, which can
 // exit before the asynchronous PublicCoverGate decodes the reviewed cover.
-const aiSample=all.events.find(e=>e.id===sample&&/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(String(e.cover_image_url||"")))
-  ||all.events.find(e=>/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(String(e.cover_image_url||"")));
+const aiSample=all.events.find(e=>e.id===sample&&isEditorialAiCover(e.cover_image_url))
+  ||all.events.find(e=>isEditorialAiCover(e.cover_image_url));
 assert.ok(aiSample,"Expected a reviewed AI event in catalogue");
 assert.equal((await response("/events/"+sample)).status,200,"Health sample detail must exist");
 for(const [width,height] of [[390,844],[1440,1000]]){

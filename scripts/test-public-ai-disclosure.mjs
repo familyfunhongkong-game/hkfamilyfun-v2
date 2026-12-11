@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isEditorialAiCover } from "../lib/events/editorial-cover-location.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -12,7 +13,7 @@ assert.ok([[390,844],[1440,1000]].some(([w,h])=>w===width&&h===height),"Supporte
 assert.ok(mode===undefined||mode==="check-held","Invalid mode");
 assert.equal(base,"http://127.0.0.1:3001");
 assert.match(id||"",/^[a-f0-9-]{36}$/);
-assert.match(cover||"",/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/);
+assert.ok(isEditorialAiCover(cover),"Expected exact editorial AI cover URL");
 const browser=spawnSync("bash",["-lc","command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser"],{encoding:"utf8"}).stdout.trim();
 assert.ok(browser,"Chrome required");
 const profile=await mkdtemp(join(tmpdir(),"hkff-canonical-event-"));
