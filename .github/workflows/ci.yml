@@ -45,7 +45,9 @@ jobs:
           node --check scripts/merchant-auth-e2e.mjs
 
       - name: Catalogue audit URL security regression
-        run: node scripts/test-catalogue-audit-security.mjs
+        run: |
+          node scripts/test-catalogue-audit-security.mjs
+          node --experimental-strip-types scripts/test-programme-groups.mjs
 
       - name: Verify Admin approval email routing and fail-closed safeguards
         run: node scripts/test-approval-recipient.mjs

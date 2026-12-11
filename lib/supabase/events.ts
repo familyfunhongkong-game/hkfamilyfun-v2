@@ -1,5 +1,6 @@
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import type { Event, PriceType } from "@/lib/types";
+import { verifiedProgramme } from "@/lib/events/programme-groups";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import { localizedText, type AppLocale } from "@/lib/i18n/config";
 import { formatEventAge } from "@/lib/events/age-display";
@@ -217,6 +218,7 @@ function localizeDistrict(value: string | null, locale: AppLocale) {
 function mapDatabaseEvent(event: DatabaseEvent, locale: AppLocale): Event {
   return {
     id: event.id,
+    programmeKey: verifiedProgramme(event)?.key,
     title: localizedText(locale, {
       tc: event.title_tc,
       sc: event.title_sc,
