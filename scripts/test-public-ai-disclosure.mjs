@@ -69,7 +69,7 @@ try{
   const held="/events/5e59f970-0223-48a9-a2d6-5bc5b1885f4e";
   await cmd("Page.navigate",{url:base+held});
   const end=Date.now()+30000;let state;
-  while(Date.now()<end){try{state=await ev(`({path:location.pathname,missing:document.body?.innerText.includes("找不到此活動"),detail:!!document.querySelector("[data-event-detail]")})`);if(state?.path===held&&state.missing&&!state.detail)break;}catch{}await sleep(250);}
+  while(Date.now()<end){try{state=await ev(`({path:location.pathname,missing:!!document.querySelector("[data-event-unavailable]") && /此活動可能已結束或已下架|此活动可能已结束或已下架|This event may have ended or is no longer available\\./.test(document.querySelector("[data-event-unavailable]").textContent||""),detail:!!document.querySelector("[data-event-detail]")})`);if(state?.path===held&&state.missing&&!state.detail)break;}catch{}await sleep(250);}
   assert.equal(state?.path,held);assert.equal(state?.missing,true,"Unapproved event must remain unavailable: "+JSON.stringify(state));assert.equal(state?.detail,false,"Held event details exposed");
   console.log("PASS held event remains unavailable",JSON.stringify(state));
  }
