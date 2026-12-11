@@ -1303,12 +1303,12 @@ export default function PublicEventDetailPage() {
 
               <div className="mt-5 grid grid-cols-2 gap-2.5">
                 <InfoPill
-                  label={m.date}
+                  label={multi?uiText(locale,"所選場地日期","所选场地日期","Selected venue dates"):m.date}
                   value={dateDisplay}
                   icon={<CalendarDays size={17} />}
                 />
                 <InfoPill
-                  label={m.time}
+                  label={multi?uiText(locale,"所選場地時間","所选场地时间","Selected venue time"):m.time}
                   value={timeDisplay}
                   icon={<Clock3 size={17} />}
                 />
@@ -1328,6 +1328,7 @@ export default function PublicEventDetailPage() {
                 </div>
               </div>
 
+              {multi&&<a href="#programme-venues" data-programme-summary className="mt-3 block rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-900"><span className="block break-words">{programmeDistricts.join(" · ")}</span><span className="mt-1 inline-block underline">{uiText(locale,"查看各區展期及場地","查看各区展期及场地","See all venue dates and locations")}</span></a>}
               <div className="mt-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 p-4 ring-1 ring-amber-100">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-amber-700 shadow-sm">

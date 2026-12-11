@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {verifiedProgramme,groupProgrammeCards,multiDistrictLabel,currentProgrammeSession} from "../lib/events/programme-groups.ts";
 const source="https://www.hkpl.gov.hk/en/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026";
-const base={title_tc:"第36屆中文詩詞創作比賽得獎作品巡迴展覽",organizer_name:"香港公共圖書館（康樂及文化事務署）",source_url:source,status:"published",start_date:"2027-03-01",end_date:"2027-04-30"};
+const base=JSON.parse(await readFile(new URL("./fixtures/programme-group-public.json",import.meta.url),"utf8"));
 const rows=[{...base,id:"581bb912-ef4f-4984-a35e-e624869db922",district:"西貢區"},{...base,id:"d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",district:"元朗區"},{...base,id:"4c9e904e-a31d-4cd1-9728-0b077141d331",district:"九龍城區",start_date:"2027-04-01"}];
 const key=e=>verifiedProgramme(e)?.key;
 assert.equal(groupProgrammeCards(rows,rows,key).length,1);

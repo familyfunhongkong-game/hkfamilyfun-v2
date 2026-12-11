@@ -149,4 +149,38 @@ try {
  await cmd("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x,y:point.y,button:"left",clickCount:1});
  await ready("location.pathname.startsWith('/events/') && !!document.querySelector('[data-event-detail]')");
  console.log("PASS clickable result image and detail navigation");
+
+ // Verify the founder's actual duplicate-tour regression using the public rows,
+ // not simulated HTML. Original physical-session links remain intact.
+ const poetryIds=["581bb912-ef4f-4984-a35e-e624869db922","d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a","4c9e904e-a31d-4cd1-9728-0b077141d331"];
+ const poetryRows=catalogue.events.filter(e=>poetryIds.includes(e.id));
+ if(poetryRows.length>=2){
+   await cmd("Page.navigate",{url:base+"/"});
+   await ready("document.readyState==='complete' && !!document.querySelector('[data-discovery-home]')");
+   const keys=await evaluate("[...document.querySelectorAll('[data-programme-card]')].map(e=>e.getAttribute('data-programme-card')).filter(Boolean)");
+   assert.equal(new Set(keys).size,keys.length,"duplicate touring programme on home");
+   const q=encodeURIComponent("第36屆中文詩詞創作比賽得獎作品巡迴展覽");
+   const countExpr="Number(document.querySelector('[data-public-result-count]')?.dataset.publicResultCount)";
+   const cardExpr="document.querySelectorAll('[data-programme-card=hkpl-poetry-36]').length";
+   await cmd("Page.navigate",{url:base+"/events?q="+q});
+   await ready(countExpr+"===1 && "+cardExpr+"===1");
+   for(const row of poetryRows){
+     await cmd("Page.navigate",{url:base+"/events?q="+q+"&district="+encodeURIComponent(row.district)});
+     await ready(countExpr+"===1 && "+cardExpr+"===1 && !!document.querySelector('[data-programme-card=hkpl-poetry-36] a[href=\"/events/"+row.id+"\"]')");
+   }
+   const selected=poetryRows[0];
+   await cmd("Page.navigate",{url:base+"/events/"+selected.id});
+   await ready("!!document.querySelector('[data-programme-summary]') && document.querySelectorAll('[data-programme-session]').length==="+poetryRows.length);
+   const sessionIds=await evaluate("[...document.querySelectorAll('[data-programme-session]')].map(e=>e.dataset.programmeSession).sort()");
+   assert.deepEqual(sessionIds,poetryRows.map(e=>e.id).sort());
+   for(const row of poetryRows){
+     assert.ok(await evaluate("document.querySelector('[data-programme-session=\""+row.id+"\"]').innerText.includes("+JSON.stringify(row.district)+")"));
+   }
+   assert.ok(await evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+2"));
+   await evaluate("document.querySelector('[data-programme-venues]').scrollIntoView({block:'start'})");
+   const programmeShot=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+   await writeFile("qa-screenshots/programme-venues-390.png",Buffer.from(programmeShot.data,"base64"));
+   console.log("PASS multi-district home dedup, filtered venue links and actual detail sessions",JSON.stringify(sessionIds));
+ } else console.log("SKIP live poetry browser fixture: fewer than two currently public venue rows; unit fixture remains mandatory");
+
 }finally{socket?.close();proc.kill();await sleep(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});}

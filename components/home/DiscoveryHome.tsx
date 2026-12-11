@@ -18,7 +18,7 @@ export function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const dates=formatEventCardDate(event.date,event.endDate,locale,true);
  const districts=event.programmeDistricts??[];
  const multi=districts.length>1;
- return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="group h-full min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md">
+ return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card data-programme-card={event.programmeKey} className="group h-full min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md">
   <Link href={href} className="flex h-full flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
     <ResilientEventImage src={event.image} alt={event.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" compactFallback/>
@@ -95,7 +95,7 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
   {!eligible.length&&<section role="status" className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8"><p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{tr("暫未有符合首頁展示條件的活動，請查看活動搜尋頁。","暂未有符合首页展示条件的活动，请查看活动搜索页。","No events currently meet homepage display criteria. Please check the event search page.")}</p></section>}
   {lead&&<section data-editorial-placement="home_top" aria-label={tr("編輯推介 · 非付費廣告","编辑推荐 · 非付费广告","Editorial pick · not a paid ad")} className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-5 sm:px-6 lg:px-8">
    <DiscoveryHeroCarousel label={tr("精選推廣，可左右捲動","精选推广，可左右滚动","Featured promotions, scroll horizontally")} previous={tr("上一張","上一张","Previous promotion")} next={tr("下一張","下一张","Next promotion")} slideLabel={tr("推介","推荐","Promotion")}>
-   {heroEvents.map((lead,index)=><div key={lead.id} className="w-[92%] min-w-0 shrink-0 snap-start sm:w-full"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white shadow-sm sm:grid-cols-[1.4fr_1fr]">
+   {heroEvents.map((lead,index)=><div key={lead.id} data-programme-card={lead.programmeKey} className="w-[92%] min-w-0 shrink-0 snap-start sm:w-full"><PublicCoverGate src={lead.image} locale={locale}><Link href={"/events/"+lead.id} className="group relative grid min-w-0 overflow-hidden rounded-[var(--hkff-hero-radius)] bg-[var(--hkff-deep)] text-white shadow-sm sm:grid-cols-[1.4fr_1fr]">
     <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:min-h-[300px] lg:min-h-[350px]"><ResilientEventImage src={lead.image} alt={lead.title} loading={index===0?"eager":"lazy"} fetchPriority={index===0?"high":"auto"} className="h-full w-full object-cover"/></div>
     <div className="flex min-w-0 flex-col justify-center p-5 sm:p-8 lg:p-10">
      <p className="text-xs font-bold text-amber-200">{seasonal.some(e=>e.id===lead.id)?tr("聖誕親子推介","圣诞亲子推荐","Christmas spotlight"):tr("本週編輯推介","本周编辑推荐","Editor's pick")} · {tr("非付費廣告","非付费广告","Not a paid ad")}</p>

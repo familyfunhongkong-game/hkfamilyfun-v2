@@ -856,7 +856,7 @@ function EventCard({
 
   return (
     <PublicCoverGate src={event.cover_image_url} locale={locale}>
-    <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
+    <article data-programme-card={verifiedProgramme(event)?.key} className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
       <div className="relative isolate aspect-[16/10] overflow-hidden bg-slate-100">
         <Link data-event-cover-link href={`/events/${event.id}`} className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600" aria-label={`${m.details}: ${title}`}>
         <ResilientEventImage
@@ -962,7 +962,7 @@ function EventCard({
       </div>
 
       <div className="flex min-w-0 flex-col p-4 sm:p-5">
-        {mtr ? (
+        {!multi && mtr ? (
           <p className="mb-1.5 line-clamp-1 text-xs font-semibold text-slate-500">
             {uiText(locale, "鄰近港鐵", "邻近港铁", "Nearby MTR")} · {mtr}
           </p>
