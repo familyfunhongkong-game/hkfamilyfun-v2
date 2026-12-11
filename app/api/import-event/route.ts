@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
-import { extractStructuredPageDetails, parseCurrencyPrice } from "@/lib/event-import-page-extractor";
+import { extractStructuredPageDetails, parseCurrencyPrice, selectEventCover, parseExplicitOfferPrice } from "@/lib/event-import-page-extractor";
 
 export const runtime = "nodejs";
 
@@ -329,13 +329,10 @@ function getDescription(html: string) {
 }
 
 function getImage(html: string, baseUrl: string) {
-  const image = getMeta(html, [
-    "og:image",
-    "twitter:image",
-    "twitter:image:src",
-  ]);
-
-  return image ? absoluteUrl(image, baseUrl) : "";
+  return selectEventCover(
+    ["og:image", "twitter:image", "twitter:image:src"].map((name) => getMeta(html, [name])),
+    baseUrl
+  );
 }
 
 function extractJsonLd(html: string) {
@@ -531,14 +528,12 @@ function applyJsonLd(
     : jsonLdEvent.offers;
   const offers = isJsonObject(offerCandidate) ? offerCandidate : {};
 
-  const imageValue = Array.isArray(jsonLdEvent.image)
-    ? jsonLdEvent.image[0]
-    : jsonLdEvent.image;
+  const imageValue = selectEventCover(jsonLdEvent.image, url);
 
   const addressValue = location.address;
   const addressObject = isJsonObject(addressValue) ? addressValue : null;
 
-  const offerPrice = Number(offers.price);
+  const offerPrice = parseExplicitOfferPrice(offers.price);
   const offerCurrency = cleanText(offers.priceCurrency).toUpperCase();
   const hasOfferPrice = Number.isFinite(offerPrice) && offerPrice >= 0;
 
@@ -566,7 +561,10 @@ function applyJsonLd(
               .filter(Boolean)
               .join(" ")
       ),
-    cover_image_url: event.cover_image_url || absoluteUrl(String(imageValue || ""), url),
+    cover_image_url: event.cover_image_url || imageValue,
+    gallery_image_urls: event.gallery_image_urls.length
+      ? event.gallery_image_urls
+      : imageValue ? [imageValue] : [],
     registration_url:
       event.registration_url || absoluteUrl(String(offers.url || jsonLdEvent.url || ""), url),
     booking_url:
@@ -1080,7 +1078,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!event.cover_image_url) {
-      event.extraction_notes.push("未能抽取 og:image，請商戶手動貼圖片 URL 或稍後上載圖片。");
+      event.extraction_notes.push("未能抽取合適的活動圖片候選，請商戶上載相關且獲授權的圖片；網站圖示及佔位圖不會匯入。");
     }
 
     event.extraction_notes.push(

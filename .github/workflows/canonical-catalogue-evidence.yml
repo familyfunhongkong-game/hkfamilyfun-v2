@@ -1,0 +1,76 @@
+name: Canonical catalogue release evidence
+on:
+  push:
+    branches: ["relaunch/remaining-gates"]
+    paths:
+      - ".github/workflows/canonical-catalogue-evidence.yml"
+      - "scripts/audit-live-catalogue.mjs"
+      - "lib/events/recurrence.ts"
+      - "scripts/check-public-discovery-release.mjs"
+      - "scripts/check-canonical-commercial-entrypoints.mjs"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/canonical-catalogue-evidence.yml"
+      - "scripts/audit-live-catalogue.mjs"
+      - "lib/events/recurrence.ts"
+      - "scripts/check-public-discovery-release.mjs"
+      - "scripts/check-canonical-commercial-entrypoints.mjs"
+  workflow_dispatch:
+    inputs:
+      expected_build_sha:
+        description: "Exact approved production commit SHA"
+        required: true
+        type: string
+      expected_release_mode:
+        description: "Expected production release mode"
+        required: true
+        default: public-first
+        type: choice
+        options:
+          - public-first
+          - full
+permissions:
+  contents: read
+jobs:
+  canonical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HKFF_EXPECTED_BUILD_SHA: ${{ inputs.expected_build_sha || 'e2862efca335aa5c52de29d6246b5ab4d7083099' }}
+      HKFF_EXPECTED_RELEASE_MODE: ${{ inputs.expected_release_mode || 'public-first' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Independent public HTTP evidence (no deployment bypass or credentials)
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://www.hkfamilyfun.com
+          for route in /api/health /images/ai-event-covers/hkpm-silk-roads.webp /images/ai-event-covers/central-christmas-town.webp; do
+            printf '%s ' "$route"
+            curl --silent --show-error --max-time 20 --output /dev/null --write-out 'HTTP %{http_code} type=%{content_type} bytes=%{size_download}\n' "$base$route" || true
+          done
+      - name: Exact deployed version, release mode and cover hashes
+        run: node scripts/check-public-discovery-release.mjs "$HKFF_EXPECTED_BUILD_SHA" "$HKFF_EXPECTED_RELEASE_MODE"
+      - name: Verify actual Family Fun brand icon bytes and public metadata
+        run: node scripts/check-canonical-brand-icons.mjs
+      - name: Anonymous browser verification of reviewed event
+        if: ${{ !cancelled() }}
+        run: node scripts/test-canonical-approved-event.mjs
+      - name: Verify commercial entry pages on canonical full mode
+        if: ${{ !cancelled() && inputs.expected_release_mode == 'full' }}
+        run: node scripts/check-canonical-commercial-entrypoints.mjs "$HKFF_EXPECTED_BUILD_SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Actual canonical catalogue release gate
+        if: ${{ !cancelled() }}
+        env:
+          HKFF_AUDIT_ORIGIN: https://www.hkfamilyfun.com
+        shell: bash
+        run: |
+          ids=()
+          if [[ "$(TZ=Asia/Hong_Kong date +%F)" < 2027-01-06 ]]; then ids+=(540b9ed3-427a-42e7-8153-5e44cd63f7f7); fi
+          node scripts/audit-live-catalogue.mjs "${ids[@]}"

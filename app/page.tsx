@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import {publicFirstRelease} from "@/lib/public-first-release";
 import Link from "next/link";
+import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, Heart, Building2 } from "lucide-react";
+import { uiText } from "@/lib/i18n/config";
 import type { Event } from "@/lib/types";
 import { getPublishedEvents } from "@/lib/supabase/events";
 import { getServerLocale } from "@/lib/i18n/server";
 import { getPublicMessages } from "@/lib/i18n/public-messages";
 import PromotionSlot from "@/components/promotion-slot";
 import PublicEditorialPromotion from "@/components/home/PublicEditorialPromotion";
-import DiscoveryHome from "@/components/home/DiscoveryHome";
+import DiscoveryHome, {HomeCard} from "@/components/home/DiscoveryHome";
+import {groupProgrammeCards} from "@/lib/events/programme-groups";
 import PublicEventCard from "@/components/events/PublicEventCard";
 import FeaturedEditorialCard from "@/components/events/FeaturedEditorialCard";
 import {
   getActivePromotionBanners,
-  type PublicPromotionBanner,
 } from "@/lib/content/public";
 
 export const metadata: Metadata = {
@@ -41,7 +43,8 @@ export default async function HomePage() {
 
   if (publicFirstRelease) return <DiscoveryHome events={events} top={homeTopBanners} middle={homeMiddleBanners} locale={locale}/>;
 
-  const latestSorted = [...events].sort(
+  const groupedEvents=groupProgrammeCards(events,events,e=>e.programmeKey).map(({event,sessions})=>({...event,programmeDistricts:[...new Set(sessions.map(s=>s.district))],programmeSessionCount:sessions.length}));
+  const latestSorted = [...groupedEvents].sort(
     (a, b) => eventTimestamp(b) - eventTimestamp(a),
   );
 
@@ -88,61 +91,19 @@ export default async function HomePage() {
   ];
 
   const categories = [
-    { label: p.freeEvents, href: "/events?price=free", icon: "🎁" },
-    { label: p.mallEvents, href: "/events?category=mall", icon: "🏬" },
-    { label: p.workshops, href: "/events?category=workshop", icon: "🎨" },
-    { label: p.senFriendly, href: "/events?sen=true", icon: "💛" },
-    { label: p.indoorEvents, href: "/events?indoor=true", icon: "🏠" },
-    { label: p.weekend, href: "/events?date=weekend", icon: "🌈" },
+    { label: uiText(locale,"今日","今日","Today"), href:"/today", icon:Clock3, tone:"bg-amber-50 text-amber-700" },
+    { label: p.weekend, href:"/events?date=weekend", icon:CalendarDays, tone:"bg-violet-50 text-violet-700" },
+    { label: p.freeEvents, href:"/events?price=free", icon:Gift, tone:"bg-emerald-50 text-emerald-700" },
+    { label: p.workshops, href:"/events?category=workshop", icon:Palette, tone:"bg-rose-50 text-rose-700" },
+    { label: uiText(locale,"活動日曆","活动日历","Calendar"), href:"/calendar", icon:CalendarDays, tone:"bg-indigo-50 text-indigo-700" },
+    { label: uiText(locale,"地點探索","地点探索","Explore map"), href:"/events/map", icon:MapPin, tone:"bg-sky-50 text-sky-700" },
+    { label: p.indoorEvents, href:"/events?indoor=true", icon:Trees, tone:"bg-lime-50 text-lime-800" },
+    { label: p.senFriendly, href:"/events?sen=true", icon:Heart, tone:"bg-pink-50 text-pink-700" },
+    { label: p.mallEvents, href:"/events?category=mall", icon:Building2, tone:"bg-orange-50 text-orange-800" },
   ];
 
-  const fallbackBanner: PublicPromotionBanner =
-    locale === "en"
-      ? {
-          id: "home-house-fallback",
-          placement: "home_top",
-          headline: "Put your family event in front of Hong Kong parents",
-          subheadline:
-            "Merchant event submission, featured placement and campaign promotion are managed from one place.",
-          imageUrl: "",
-          mobileImageUrl: "",
-          targetUrl: "/merchant-join",
-          ctaLabel: "Merchant sign-up",
-          badgeText: "HK Family Fun",
-          sponsorName: "HK Family Fun",
-          isPaid: false,
-        }
-      : locale === "zh-Hans"
-        ? {
-            id: "home-house-fallback",
-            placement: "home_top",
-            headline: "让更多香港家长看到你的亲子活动",
-            subheadline: "商户投稿、精选曝光及推广活动都可以由 HK Family Fun 统一管理。",
-            imageUrl: "",
-            mobileImageUrl: "",
-            targetUrl: "/merchant-join",
-            ctaLabel: "商户免费登记",
-            badgeText: "HK Family Fun",
-            sponsorName: "HK Family Fun",
-            isPaid: false,
-          }
-        : {
-            id: "home-house-fallback",
-            placement: "home_top",
-            headline: "讓更多香港家長看到你的親子活動",
-            subheadline: "商戶投稿、精選曝光及推廣活動都可以由 HK Family Fun 統一管理。",
-            imageUrl: "",
-            mobileImageUrl: "",
-            targetUrl: "/merchant-join",
-            ctaLabel: "商戶免費登記",
-            badgeText: "HK Family Fun",
-            sponsorName: "HK Family Fun",
-            isPaid: false,
-          };
-
-  const topBanners = homeTopBanners.length
-    ? homeTopBanners
-    : [fallbackBanner];
+  // Keep active Admin-managed inventory separate from editorial fallback.
+  const topBanners = homeTopBanners;
 
   const labels =
     locale === "en"
@@ -177,23 +138,33 @@ export default async function HomePage() {
           };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      {/* Highest-priority homepage inventory: Admin-managed horizontal ad banner. */}
-      {!publicFirstRelease && <div className="border-b border-slate-100 bg-white">
-        <PromotionSlot banners={topBanners} variant="horizontal" />
-      </div>}
-      {publicFirstRelease && <div className="border-b bg-purple-50 px-4 py-3 text-center text-sm font-semibold text-purple-900">{locale==="en"?"Event discovery is open. More features will follow after testing.":locale==="zh-Hans"?"活动查询现已开放，其他功能将在验收后推出。":"活動查詢現已開放，其他功能將於驗收後推出。"}</div>}
-
-      {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeTopBanners} locale={locale} placement="home_top" />}
+    <main data-commercial-discovery className="min-h-screen bg-[#faf9fc] text-slate-950">
+      <section className="mx-auto max-w-[var(--hkff-content-width)] px-4 pb-4 pt-6 sm:px-6 sm:pt-9 lg:px-8">
+        <p className="flex items-center gap-1 text-xs font-semibold text-[var(--hkff-primary)]"><MapPin size={14}/>{uiText(locale,"香港 · 親子好去處","香港 · 亲子好去处","Hong Kong · Family outings")}</p>
+        <h1 className="mt-2 text-[30px] font-extrabold leading-tight tracking-tight sm:text-5xl">{uiText(locale,"今日同小朋友去邊度？","今天和孩子去哪里？","Find your next family adventure")}</h1>
+        <p className="mt-1.5 text-sm leading-6 text-slate-600">{uiText(locale,"由免費好去處到週末工作坊，按興趣、日期及地區探索香港親子活動。","从免费好去处到周末工作坊，按兴趣、日期及地区探索香港亲子活动。","Find free outings, weekend workshops and family events by interest, date and district.")}</p>
+        <form action="/events" method="get" className="mt-5 flex min-w-0 items-center gap-2 rounded-2xl border border-violet-200 bg-white p-2 shadow-md focus-within:border-violet-600">
+          <Search className="ml-2 shrink-0 text-slate-500" size={20}/>
+          <input name="q" aria-label={uiText(locale,"搜尋活動","搜索活动","Search events")} placeholder={uiText(locale,"搜尋活動、地點或興趣","搜索活动、地点或兴趣","Search events, places or interests")} className="min-w-0 flex-1 bg-transparent px-1 text-base outline-none"/>
+          <button type="submit" className="min-h-11 shrink-0 rounded-lg bg-[var(--hkff-primary)] px-4 text-sm font-bold text-white sm:px-8">{uiText(locale,"搜尋","搜索","Search")}</button>
+        </form>
+      </section>
+      {/* Preserve approved live advertising and tracking. Empty inventory promotes real events, not a merchant sales pitch. */}
+      {topBanners.length>0
+        ? <div data-commercial-placement="home_top"><PromotionSlot banners={topBanners} variant="horizontal" locale={locale} /></div>
+        : <PublicEditorialPromotion events={events} banners={[]} locale={locale} placement="home_top" />}
+      <nav aria-label={uiText(locale,"快速探索","快速探索","Quick discovery")} className="mx-auto grid max-w-[var(--hkff-content-width)] grid-cols-3 gap-2 px-4 pb-4 sm:grid-cols-5 sm:px-6 lg:grid-cols-9 lg:px-8">
+        {categories.map(({href,label,icon:Icon,tone})=><Link key={href} href={href} className="flex min-h-[82px] min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-2 text-center text-xs font-bold text-slate-700 transition hover:border-violet-200 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:text-sm"><span aria-hidden="true" className={"grid h-11 w-11 place-items-center rounded-xl "+tone}><Icon size={23}/></span>{label}</Link>)}
+      </nav>
       {(featuredEvents.length > 0 || !publicFirstRelease) && <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-black text-purple-700">
               {labels.featuredKicker}
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+            <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
               {labels.featuredTitle}
-            </h1>
+            </h2>
           </div>
 
           <Link
@@ -207,7 +178,7 @@ export default async function HomePage() {
         {featuredEvents.length ? (
           <div className={featuredGridClass}>
             {featuredEvents.map((event) => (
-              <FeaturedEditorialCard key={event.id} event={event} locale={locale} />
+              (event.programmeSessionCount??0)>1?<HomeCard key={event.id} event={event} locale={locale}/>:<FeaturedEditorialCard key={event.id} event={event} locale={locale} />
             ))}
           </div>
         ) : (
@@ -243,7 +214,7 @@ export default async function HomePage() {
           {latestUpdated.length ? (
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {latestUpdated.map((event) => (
-                <PublicEventCard key={event.id} event={event} locale={locale} />
+                (event.programmeSessionCount??0)>1?<HomeCard key={event.id} event={event} locale={locale}/>:<PublicEventCard key={event.id} event={event} locale={locale} />
               ))}
             </div>
           ) : (
@@ -254,7 +225,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} />}
+      {!publicFirstRelease && <PromotionSlot banners={homeMiddleBanners} locale={locale} />}
       {publicFirstRelease && <PublicEditorialPromotion events={events} banners={homeMiddleBanners} locale={locale} placement="home_middle" />}
 
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -271,39 +242,6 @@ export default async function HomePage() {
               </h2>
               <p className="mt-1 text-xs leading-5 text-slate-600">
                 {item.subtitle}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-black text-purple-700">{p.quickExplore}</p>
-            <h2 className="mt-2 text-2xl font-black text-slate-950">
-              {p.exploreTitle}
-            </h2>
-          </div>
-
-          <Link
-            href="/events"
-            className="rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700"
-          >
-            {p.viewAll}
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {categories.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md"
-            >
-              <div className="text-3xl">{item.icon}</div>
-              <p className="mt-3 text-sm font-black text-slate-900">
-                {item.label}
               </p>
             </Link>
           ))}

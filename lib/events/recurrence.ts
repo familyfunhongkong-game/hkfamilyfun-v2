@@ -159,3 +159,23 @@ export function nextEventOccurrence(event: RecurrenceLike, today: string): strin
   if (special && (!regular || special < regular)) return special;
   return regular;
 }
+
+type EventScheduleRecord = {
+  start_date?: string | null;
+  end_date?: string | null;
+  recurrence_type?: string | null;
+  recurrence_weekdays?: number[] | null;
+  recurrence_include_dates?: string[] | null;
+  recurrence_exclude_dates?: string[] | null;
+};
+
+export function eventSchedule(record: EventScheduleRecord): RecurrenceLike {
+  return {
+    startDate: record.start_date,
+    endDate: record.end_date,
+    recurrenceType: record.recurrence_type,
+    recurrenceWeekdays: record.recurrence_weekdays,
+    recurrenceIncludeDates: record.recurrence_include_dates,
+    recurrenceExcludeDates: record.recurrence_exclude_dates,
+  };
+}

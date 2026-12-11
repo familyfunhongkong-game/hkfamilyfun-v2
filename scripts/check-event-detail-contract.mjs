@@ -25,8 +25,10 @@ const requiredSignals = [
   "rel=\"noopener noreferrer\"",
   "structuredLocalizedText",
   "recurrenceDateNote",
-  ".split(/\\n+/)",
-  "bg-purple-500",
+  "<EventCopy text={description}",
+  "<EventCopy text={highlights}",
+  "<EventCopy text={terms}",
+  "<EventOriginalImageLink src={selectedImage?.url}",
 ];
 
 let failed = false;
@@ -62,6 +64,19 @@ if (!source.includes("structuredLocalizedText(event.highlights")) {
 
 if ((source.match(/<SectionCard title=\{m\.gallery\}/g) || []).length > 0) {
   console.error("[event-detail] gallery must stay integrated into the hero, not duplicated below");
+  failed = true;
+}
+
+
+const actionStart = source.indexOf("function getPrimaryActionUrl(");
+const actionEnd = source.indexOf("\nfunction getPrimaryActionLabel(", actionStart);
+const primaryAction = source.slice(actionStart, actionEnd);
+if (actionStart < 0 || actionEnd < 0 || !primaryAction.includes("if (event.is_full === true) return null;")) {
+  console.error("[event-detail] full events must not have an active primary booking action");
+  failed = true;
+}
+if (!source.includes("officialUrl && officialUrl !== actionUrl")) {
+  console.error("[event-detail] official organizer link must remain independently accessible");
   failed = true;
 }
 

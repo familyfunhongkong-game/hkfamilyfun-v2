@@ -147,12 +147,10 @@ requireSignals("open-ended event visibility", files.visibility, [
   "Asia/Hong_Kong",
 ]);
 
-requireSignals("open-ended public data", files.publicEvents, [
+requireSignals("current public event occurrences", files.publicEvents, [
   "isInternalTestEvent",
-  "function parseCalendarDate",
-  "parseCalendarDate(event.end_date)",
-  "isExpiredEvent(event)",
-  "isExplicitlyExpiredEvent(event.end_date, todayText)",
+  "hongKongToday()",
+  "nextEventOccurrence(eventSchedule(event), today)",
 ]);
 
 requireSignals("open-ended launch health", files.systemHealth, [

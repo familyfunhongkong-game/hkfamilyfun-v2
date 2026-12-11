@@ -1,11 +1,13 @@
 "use client";
 
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { localizeRegistrationLink } from "@/lib/events/registration-link";
+import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ResilientEventImage from "@/components/resilient-event-image";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { classifyPublicPrice } from "@/lib/events/public-price";
 import ClientPromotionSlot from "@/components/client-promotion-slot";
 import { publicFirstRelease } from "@/lib/public-first-release";
 import { Search, SlidersHorizontal } from "lucide-react";
@@ -24,6 +26,7 @@ import {
   normalizeEventTags,
 } from "@/lib/events/display-normalization";
 import type { EventRecord } from "@/lib/events/public-event-records";
+import {groupProgrammeCards,verifiedProgramme,multiDistrictLabel,programmeScheduleLabel} from "@/lib/events/programme-groups";
 import { displayTag, tagTone } from "@/lib/events/tag-tone";
 
 type GalleryImage = {
@@ -381,6 +384,7 @@ function getCategoryLabel(event: EventRecord, locale: AppLocale): string {
   );
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -399,6 +403,9 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   if (custom) return custom;
 
@@ -447,17 +454,7 @@ function canShowPublic(event: EventRecord): boolean {
 }
 
 function isFreeEvent(event: EventRecord): boolean {
-  const priceMode = safeText(
-    event.price_display_mode || event.price_type,
-  ).toLowerCase();
-  const priceText = safeText(event.price_label || event.price_text).toLowerCase();
-
-  return (
-    priceMode === "free" ||
-    priceText.includes("免費") ||
-    priceText.includes("免费") ||
-    priceText === "free"
-  );
+  return classifyPublicPrice(event) === "free";
 }
 
 function getHongKongToday(): string {
@@ -711,102 +708,15 @@ function calendarTemplateUrl(event: EventRecord, locale: AppLocale) {
   return "https://calendar.google.com/calendar/render?" + params.toString();
 }
 
-function Badge({
-  children,
-  tone = "purple",
-}: {
-  children: ReactNode;
-  tone?: "purple" | "green" | "amber" | "slate" | "rose" | "orange";
-}) {
-  const className =
-    tone === "green"
-      ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
-      : tone === "amber"
-        ? "bg-amber-50 text-amber-700 ring-amber-100"
-        : tone === "orange"
-          ? "bg-orange-50 text-orange-700 ring-orange-100"
-          : tone === "rose"
-            ? "bg-rose-50 text-rose-700 ring-rose-100"
-            : tone === "slate"
-              ? "bg-slate-100 text-slate-700 ring-slate-200"
-              : "bg-purple-50 text-[var(--hkff-primary)] ring-purple-100";
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-black ring-1 ${className}`}
-    >
-      {children}
-    </span>
-  );
-}
-
-function QuickEntry({
-  href,
-  icon,
-  title,
-  desc,
-}: {
-  href: string;
-  icon: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md"
-    >
-      <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-purple-50 text-xl">
-          {icon}
-        </span>
-        <div>
-          <p className="font-black text-slate-950">{title}</p>
-          <p className="mt-1 text-xs font-medium leading-5 text-slate-500">
-            {desc}
-          </p>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  note,
-  tone = "slate",
-}: {
-  label: string;
-  value: number | string;
-  note: string;
-  tone?: "slate" | "green" | "purple" | "amber";
-}) {
-  const className =
-    tone === "green"
-      ? "bg-emerald-50 text-emerald-900 ring-emerald-100"
-      : tone === "purple"
-        ? "bg-purple-50 text-purple-950 ring-purple-100"
-        : tone === "amber"
-          ? "bg-amber-50 text-amber-900 ring-amber-100"
-          : "bg-white text-slate-950 ring-slate-200";
-
-  return (
-    <div className={`rounded-3xl p-5 shadow-sm ring-1 ${className}`}>
-      <p className="text-xs font-black opacity-70">{label}</p>
-      <p className="mt-2 text-3xl font-black">{value}</p>
-      <p className="mt-1 text-xs font-bold leading-5 opacity-70">{note}</p>
-    </div>
-  );
-}
-
 function EventCard({
   event,
+  sessions,
   favoriteIds,
   onToggleFavorite,
   locale,
 }: {
   event: EventRecord;
+  sessions: EventRecord[];
   favoriteIds: string[];
   onToggleFavorite: (eventId: string) => void;
   locale: AppLocale;
@@ -855,13 +765,16 @@ function EventCard({
       locale === "en" ? "Location TBC" : "地點待定",
     ),
   });
-  const district = safeText(event.district || event.area);
+  const districts=[...new Set(sessions.map(s=>safeText(s.district||s.area)).filter(Boolean))];
+  const multiDistrict=districts.length>1;
+  const multi=sessions.length>1;
+  const district = multiDistrict?multiDistrictLabel(districts,locale):safeText(event.district || event.area);
   const mtr = safeText(event.mtr_station);
   const price = formatPrice(event, locale);
   const category = getCategoryLabel(event, locale);
   const tags = getTagArray(event.tags);
   const ctaLabel = getPrimaryActionLabel(event, locale);
-  const actionUrl = getPrimaryActionUrl(event);
+  const actionUrl = localizeRegistrationLink(getRegistrationUrl(event), locale) || getPrimaryActionUrl(event);
   const officialUrl = getOfficialWebsiteUrl(event);
   const registrationUrl = getRegistrationUrl(event);
   const mapUrl = getGoogleMapUrl(event);
@@ -945,7 +858,7 @@ function EventCard({
 
   return (
     <PublicCoverGate src={event.cover_image_url} locale={locale}>
-    <article className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
+    <article data-programme-card={verifiedProgramme(event)?.key} className="group flex min-w-0 flex-col self-start overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-lg">
       <div className="relative isolate aspect-[16/10] overflow-hidden bg-slate-100">
         <Link data-event-cover-link href={`/events/${event.id}`} className="absolute inset-0 z-0 block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-violet-600" aria-label={`${m.details}: ${title}`}>
         <ResilientEventImage
@@ -1051,7 +964,7 @@ function EventCard({
       </div>
 
       <div className="flex min-w-0 flex-col p-4 sm:p-5">
-        {mtr ? (
+        {!multi && mtr ? (
           <p className="mb-1.5 line-clamp-1 text-xs font-semibold text-slate-500">
             {uiText(locale, "鄰近港鐵", "邻近港铁", "Nearby MTR")} · {mtr}
           </p>
@@ -1070,16 +983,16 @@ function EventCard({
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-xl bg-slate-50 p-3 text-xs ring-1 ring-slate-100">
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.date}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{formatDateRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multiDistrict?uiText(locale,"各區日期不同","各区日期不同","Dates vary by venue"):multi?programmeScheduleLabel(sessions.length,locale):formatDateRange(event, locale)}</p>
           </div>
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.time}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{formatTimeRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{multi?uiText(locale,"查看場次安排","查看场次安排","See session schedule"):formatTimeRange(event, locale)}</p>
           </div>
           <div className="col-span-2 min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
             <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">
-              {venue}{district && venue !== district ? ` · ${district}` : ""}
+              {multiDistrict?districts.join(" · "):<>{venue}{district && venue !== district ? ` · ${district}` : ""}</>}
             </p>
           </div>
           <div className="min-w-0 border-t border-slate-200/80 pt-2">
@@ -1117,7 +1030,7 @@ function EventCard({
                 {m.details}
               </Link>
 
-              {actionUrl ? (
+              {multi ? <Link href={`/events/${event.id}#programme-venues`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-3 py-2 text-xs font-bold text-white">{multiDistrict?uiText(locale,"選擇場地","选择场地","Choose venue"):uiText(locale,"選擇場次","选择场次","Choose date")}</Link> : actionUrl ? (
                 <a
                   href={actionUrl}
                   target="_blank"
@@ -1139,7 +1052,7 @@ function EventCard({
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {mapUrl ? (
+              {!multi && mapUrl ? (
                 <a
                   href={mapUrl}
                   target="_blank"
@@ -1161,14 +1074,14 @@ function EventCard({
                 </a>
               ) : null}
 
-              <a
+              {!multi&&<a
                 href={calendarTemplateUrl(event, locale)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-9 items-center justify-center rounded-full bg-sky-50 px-3 py-2 text-[11px] font-bold text-sky-700 ring-1 ring-sky-100 hover:bg-sky-100"
               >
                 📅 {uiText(locale, "加入日曆", "加入日历", "Add to calendar")}
-              </a>
+              </a>}
 
               <button
                 type="button"
@@ -1304,11 +1217,11 @@ export default function PublicEventsSearchClient({
     };
 
     setCategoryFilter(
-      queryCategory === "all" || queryCategory === "weekend"
+      queryCategory === "all" || queryCategory === "weekend" || queryCategory === "sen"
         ? "all"
         : formatEventCategory(categoryMap[queryCategory] || queryCategory, initialLocale),
     );
-    setSenOnly(params.get("sen") === "true" || legacySen);
+    setSenOnly(params.get("sen") === "true" || legacySen || queryCategory === "sen");
     setIndoorOnly(params.get("indoor") === "true");
   }, [initialLocale]);
 
@@ -1374,7 +1287,10 @@ export default function PublicEventsSearchClient({
     }
 
     if (priceFilter === "paid") {
-      next = next.filter((event) => !isFreeEvent(event));
+      next = next.filter((event) => {
+        const price = classifyPublicPrice(event);
+        return price === "paid" || price === "mixed";
+      });
     }
 
     if (districtFilter !== "all") {
@@ -1475,17 +1391,15 @@ export default function PublicEventsSearchClient({
     sortMode,
   ]);
 
-  const todayCount = useMemo(
-    () => events.filter((event) => eventMatchesDateFilter(event, "today")).length,
-    [events],
-  );
+  function clearSenFilter() {
+    setSenOnly(false);
+    const url = new URL(window.location.href);
+    for (const key of ["sen", "is_sen", "is_sen_friendly"]) url.searchParams.delete(key);
+    if (url.searchParams.get("category") === "sen") url.searchParams.delete("category");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
 
-  const freeCount = useMemo(() => events.filter(isFreeEvent).length, [events]);
-
-  const imageReadyCount = useMemo(
-    () => events.filter(hasRealImage).length,
-    [events],
-  );
+  const programmeCards=useMemo(()=>groupProgrammeCards(filteredEvents,events,e=>verifiedProgramme(e)?.key),[filteredEvents,events]);
 
   function clearFilters() {
     setKeyword("");
@@ -1497,6 +1411,10 @@ export default function PublicEventsSearchClient({
     setSenOnly(false);
     setIndoorOnly(false);
     setSortMode("recommended");
+    setShowAdvanced(false);
+    const url = new URL(window.location.href);
+    for (const key of ["q","keyword","date","price","district","category","is_free","sen","is_sen","is_sen_friendly","indoor","sort"]) url.searchParams.delete(key);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
   function toggleFavorite(eventId: string) {
@@ -1513,81 +1431,23 @@ export default function PublicEventsSearchClient({
 
   return (
     <main className="min-h-screen bg-slate-50">
-      {publicFirstRelease ? <section className="border-b border-slate-100 bg-white"><div className="mx-auto max-w-[var(--hkff-content-width)] px-4 py-5 sm:px-6"><p className="text-xs font-semibold text-violet-700">HK Family Fun</p><h1 className="mt-1 text-[28px] font-extrabold tracking-tight sm:text-4xl">{m.title}</h1><p className="mt-1 text-sm text-slate-600">{uiText(locale,"按日期、地區及興趣搜尋親子活動。","按日期、地区及兴趣搜索亲子活动。","Find family events by date, area and interest.")}</p></div></section> : <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-[1500px] px-4 py-8">
-          <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
-            <div>
-              <div className="flex flex-wrap gap-2">
-                <Badge tone="purple">{m.kicker}</Badge>
-                <Badge tone="green">{m.publicCount(events.length)}</Badge>
-                <Badge tone="amber">{m.todayCount(todayCount)}</Badge>
-                <Badge tone="rose">{m.savedCount(favoriteIds.length)}</Badge>
-              </div>
-
-              <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 lg:text-5xl">
-                {m.title}
-              </h1>
-
-              <p className="mt-4 max-w-3xl text-base font-medium leading-8 text-slate-600">
-                一站式搜尋香港親子市集、工作坊、展覽、商場活動、免費活動及家庭好去處。
-                活動卡已支援圖片切換、收藏、Google Map、分享及官方連結。
-              </p>
-            </div>
-
-            <div className="grid gap-3">
-              <QuickEntry
-                href="/today"
-                icon="☀️"
-                title={m.quickToday}
-                desc={m.quickTodayDesc}
-              />
-              <QuickEntry
-                href="/calendar"
-                icon="🗓️"
-                title={m.quickCalendar}
-                desc={m.quickCalendarDesc}
-              />
-              <QuickEntry
-                href="/events/map"
-                icon="🗺️"
-                title={m.quickMap}
-                desc={m.quickMapDesc}
-              />
-            </div>
-          </div>
+      <section data-public-discovery-header className="border-b border-slate-100 bg-white">
+        <div className="mx-auto max-w-[var(--hkff-content-width)] px-3 py-4 sm:px-6 sm:py-6">
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">{m.title}</h1>
+          <p className="mt-1 text-sm text-slate-600">{uiText(locale,"按日期、地區及興趣搜尋親子活動。","按日期、地区及兴趣搜索亲子活动。","Find family events by date, area and interest.")}</p>
+          <nav aria-label={uiText(locale,"探索活動","探索活动","Explore events")} className="mt-3 flex flex-wrap gap-2">
+            {[
+              {href:"/today",title:m.quickToday},
+              {href:"/calendar",title:m.quickCalendar},
+              {href:"/events/map",title:m.quickMap},
+            ].map(item=><Link key={item.href} href={item.href} className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:border-violet-400 hover:text-violet-700">{item.title}</Link>)}
+          </nav>
         </div>
-      </section>}
+      </section>
 
       {!publicFirstRelease && <ClientPromotionSlot placement="events_top" locale={locale} limit={2} />}
 
       <section className="mx-auto max-w-[var(--hkff-content-width)] min-w-0 px-3 py-4 sm:px-6">
-        {!publicFirstRelease && <div className="grid gap-4 md:grid-cols-4">
-          <StatCard
-            label={m.summaryPublic}
-            value={events.length}
-            note={m.summaryPublicDesc}
-            tone="slate"
-          />
-          <StatCard
-            label={m.summaryFree}
-            value={freeCount}
-            note={m.summaryFreeDesc}
-            tone="green"
-          />
-          <StatCard
-            label={m.summaryImages}
-            value={imageReadyCount}
-            note={m.summaryImagesDesc}
-            tone="purple"
-          />
-          <StatCard
-            label={m.summaryFavorites}
-            value={favoriteIds.length}
-            note={m.summaryFavoritesDesc}
-            tone="amber"
-          />
-        </div>}
-
         <div data-search-filters className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
           <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,220px)]">
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-300 px-3 focus-within:border-violet-600"><Search size={20} className="shrink-0 text-slate-500"/><input
@@ -1681,16 +1541,17 @@ export default function PublicEventsSearchClient({
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" aria-pressed={priceFilter==="free"} onClick={()=>setPriceFilter(priceFilter==="free"?"all":"free")} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${priceFilter==="free"?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{priceFilterLabel(locale,"free")}</button>
             <button type="button" aria-pressed={indoorOnly} onClick={()=>setIndoorOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${indoorOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"室內活動","室内活动","Indoor")}</button>
-            <button type="button" aria-pressed={senOnly} onClick={()=>setSenOnly(v=>!v)} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${senOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}</button>
+            <button data-sen-filter type="button" aria-pressed={senOnly} onClick={()=>{if(senOnly)clearSenFilter();else setSenOnly(true);}} className={`min-h-10 rounded-full border px-3 text-xs font-semibold ${senOnly?"border-violet-700 bg-violet-50 text-violet-800":"border-slate-200 text-slate-600"}`}>{uiText(locale,"SEN 友善","SEN 友善","SEN friendly")}</button>
             <Link href="/favorites" className="inline-flex min-h-10 items-center rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600">{m.savedCount(favoriteIds.length)}</Link>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold text-slate-500">
-              {m.shown(filteredEvents.length, events.length)}
+            <p data-public-result-count={programmeCards.length} aria-live="polite" className="text-sm font-semibold text-slate-600">
+              {uiText(locale, `找到 ${programmeCards.length} 個活動`, `找到 ${programmeCards.length} 个活动`, `${programmeCards.length} events found`)}
             </p>
 
             <button
               type="button"
+              data-clear-public-filters
               onClick={clearFilters}
               className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
             >
@@ -1714,14 +1575,15 @@ export default function PublicEventsSearchClient({
           </div>
         ) : null}
 
-        {!loading && filteredEvents.length === 0 ? (
+        {!loading && programmeCards.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
             <p className="text-xl font-black text-slate-950">
-              {m.emptyTitle}
+              {senOnly ? uiText(locale,"暫時未有符合條件的 SEN 友善活動","暂时没有符合条件的 SEN 友善活动","No matching SEN-friendly events yet") : m.emptyTitle}
             </p>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              {m.emptyDesc}
+              {senOnly ? uiText(locale,"可以取消 SEN 友善篩選，探索其他活動。未標示 SEN 友善不代表已確認適合個別需要。","可以取消 SEN 友善筛选，探索其他活动。未标示 SEN 友善不代表已确认适合个别需要。","Remove the SEN-friendly filter to explore other events. Unlabelled events are not verified as suitable for individual needs.") : m.emptyDesc}
             </p>
+            {senOnly && <button data-clear-sen type="button" onClick={clearSenFilter} className="mt-4 mr-2 rounded-full border border-violet-300 px-5 py-3 text-sm font-semibold text-violet-800">{uiText(locale,"取消 SEN 篩選","取消 SEN 筛选","Remove SEN filter")}</button>}
             <button
               type="button"
               onClick={clearFilters}
@@ -1732,12 +1594,13 @@ export default function PublicEventsSearchClient({
           </div>
         ) : null}
 
-        {!loading && filteredEvents.length > 0 ? (
+        {!loading && programmeCards.length > 0 ? (
           <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:gap-5 xl:grid-cols-3">
-            {filteredEvents.map((event) => (
+            {programmeCards.map(({event,sessions}) => (
               <EventCard
                 key={event.id}
                 event={event}
+                sessions={sessions}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={toggleFavorite}
                 locale={locale}

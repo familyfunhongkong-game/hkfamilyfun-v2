@@ -23,6 +23,9 @@ export default function MemberAccountPanel() {
  const [events,setEvents]=useState<EventOption[]>([]);
  const [saved,setSaved]=useState<string[]>([]);
  const [selection,setSelection]=useState("");
+ // Token refreshes can emit a new User object for the same account. Keep the
+ // bookmark loading lifecycle tied to account identity, not object identity.
+ const userId=user?.id;
  useEffect(()=>{
   const client=supabase;
   if(!client){setLoading(false);setError("帳戶服務暫時未能連接。");return;}
@@ -39,9 +42,9 @@ export default function MemberAccountPanel() {
  useEffect(()=>{
   const client=supabase, catalogue=publicSupabase;
   let active=true;setSaved([]);setEvents([]);setSelection("");
-  if(!user||!client||!catalogue)return;
+  if(!userId||!client||!catalogue)return;
   void Promise.all([
-    client.from("user_saved_events").select("event_id").eq("user_id",user.id),
+    client.from("user_saved_events").select("event_id").eq("user_id",userId),
     catalogue.from("public_events_i18n").select("id,title_tc,start_date").order("start_date").limit(200)
   ]).then(([bookmarks,publicEvents])=>{
     if(!active)return;
@@ -49,7 +52,7 @@ export default function MemberAccountPanel() {
     setSaved((bookmarks.data||[]).map(row=>String(row.event_id)));setEvents((publicEvents.data||[]) as EventOption[]);
   });
   return()=>{active=false;};
- },[user]);
+ },[userId]);
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const client=supabase;if(!client||busy)return;
   setBusy(true);setNotice("");setError("");
@@ -85,6 +88,7 @@ export default function MemberAccountPanel() {
    const result=remove?await client.from("user_saved_events").delete().eq("user_id",user.id).eq("event_id",id):await client.from("user_saved_events").upsert({user_id:user.id,event_id:id},{onConflict:"user_id,event_id",ignoreDuplicates:true});
    if(result.error)throw result.error;
    setSaved(previous=>remove?previous.filter(x=>x!==id):Array.from(new Set([...previous,id])));
+   if(!remove)setSelection("");
   }catch{setError("未能更新收藏，請重試。");}finally{setBusy(false);}
  }
  return <main className="min-h-screen bg-slate-50 px-4 py-10"><section className="mx-auto max-w-xl space-y-5 rounded-3xl border bg-white p-6 shadow-sm">

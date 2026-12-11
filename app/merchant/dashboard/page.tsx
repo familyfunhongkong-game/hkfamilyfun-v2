@@ -78,7 +78,9 @@ type FilterKey =
   | "approved"
   | "published"
   | "rejected"
-  | "archived";
+  | "archived"
+  | "cancelled"
+  | "postponed";
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "all", label: "全部" },
@@ -88,6 +90,8 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "published", label: "已發布" },
   { key: "rejected", label: "已拒絕" },
   { key: "archived", label: "已封存" },
+  { key: "cancelled", label: "已取消" },
+  { key: "postponed", label: "已延期" },
 ];
 
 function safeText(value: unknown, fallback = "未填寫") {
@@ -112,6 +116,7 @@ function statusGroup(status?: string | null): FilterKey {
   }
 
   if (s === "approved") return "approved";
+  if (s === "cancelled" || s === "postponed") return s;
 
   if (["published", "online", "live"].includes(s)) {
     return "published";
@@ -136,16 +141,18 @@ function statusLabel(status?: string | null) {
   if (group === "published") return "已發布";
   if (group === "rejected") return "已拒絕";
   if (group === "archived") return "已封存";
+  if (group === "cancelled") return "已取消";
+  if (group === "postponed") return "已延期";
   return "草稿";
 }
 
 function statusBadgeClass(status?: string | null) {
   const group = statusGroup(status);
 
-  if (group === "review") return "border-amber-200 bg-amber-50 text-amber-700";
+  if (group === "review" || group === "postponed") return "border-amber-200 bg-amber-50 text-amber-700";
   if (group === "approved") return "border-blue-200 bg-blue-50 text-blue-700";
   if (group === "published") return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  if (group === "rejected") return "border-rose-200 bg-rose-50 text-rose-700";
+  if (group === "rejected" || group === "cancelled") return "border-rose-200 bg-rose-50 text-rose-700";
   if (group === "archived") return "border-slate-200 bg-slate-100 text-slate-600";
   return "border-purple-200 bg-purple-50 text-purple-700";
 }
@@ -470,6 +477,8 @@ export default function MerchantDashboardPage() {
       published: 0,
       rejected: 0,
       archived: 0,
+      cancelled: 0,
+      postponed: 0,
     };
 
     events.forEach((event) => {

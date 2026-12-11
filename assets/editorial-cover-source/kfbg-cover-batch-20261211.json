@@ -1,0 +1,30 @@
+[
+  {
+    "filename": "kfbg-owl-totem-pencil.webp",
+    "eventId": "0b74ffc4-1972-49e2-8772-899d3c5d407a",
+    "sourceUrl": "https://www.kfbg.org/en/events/ripples-pulses-between-the-rings-forest-rhythms-owl-totem-pencil-family-carving-workshop",
+    "bytes": 58778,
+    "width": 1000,
+    "height": 495,
+    "sha256": "551b3a27d865300d12d11912360d80151e8f134f4ff0144e63b75b5609f1f183",
+    "gitBlob": "8a7bd956ffdfbd4cbbd8be8b7d01cbf0935b758a",
+    "generationId": "473879f8-949c-412c-b061-067760166a5d",
+    "provenance": "Original AI-generated illustration, cropped from two-scene source; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  },
+  {
+    "filename": "kfbg-forest-tales-movement.webp",
+    "eventId": "28594789-d956-4eec-a879-8681204bfcce",
+    "sourceUrl": "https://www.kfbg.org/en/events/forest-tales-parent-child-body-movement-workshop-2027",
+    "bytes": 57796,
+    "width": 1000,
+    "height": 495,
+    "sha256": "c49f3d12bac42cdd1215d390ab5544b7b7e740211b3ce2ee501f254e99e8c37b",
+    "gitBlob": "18379e1392fe52b082eb06867a11cce26e8e3b13",
+    "generationId": "473879f8-949c-412c-b061-067760166a5d",
+    "provenance": "Original AI-generated illustration, cropped from two-scene source; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  }
+]

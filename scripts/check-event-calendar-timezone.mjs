@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 const sources = {
   sharedCard: await readFile("components/events/PublicEventCard.tsx", "utf8"),
   cardDate: await readFile("lib/events/card-date.ts", "utf8"),
+  visibility: await readFile("lib/events/visibility.ts", "utf8"),
   publicMapper: await readFile("lib/supabase/events.ts", "utf8"),
   eventSearch: await readFile("components/events/PublicEventsSearchClient.tsx", "utf8"),
   eventDetail: await readFile("app/events/[id]/page.tsx", "utf8"),
@@ -29,10 +30,13 @@ requireSignals("shared date parser", sources.cardDate, [
   'timeZone: "UTC"',
 ]);
 
-requireSignals("public mapper calendar-date parser", sources.publicMapper, [
-  "function parseCalendarDate",
-  'value.match(/^(\\d{4})-(\\d{2})-(\\d{2})/)',
-  "timeZone: \"Asia/Hong_Kong\"",
+requireSignals("Hong Kong date calculation", sources.visibility, [
+  'timeZone: "Asia/Hong_Kong"',
+  ".formatToParts(new Date())",
+]);
+requireSignals("public mapper uses Hong Kong occurrence dates", sources.publicMapper, [
+  "const today = hongKongToday()",
+  "nextEventOccurrence(eventSchedule(event), today)",
   "startTime.slice(0, 5)",
 ]);
 

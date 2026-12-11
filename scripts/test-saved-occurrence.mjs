@@ -9,7 +9,7 @@ const js = ts.transpileModule(source, {
 }).outputText;
 const runtime = { exports: {} };
 runInNewContext(js, { module: runtime, exports: runtime.exports, Date, String, Number, Array, Set, Math }, { timeout: 3000 });
-const { nextEventOccurrence } = runtime.exports;
+const { eventSchedule, nextEventOccurrence } = runtime.exports;
 const weekly = {
   startDate: "2026-01-01", endDate: "2026-12-31",
   recurrenceType: "weekly", recurrenceWeekdays: [5, 6, 0],
@@ -32,6 +32,15 @@ assert.equal(nextEventOccurrence({ startDate: "2026-10-24", recurrenceType: "non
 assert.equal(nextEventOccurrence({ startDate: "2026-10-24", recurrenceType: "none" }, "2026-10-25"), null, "One-day events expire properly");
 assert.equal(nextEventOccurrence({ startDate: null }, "2026-10-24"), null, "Unknown start date must not be fabricated");
 assert.equal(nextEventOccurrence({ startDate: "2026-10-24" }, "2026/10/24"), null, "Malformed today date must fail closed");
+const cancelledLast = {
+  start_date: "2026-12-01", end_date: "2026-12-16",
+  recurrence_type: "weekly", recurrence_weekdays: [1],
+  recurrence_exclude_dates: ["2026-12-14"],
+};
+assert.equal(nextEventOccurrence(eventSchedule(cancelledLast), "2026-12-11"), null);
+assert.equal(nextEventOccurrence(eventSchedule({
+  ...cancelledLast, recurrence_include_dates: ["2026-12-15"],
+}), "2026-12-11"), "2026-12-15");
 const page = readFileSync("app/favorites/page.tsx", "utf8");
 assert.ok(page.includes('recurrence_type,recurrence_weekdays,recurrence_include_dates,recurrence_exclude_dates'));
 assert.ok(page.includes('nextEventOccurrence('));

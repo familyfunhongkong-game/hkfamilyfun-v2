@@ -1,13 +1,13 @@
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { publicSupabase } from "@/lib/supabase/public-client";
-import { eventOccursOn } from "@/lib/events/recurrence";
+import { eventOccursOn, eventSchedule, nextEventOccurrence } from "@/lib/events/recurrence";
 import type { EventRecord } from "@/lib/events/public-event-records";
 
 export const dynamic = "force-dynamic";
 const headers = {"Cache-Control":"no-store, max-age=0", "X-Content-Type-Options":"nosniff"};
 // Only fields already exposed by the anonymous catalogue view. No service role.
-const fields = "id,title,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,description_tc,description_sc,description_en,organizer_name,merchant_name,cover_image_url,gallery_image_urls,cover_image_zoom,cover_image_offset_x,cover_image_offset_y,cover_image_focus_y,cover_image_rotate,cover_image_flip_x,cover_image_flip_y,cover_image_filter,cover_image_brightness,cover_image_contrast,cover_image_saturation,start_date,end_date,start_time,end_time,recurrence_type,recurrence_weekdays,recurrence_include_dates,recurrence_exclude_dates,recurrence_note,venue_name,venue_name_sc,venue_name_en,address,address_sc,address_en,area,district,mtr_station,price_type,price_display_mode,price_label,min_price,max_price,original_price,offer_price,quota_label,age_groups,age_min,age_max,activity_category,category,is_indoor,is_sen_friendly,is_free,registration_required,registration_url,booking_url,official_url,source_url,cta_type,cta_label,google_map_url,google_map_embed_url,source_type,created_at,updated_at,published_at,status,tags,highlights,terms,remarks";
+const fields = "id,title,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,description_tc,description_sc,description_en,organizer_name,merchant_name,cover_image_url,gallery_image_urls,cover_image_zoom,cover_image_offset_x,cover_image_offset_y,cover_image_focus_y,cover_image_rotate,cover_image_flip_x,cover_image_flip_y,cover_image_filter,cover_image_brightness,cover_image_contrast,cover_image_saturation,start_date,end_date,start_time,end_time,recurrence_type,recurrence_weekdays,recurrence_include_dates,recurrence_exclude_dates,recurrence_note,venue_name,venue_name_sc,venue_name_en,address,address_sc,address_en,area,district,mtr_station,price_type,price_display_mode,price_label,min_price,max_price,original_price,offer_price,quota_label,age_groups,age_min,age_max,activity_category,category,is_indoor,is_sen_friendly,is_free,is_full,registration_required,registration_url,booking_url,official_url,source_url,cta_type,cta_label,google_map_url,google_map_embed_url,source_type,created_at,updated_at,published_at,status,tags,highlights,terms,remarks";
 const normalize = (v: unknown) => String(v ?? "").normalize("NFKC").toLowerCase().trim();
 const bad = () => NextResponse.json({error:"invalid_search_parameters"},{status:400,headers});
 export async function GET(request: NextRequest) {
@@ -36,13 +36,14 @@ export async function GET(request: NextRequest) {
     }
     const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
     const matches = rows.filter(e=>{
-      if (e.status!=="published" || !isCoverCandidate(e.cover_image_url) || !e.start_date || (e.end_date && e.end_date<today)) return false;
+      const schedule = eventSchedule(e);
+      if (e.status !== "published" || !isCoverCandidate(e.cover_image_url) || !nextEventOccurrence(schedule, today)) return false;
       if (normalize(e.title_tc||e.title).startsWith("hkff e2e") || normalize(e.venue_name).includes("hkff e2e test")) return false;
       if (q && ![e.title,e.title_tc,e.title_sc,e.title_en,e.short_description_tc,e.short_description_sc,e.short_description_en,e.description_tc,e.description_sc,e.description_en,e.organizer_name,e.merchant_name,e.venue_name,e.venue_name_sc,e.venue_name_en,e.address,e.address_sc,e.address_en,e.district,e.area,e.mtr_station,e.activity_category,e.category,e.tags].map(normalize).join(" ").includes(q)) return false;
       if(district && district!=="all" && normalize(e.district||e.area)!==district) return false;
       const free=e.is_free===true || e.price_type==="free" || e.price_display_mode==="free";
       if(price==="free"&&!free || price==="paid"&&free) return false;
-      return !date || eventOccursOn({startDate:e.start_date,endDate:e.end_date,recurrenceType:e.recurrence_type,recurrenceWeekdays:e.recurrence_weekdays,recurrenceIncludeDates:e.recurrence_include_dates,recurrenceExcludeDates:e.recurrence_exclude_dates},date);
+      return !date || (date >= today && eventOccursOn(schedule, date));
     });
     return NextResponse.json({events:matches.slice(offset,offset+limit),total:matches.length,nextOffset:offset+limit<matches.length?offset+limit:null},{headers});
   } catch {
