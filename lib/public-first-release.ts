@@ -59,6 +59,7 @@ PUBLIC_ASSETS.add("/images/ai-event-covers/library-stem-ai-future-living.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-amphibian-reptile.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/science-electromagnetism.webp");
 PUBLIC_ASSETS.add("/images/ai-event-covers/library-fantastic-festivals.webp");
+PUBLIC_ASSETS.add("/images/ai-event-covers/aia-carnival-winter-2026.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
 const eventDetail = /^\/(events|featured)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function publicFirstRoute(pathname:string,method:string): "allow"|"api-hold"|"page-hold" {
