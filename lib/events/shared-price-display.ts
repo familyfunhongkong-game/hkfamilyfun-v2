@@ -42,7 +42,7 @@ export function formatSharedEventPrice(event: PriceFields, locale: AppLocale = "
   }
   if (mode === "from" || mode === "paid") return min !== null ? from(min) : label || t("收費活動","收费活动","Paid event");
   if (label) return label;
-  if (min !== null && max !== null && max > min) return money(min)+"–"+money(max);
-  if (min !== null && min > 0) return from(min);
-  return unknown;
+  if (min !== null && max !== null && max > min) return money(min)+" - "+money(max);
+  if (min !== null) return money(min);
+  return !mode && type==="paid" ? t("詳情請參閱官方網站","详情请参阅官方网站","See official website for details") : unknown;
 }

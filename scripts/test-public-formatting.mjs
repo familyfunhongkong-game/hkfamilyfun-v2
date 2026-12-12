@@ -67,7 +67,7 @@ assert.ok(priceStart >= 0 && priceEnd > priceStart, "Event price formatter must 
 const priceCode = ts.transpileModule(priceSource.slice(priceStart, priceEnd), {
   compilerOptions: { target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const formatPrice = runInNewContext(priceCode + "\nformatPrice", {}, { timeout: 3000 });
+const formatPrice = runInNewContext(priceCode + "\nformatPrice", { formatSharedEventPrice: importPureTs("lib/events/shared-price-display.ts").formatSharedEventPrice }, { timeout: 3000 });
 const unknownPrice = { price_type: "paid", min_price: null, max_price: null, price_min: null, price_max: null };
 assert.equal(formatPrice(unknownPrice, "en"), "See official website for details");
 assert.equal(formatPrice({ ...unknownPrice, min_price: "", max_price: "150" }, "en"), "See official website for details");
@@ -95,3 +95,13 @@ for (const [record, expected] of [
 ]) assert.equal(classifyPublicPrice(record),expected,JSON.stringify(record));
 assert.match(readFileSync("components/events/PublicEventsSearchClient.tsx","utf8"), /price === "paid" \|\| price === "mixed"/);
 console.log("PASS public price filters distinguish explicit free, paid, mixed and unconfirmed pricing");
+
+const {formatSharedEventPrice: shared}=importPureTs("lib/events/shared-price-display.ts");
+assert.equal(shared({price_display_mode:"hidden",price_label:"HK$99"},"en"),"Price hidden");
+assert.equal(shared({price_display_mode:"free",price_type:"free"},"zh-Hans"),"免费");
+assert.equal(shared({price_display_mode:"fixed",min_price:0},"en"),"HK$0");
+assert.equal(shared({price_display_mode:"range",min_price:0,max_price:150},"en"),"HK$0–HK$150");
+assert.equal(shared({price_display_mode:"range",min_price:80,max_price:20},"en"),"Price range TBC");
+assert.equal(shared({price_display_mode:"from",min_price:80},"en"),"From HK$80");
+assert.equal(shared({price_display_mode:"early_bird",offer_price:80,original_price:100},"en"),"Early bird HK$80 (regular HK$100)");
+console.log("PASS explicit shared price modes");
