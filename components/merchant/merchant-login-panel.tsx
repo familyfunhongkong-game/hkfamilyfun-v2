@@ -31,7 +31,7 @@ export default function MerchantLoginPanel() {
       if (active) setAvailableSocial({ google: false, facebook: false });
     });
     return () => { active = false; };
-  }, []);
+  }, [facebookLive]);
 
 
   const signInWithSocial = async (provider: "google" | "facebook") => {

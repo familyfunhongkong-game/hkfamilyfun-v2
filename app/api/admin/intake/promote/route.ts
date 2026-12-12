@@ -96,13 +96,13 @@ export async function POST(request: NextRequest) {
   const minPrice =
     typeof n.min_price === "number"
       ? n.min_price
-      : Number.isFinite(Number(clean(n.min_price)))
+      : clean(n.min_price) !== "" && Number.isFinite(Number(clean(n.min_price)))
         ? Number(clean(n.min_price))
         : null;
   const tags = Array.isArray(n.tags)
     ? n.tags.map((item) => clean(item)).filter(Boolean).join(",")
     : clean(n.tags);
-  const isFree = clean(n.price_display_mode) === "free" || minPrice === 0;
+  const isFree = clean(n.price_display_mode) === "free";
 
   const payload = {
     title_tc: title,
