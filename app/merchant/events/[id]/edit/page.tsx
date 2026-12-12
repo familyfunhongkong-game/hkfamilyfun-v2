@@ -877,41 +877,88 @@ export default function MerchantEventEditPage() {
   function fillFromPromotionalCopy() {
     if (!editable || !form.description_tc.trim()) return;
 
-    // Only extract explicitly labelled fields. Never guess dates, prices or
-    // booking links from promotional prose or overwrite merchant edits.
-    const labels: Record<string, "title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date"> = {
-      "活動名稱": "title_tc",
-      "event title": "title_en",
-      "地點": "venue_name",
-      "venue": "venue_name",
-      "地址": "address",
-      "address": "address",
-      "開始日期": "start_date",
-      "start date": "start_date",
-      "結束日期": "end_date",
-      "end date": "end_date",
+    // Read only explicitly labelled information. Preserve the original copy,
+    // do not guess a missing year, and never change an existing booking mode.
+    type CopyField = "title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date" | "official_url" | "registration_url" | "booking_url" | "price_label";
+    const labels: Record<string, CopyField> = {
+      "活動名稱": "title_tc", "event title": "title_en",
+      "地點": "venue_name", "venue": "venue_name",
+      "地址": "address", "address": "address",
+      "開始日期": "start_date", "start date": "start_date",
+      "結束日期": "end_date", "end date": "end_date",
+      "官方活動頁": "official_url", "官方網址": "official_url", "官方網站": "official_url",
+      "official website": "official_url", "official event page": "official_url",
+      "報名網址": "registration_url", "報名連結": "registration_url", "registration link": "registration_url",
+      "購票網址": "booking_url", "購票連結": "booking_url", "ticket link": "booking_url",
+      "收費": "price_label", "票價": "price_label", "price": "price_label",
     };
-    const candidates: Partial<FormState> = {};
+    function validDate(year: string, month: string, day: string) {
+      const value = year + "-" + month.padStart(2, "0") + "-" + day.padStart(2, "0");
+      const parsed = new Date(value + "T00:00:00Z");
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : "";
+    }
+    function singleDate(value: string) {
+      const match = value.match(/^(\d{4})[-年](\d{1,2})[-月](\d{1,2})日?$/);
+      return match ? validDate(match[1], match[2], match[3]) : "";
+    }
+    function validLink(value: string) {
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "https:" && !parsed.username && !parsed.password && parsed.hostname.includes(".") && !/\s/.test(value);
+      } catch {
+        return false;
+      }
+    }
+    const candidates: Partial<Record<CopyField, string>> = {};
+    const ambiguous = new Set<CopyField>();
+    function offer(key: CopyField, value: string) {
+      if (!value) return;
+      if (candidates[key] !== undefined && candidates[key] !== value) ambiguous.add(key);
+      else candidates[key] = value;
+    }
     for (const line of form.description_tc.split(/\r?\n/)) {
       const match = line.match(/^\s*([^:：]+)[:：]\s*(.+?)\s*$/);
       if (!match) continue;
       const label = match[1].trim().toLowerCase();
+      const value = match[2];
+      if (["日期", "活動日期", "date", "event date", "dates"].includes(label)) {
+        const isoRange = value.match(/^(\d{4}-\d{1,2}-\d{1,2})\s*(?:至|到|–|—|to|~)\s*(\d{4}-\d{1,2}-\d{1,2})$/i);
+        const chineseRange = value.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日?\s*(?:至|到|–|—|-|~)\s*(?:(\d{4})年)?(?:(\d{1,2})月)?(\d{1,2})日$/);
+        const start = isoRange ? singleDate(isoRange[1]) : chineseRange ? validDate(chineseRange[1], chineseRange[2], chineseRange[3]) : singleDate(value);
+        const end = isoRange ? singleDate(isoRange[2]) : chineseRange ? validDate(chineseRange[4] || chineseRange[1], chineseRange[5] || chineseRange[2], chineseRange[6]) : start;
+        if (start && end && end >= start) {
+          offer("start_date", start);
+          offer("end_date", end);
+        }
+        continue;
+      }
       if (!Object.prototype.hasOwnProperty.call(labels, label)) continue;
       const key = labels[label];
-      if (!key || candidates[key] !== undefined) continue;
-      const value = match[2];
       if (key === "start_date" || key === "end_date") {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) continue;
-        const parsed = new Date(value + "T00:00:00Z");
-        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) continue;
+        offer(key, singleDate(value));
+      } else if (key === "official_url" || key === "registration_url" || key === "booking_url") {
+        if (validLink(value)) offer(key, value);
+      } else {
+        offer(key, value);
       }
-      candidates[key] = value;
     }
     const additions: Partial<FormState> = {};
-    for (const key of Object.keys(candidates) as Array<"title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date">) {
-      if (!form[key].trim() || (key === "title_tc" && form[key] === "未命名活動草稿")) {
-        additions[key] = candidates[key];
+    for (const key of Object.keys(candidates) as CopyField[]) {
+      if (ambiguous.has(key)) continue;
+      if (key === "price_label") {
+        // Keep the actual price wording, including free entry + paid activities.
+        // Do not assign a numeric amount or change the free/paid classification.
+        if (form.price_display_mode !== "unknown" || form.min_price || form.max_price ||
+            form.original_price || form.offer_price ||
+            (form.price_label && form.price_label !== "收費待確認")) continue;
+      } else if (form[key].trim() && !(key === "title_tc" && form[key] === "未命名活動草稿")) {
+        continue;
       }
+      additions[key] = candidates[key];
+    }
+    if (ambiguous.has("start_date") || ambiguous.has("end_date")) {
+      delete additions.start_date;
+      delete additions.end_date;
     }
     const start = additions.start_date || form.start_date;
     const end = additions.end_date || form.end_date;
@@ -921,7 +968,7 @@ export default function MerchantEventEditPage() {
     }
     setForm((previous) => ({ ...previous, ...additions }));
     setMessage(Object.keys(additions).length
-      ? "已補上可識別的空白欄位。請逐項確認日期、地點、收費及官方報名網址；完整宣傳稿已保留。"
+      ? "已補上可識別的空白欄位。請逐項核對日期、地點、收費、網址及報名方式；完整宣傳稿已保留。"
       : "完整宣傳稿已保留；未找到可安全補入的空白欄位。請繼續逐項填寫。");
   }
 
@@ -1943,7 +1990,7 @@ export default function MerchantEventEditPage() {
                   方式 A：貼上完整活動宣傳稿
                 </label>
                 <p className="mt-1 text-xs leading-5 text-purple-800">
-                  可直接貼上中英文宣傳原文、Emoji、段落及網址。原文會儲存在詳細介紹（繁中），與 Step 6 同步；也可以略過此處，直接逐項填寫。明確標示活動名稱、地點、地址及 YYYY-MM-DD 日期可協助補入空白欄位。
+                  可直接貼上中英文宣傳原文、Emoji、段落及網址。原文會儲存在詳細介紹（繁中），與 Step 6 同步；也可以略過此處，直接逐項填寫。明確標示活動名稱、地點、日期（含年份）、收費、官方網址及報名連結，可協助補入空白欄位；提交前請逐項確認。
                 </p>
                 <textarea
                   id="merchant-promotional-copy"
