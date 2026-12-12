@@ -1,3 +1,4 @@
+import { groupMatched, seriesKey } from "@/lib/events/verified-series";
 import Link from "next/link";
 import { Search, MapPin, CalendarDays, Clock3, Gift, Palette, Trees, ChevronRight, ArrowUpRight, Sparkles, Heart } from "lucide-react";
 import type { Event } from "@/lib/types";
@@ -12,7 +13,7 @@ function usableCover(e:Event){return isCoverCandidate(e.image);}
 function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
  const tr=(tc:string,sc:string,en:string)=>uiText(locale,tc,sc,en);
  const href="/events/"+event.id;
- const dates=event.date===event.endDate||!event.endDate?event.date:event.date+" – "+event.endDate;
+ const dates=("seriesCount" in event&&Number(event.seriesCount)>1)?tr("多個場次 · 查看日期","多个场次 · 查看日期","Multiple sessions · view dates"):event.date===event.endDate||!event.endDate?event.date:event.date+" – "+event.endDate;
  return <PublicCoverGate src={event.image} locale={locale}><article data-discovery-card className="min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white">
   <Link href={href} className="block">
    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
@@ -22,7 +23,7 @@ function HomeCard({event,locale}:{event:Event;locale:AppLocale}){
     <p className="text-xs font-semibold text-[var(--hkff-primary)]">{event.category}</p>
     <h3 className="mt-1 line-clamp-2 break-words text-sm font-bold leading-5 text-slate-950 sm:text-base">{event.title}</h3>
     <p className="mt-2 flex items-start gap-1 text-xs leading-5 text-slate-600"><CalendarDays size={13} className="mt-1 shrink-0"/><span className="min-w-0">{dates}</span></p>
-    <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="truncate">{event.district}</span></p>
+    <p className="flex items-center gap-1 text-xs leading-5 text-slate-600"><MapPin size={13} className="shrink-0"/><span className="min-w-0 break-words">{event.venue||event.district}</span></p>
     <p className="mt-2 line-clamp-2 text-sm font-bold text-slate-900">{event.price||(event.priceType==="free"?tr("免費","免费","Free"):tr("收費詳情見官網","收费详情见官网","See official pricing"))}</p>
    </div>
   </Link>
@@ -34,8 +35,10 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const part=(type:string)=>dateParts.find(p=>p.type===type)?.value||"";
  const today=part("year")+"-"+part("month")+"-"+part("day");
  const christmasSeason=part("month")==="12";
- const eligible=events.filter(e=>usableCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
- const byId=new Map(eligible.map(e=>[e.id,e]));
+ const rawEligible=events.filter(e=>usableCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
+ const grouped=groupMatched(rawEligible);
+ const eligible=grouped.map(({event,sessions})=>({...event,venue:sessions.length>1?[...new Set(sessions.map(s=>s.venue||s.district))].join(" · "):event.venue,district:sessions.length>1?[...new Set(sessions.map(s=>s.district))].join(" · "):event.district,seriesCount:sessions.length}));
+ const byId=new Map(rawEligible.map(e=>[e.id,eligible.find(x=>seriesKey(x.id)===seriesKey(e.id))!]).filter(([,e])=>Boolean(e)) as [string,Event][]);
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
  const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
  const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];

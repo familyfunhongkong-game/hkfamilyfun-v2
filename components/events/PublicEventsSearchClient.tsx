@@ -1,5 +1,6 @@
 "use client";
 
+import { groupMatched } from "@/lib/events/verified-series";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -667,11 +668,13 @@ function calendarTemplateUrl(event: EventRecord, locale: AppLocale) {
 
 function EventCard({
   event,
+  sessions,
   favoriteIds,
   onToggleFavorite,
   locale,
 }: {
   event: EventRecord;
+  sessions: EventRecord[];
   favoriteIds: string[];
   onToggleFavorite: (eventId: string) => void;
   locale: AppLocale;
@@ -866,7 +869,7 @@ function EventCard({
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
           {district ? (
             <span className="rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
-              📍 {district}
+              📍 {sessions.length>1?uiText(locale,`${sessions.length} 個場次`,`${sessions.length} 个场次`,`${sessions.length} sessions`):district}
             </span>
           ) : null}
 
@@ -944,7 +947,7 @@ function EventCard({
           <div className="col-span-2 min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
             <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">
-              {venue}{district && venue !== district ? ` · ${district}` : ""}
+              {sessions.length>1?[...new Set(sessions.map(row=>localizedText(locale,{tc:row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en,fallback:row.district||""})))].join(" · "):venue}{sessions.length===1&&district && venue !== district ? ` · ${district}` : ""}
             </p>
           </div>
           <div className="min-w-0 border-t border-slate-200/80 pt-2">
@@ -1343,6 +1346,8 @@ export default function PublicEventsSearchClient({
     sortMode,
   ]);
 
+  const groupedResults=useMemo(()=>groupMatched(filteredEvents,events),[filteredEvents,events]);
+
   function clearSenFilter() {
     setSenOnly(false);
     const url = new URL(window.location.href);
@@ -1495,8 +1500,8 @@ export default function PublicEventsSearchClient({
             <Link href="/favorites" className="inline-flex min-h-10 items-center rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600">{m.savedCount(favoriteIds.length)}</Link>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p data-public-result-count={filteredEvents.length} aria-live="polite" className="text-sm font-semibold text-slate-600">
-              {uiText(locale, `找到 ${filteredEvents.length} 個活動`, `找到 ${filteredEvents.length} 个活动`, `${filteredEvents.length} events found`)}
+            <p data-public-result-count={groupedResults.length} aria-live="polite" className="text-sm font-semibold text-slate-600">
+              {uiText(locale, `找到 ${groupedResults.length} 個活動`, `找到 ${groupedResults.length} 个活动`, `${groupedResults.length} events found`)}
             </p>
 
             <button
@@ -1525,7 +1530,7 @@ export default function PublicEventsSearchClient({
           </div>
         ) : null}
 
-        {!loading && filteredEvents.length === 0 ? (
+        {!loading && groupedResults.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
             <p className="text-xl font-black text-slate-950">
               {senOnly ? uiText(locale,"暫時未有符合條件的 SEN 友善活動","暂时没有符合条件的 SEN 友善活动","No matching SEN-friendly events yet") : m.emptyTitle}
@@ -1544,12 +1549,13 @@ export default function PublicEventsSearchClient({
           </div>
         ) : null}
 
-        {!loading && filteredEvents.length > 0 ? (
+        {!loading && groupedResults.length > 0 ? (
           <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:gap-5 xl:grid-cols-3">
-            {filteredEvents.map((event) => (
+            {groupedResults.map(({event,sessions}) => (
               <EventCard
                 key={event.id}
                 event={event}
+                sessions={sessions}
                 favoriteIds={favoriteIds}
                 onToggleFavorite={toggleFavorite}
                 locale={locale}

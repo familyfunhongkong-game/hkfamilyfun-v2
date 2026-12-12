@@ -1,4 +1,5 @@
 ﻿"use client";
+import { seriesIds } from "@/lib/events/verified-series";
 import OrganizerLinks from "@/components/events/OrganizerLinks";
 import EventRichText from "@/components/events/EventRichText";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
@@ -780,6 +781,7 @@ export default function PublicEventDetailPage() {
 
   const [locale, setLocale] = useState<AppLocale>("zh-Hant");
   const [event, setEvent] = useState<EventRecord | null>(null);
+  const [seriesSessions,setSeriesSessions]=useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -864,6 +866,12 @@ export default function PublicEventDetailPage() {
 
       const loadedEvent = data as EventRecord;
 
+      const ids=seriesIds(loadedEvent.id);
+      if(ids.length>1){
+        const result=await supabase.from("public_events_i18n").select("*").in("id",ids).order("start_date",{ascending:true});
+        if(ignore)return;
+        setSeriesSessions(((result.data||[]) as EventRecord[]).filter(row=>isCoverCandidate(row.cover_image_url)));
+      }else setSeriesSessions([]);
       setEvent(loadedEvent);
       setSelectedImageIndex(0);
       setLoading(false);
@@ -1412,6 +1420,9 @@ export default function PublicEventDetailPage() {
 
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
+          {seriesSessions.length>1&&<SectionCard title={uiText(locale,"所有場地及場次","所有场地及场次","All venues and sessions")} icon="📅">
+            <div className="space-y-3" data-series-sessions>{seriesSessions.map(row=><div key={row.id} className="rounded-xl border border-slate-200 p-4"><p className="font-bold">{localizedText(locale,{tc:row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en})}</p><p className="mt-1 text-sm">{formatDateRange(row,locale)} · {formatTimeRange(row,locale)}</p><p className="mt-1 text-sm text-slate-600">{localizedText(locale,{tc:row.address,sc:row.address_sc,en:row.address_en})}</p><Link href={"/events/"+row.id} className="mt-2 inline-block text-sm font-bold text-purple-700">{uiText(locale,"查看此場次及交通","查看此场次及交通","Session details and directions")}</Link></div>)}</div>
+          </SectionCard>}
           <SectionCard title={m.details} icon="✨">
             <EventRichText value={description} />
           </SectionCard>
