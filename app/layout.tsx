@@ -88,9 +88,9 @@ const parentLinks = [
 function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServerLocale>>; m: ReturnType<typeof getMessages> }) {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-7 lg:py-4">
-        <Link href="/" className="flex shrink-0 items-center gap-3 overflow-visible">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-visible">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:px-6 lg:px-7 lg:py-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2 overflow-visible">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-visible sm:h-14 sm:w-14">
             <Image
               src="/api/brand/family-fun-logo"
               alt="HK Family Fun"
@@ -99,10 +99,10 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
               priority
               unoptimized
               sizes="56px"
-              className="h-14 w-14 shrink-0 object-contain object-center"
+              className="h-10 w-10 shrink-0 object-contain object-center sm:h-14 sm:w-14"
             />
           </span>
-          <span className="shrink-0">
+          <span className="hidden min-w-0 sm:block">
             <span className="block whitespace-nowrap text-base font-black leading-tight text-slate-950 sm:text-lg">
               HK Family Fun
             </span>
@@ -112,7 +112,7 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
           </span>
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-0.5 text-[13px] font-bold text-slate-600 lg:flex">
+        <nav aria-label={m.parentArea} className="order-last hidden w-full flex-wrap items-center justify-center gap-1 border-t border-slate-100 pt-1 text-sm font-bold text-slate-600 lg:flex">
           {parentLinks.map((item) => (
             <Link
               key={item.href}
@@ -124,7 +124,19 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+          <details className="group lg:hidden">
+            <summary className="flex min-h-11 min-w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 px-2 text-xs font-bold text-slate-700 [&::-webkit-details-marker]:hidden" aria-label={locale === "en" ? "Explore menu" : locale === "zh-Hans" ? "探索菜单" : "探索選單"}>
+              {locale === "en" ? "Menu" : locale === "zh-Hans" ? "菜单" : "選單"}
+            </summary>
+            <nav aria-label={m.parentArea} className="absolute inset-x-3 top-full z-[80] grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+              {parentLinks.map((item) => (
+                <Link key={item.href} href={item.href} className={`min-w-0 rounded-xl px-3 py-3 text-sm font-bold ${item.hoverClass}`}>
+                  {m[item.key]}
+                </Link>
+              ))}
+            </nav>
+          </details>
           <Link
             href="/merchant-join"
             className="hidden whitespace-nowrap text-[13px] font-bold text-slate-600 hover:text-purple-700 2xl:inline"
@@ -380,7 +392,7 @@ export default async function RootLayout({
 
   return (
     <html lang={localeHtmlLang(locale)}>
-      <body className="bg-slate-50 text-slate-950 antialiased">
+      <body className="bg-slate-50 pb-[calc(5rem+env(safe-area-inset-bottom))] text-slate-950 antialiased lg:pb-0">
         <a
           href="#main-content"
           className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-slate-950 px-4 py-2 text-sm font-black text-white shadow-lg transition focus:translate-y-0"
@@ -391,7 +403,7 @@ export default async function RootLayout({
         <div
           id="main-content"
           tabIndex={-1}
-          className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0"
+          className="min-w-0"
         >
           {children}
         </div>

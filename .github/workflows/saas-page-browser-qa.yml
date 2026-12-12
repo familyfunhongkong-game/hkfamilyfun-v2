@@ -1,0 +1,73 @@
+name: SaaS Page Browser QA
+
+on:
+  pull_request:
+    branches: ["release/integrated-launch-validation-20261202"]
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "scripts/saas-page-browser-qa.mjs"
+      - ".github/workflows/saas-page-browser-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hkff-page-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
+      MAINTENANCE_MODE: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Verify isolated staging credentials
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "::error::Missing HKFF_STAGING_SUPABASE_ANON_KEY; no production fallback permitted"; exit 1; }
+      - name: Install locked dependencies and browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          browser_dir="$RUNNER_TEMP/hkff-browser"
+          npm install --prefix "$browser_dir" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$browser_dir/node_modules/.bin/playwright" install --with-deps chromium
+          # Resolve the test-only package without changing the app dependency tree.
+          if [ -e node_modules/playwright ]; then rm -rf node_modules/playwright; fi
+          ln -s "$browser_dir/node_modules/playwright" node_modules/playwright
+      - name: Build exact candidate and run anonymous browser QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/hkff-local-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 10 http://127.0.0.1:3100/robots.txt >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS --max-time 10 http://127.0.0.1:3100/robots.txt >/dev/null
+          node scripts/saas-page-browser-qa.mjs
+      - name: Upload anonymous QA evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: saas-page-qa
+          path: qa-artifacts/
+          if-no-files-found: ignore
+          retention-days: 7

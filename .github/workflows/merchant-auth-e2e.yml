@@ -6,6 +6,11 @@ name: Merchant Auth E2E
 # Never supply Production service credentials to this workflow.
 on:
   workflow_dispatch:
+    inputs:
+      staging_preview_url:
+        description: 'Exact isolated hkfamilyfun-staging preview URL for the tested commit'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -19,8 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
           cache: npm
@@ -30,7 +35,7 @@ jobs:
           SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
           SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_URL: https://hkfamilyfun-staging-git-release-rebuild-v2-e120d3-hk-family-fun.vercel.app
+          SITE_URL: ${{ inputs.staging_preview_url }}
           REQUIRE_NOTIFICATION: "false"
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |

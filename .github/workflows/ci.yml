@@ -102,6 +102,7 @@ jobs:
           npm run check:migration-drift-lock
           npm run check:calendar-persona
           npm run check:merchant-preview
+          node scripts/test-merchant-promotional-copy.mjs
           npm run check:approval-workflow
           npm run check:event-mobile-content
           npm run check:event-import
