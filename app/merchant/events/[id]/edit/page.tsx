@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import ResilientEventImage from "@/components/resilient-event-image";
 import type {
   ChangeEvent,
   DragEvent,
@@ -2251,7 +2252,7 @@ export default function MerchantEventEditPage() {
                           onPointerCancel={handleCoverPointerEnd}
                           onWheel={handleCoverWheel}
                           className={[
-                            "relative aspect-video select-none overflow-hidden bg-slate-200 touch-none",
+                            "relative aspect-[16/10] select-none overflow-hidden bg-slate-200 touch-none",
                             isCropDragging ? "cursor-grabbing" : "cursor-grab",
                           ].join(" ")}
                         >
@@ -2273,7 +2274,7 @@ export default function MerchantEventEditPage() {
                     </div>
 
                     <div className="flex-1 space-y-4">
-                      <h3 className="text-lg font-black text-slate-950">封面微調</h3>
+                      <h3 className="text-lg font-black text-slate-950">活動卡封面微調（只影響列表，不裁剪詳情頁）</h3>
 
                       <Slider
                         label={`放大 ${form.cover_image_zoom.toFixed(2)}x`}
@@ -2884,14 +2885,15 @@ function PreviewCard({
 
   return (
     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className={mode === "detail" ? "aspect-video bg-slate-50" : "aspect-[4/3] bg-slate-50"}>
+      <div className={mode === "detail" ? "bg-white" : "aspect-[16/10] bg-slate-50"}>
         {hero ? (
-          <div className="relative h-full w-full overflow-hidden bg-slate-100">
-            <img
+          <div className={mode === "detail" ? "w-full bg-white" : "relative h-full w-full overflow-hidden bg-slate-100"}>
+            <ResilientEventImage
               src={hero}
               alt={form.title_tc || "活動圖片"}
-              className="h-full w-full object-cover transition-transform duration-200"
-              style={coverCropStyle(form)}
+              fullImage={mode === "detail"}
+              className={mode === "detail" ? "h-auto w-full object-contain" : "h-full w-full object-cover"}
+              style={mode === "card" ? coverCropStyle(form) : undefined}
             />
           </div>
         ) : (

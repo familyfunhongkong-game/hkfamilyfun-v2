@@ -1,4 +1,5 @@
 "use client";
+import ResilientEventImage from "@/components/resilient-event-image";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 
 import type { CSSProperties, ReactNode } from "react";
@@ -1147,26 +1148,9 @@ export default function AdminEventReviewPage() {
       <div className="mx-auto grid max-w-[1500px] gap-6 px-4 py-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <section className="space-y-6">
           <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-            <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
-              <img
-                src={images[0]?.url || FALLBACK_IMAGE}
-                alt={title}
-                className="h-full w-full object-cover"
-                style={coverStyle}
-              />
-
-              <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-black text-purple-700 shadow-sm backdrop-blur">
-                  {getCategoryLabel(event)}
-                </span>
-                <span className="rounded-full bg-amber-100/95 px-3 py-1 text-xs font-black text-amber-700 shadow-sm backdrop-blur">
-                  {formatPrice(event)}
-                </span>
-              </div>
-
-              <div className="absolute bottom-4 left-4 rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
-                封面已套用商戶 crop 設定
-              </div>
+            <div className="bg-white" data-preview-image="detail">
+              <ResilientEventImage src={images[0]?.url || FALLBACK_IMAGE} alt={title} fullImage className="h-auto w-full object-contain" />
+              <p className="border-t border-slate-100 p-3 text-xs text-slate-600">公開詳情頁：完整原圖，不套用活動卡裁切設定。</p>
             </div>
 
             <div className="p-6 lg:p-8">
@@ -1209,13 +1193,7 @@ export default function AdminEventReviewPage() {
           <SectionCard title="圖片 Review Gallery" icon="🖼️">
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-100">
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img
-                    src={selectedImage?.url || FALLBACK_IMAGE}
-                    alt={selectedImage?.label || title}
-                    className="h-full w-full object-cover"
-                    style={selectedImage?.isCover ? coverStyle : undefined}
-                  />
+                <div className="bg-white"><ResilientEventImage src={selectedImage?.url || FALLBACK_IMAGE} alt={selectedImage?.label || title} fullImage className="h-auto w-full object-contain" />
 
                   <div className="absolute left-4 top-4 rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
                     {selectedImage?.label || "圖片"}

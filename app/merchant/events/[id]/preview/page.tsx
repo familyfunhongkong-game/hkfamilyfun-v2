@@ -1,5 +1,6 @@
 "use client";
 
+import ResilientEventImage from "@/components/resilient-event-image";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -837,7 +838,7 @@ export default function MerchantEventPreviewPage() {
 
           {viewMode === "market" ? (
             <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-              <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
+              <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                 <img
                   src={images[0]?.url || FALLBACK_IMAGE}
                   alt={title}
@@ -930,13 +931,7 @@ export default function MerchantEventPreviewPage() {
           ) : (
             <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
               <div className="grid gap-0 lg:grid-cols-[1.15fr_0.85fr]">
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 lg:aspect-auto lg:min-h-[520px]">
-                  <img
-                    src={images[0]?.url || FALLBACK_IMAGE}
-                    alt={title}
-                    className="h-full w-full object-cover"
-                    style={coverStyle}
-                  />
+                <div className="self-start bg-white" data-preview-image="detail"><ResilientEventImage src={images[0]?.url || FALLBACK_IMAGE} alt={title} fullImage className="h-auto w-full object-contain" />
                 </div>
 
                 <div className="p-6 lg:p-8">
@@ -991,13 +986,7 @@ export default function MerchantEventPreviewPage() {
           <SectionCard title="活動圖片 Gallery" icon="🖼️">
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-100">
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img
-                    src={selectedImage?.url || FALLBACK_IMAGE}
-                    alt={selectedImage?.label || title}
-                    className="h-full w-full object-cover"
-                    style={selectedImage?.isCover ? coverStyle : undefined}
-                  />
+                <div className="bg-white"><ResilientEventImage src={selectedImage?.url || FALLBACK_IMAGE} alt={selectedImage?.label || title} fullImage className="h-auto w-full object-contain" />
 
                   <div className="absolute left-4 top-4 rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
                     {selectedImage?.label || "圖片"}
