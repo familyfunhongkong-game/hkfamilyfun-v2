@@ -870,6 +870,55 @@ export default function MerchantEventEditPage() {
     }));
   }
 
+  function fillFromPromotionalCopy() {
+    if (!editable || !form.description_tc.trim()) return;
+
+    // Only extract explicitly labelled fields. Never guess dates, prices or
+    // booking links from promotional prose or overwrite merchant edits.
+    const labels: Record<string, "title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date"> = {
+      "活動名稱": "title_tc",
+      "event title": "title_en",
+      "地點": "venue_name",
+      "venue": "venue_name",
+      "地址": "address",
+      "address": "address",
+      "開始日期": "start_date",
+      "start date": "start_date",
+      "結束日期": "end_date",
+      "end date": "end_date",
+    };
+    const candidates: Partial<FormState> = {};
+    for (const line of form.description_tc.split(/\r?\n/)) {
+      const match = line.match(/^\s*([^:：]+)[:：]\s*(.+?)\s*$/);
+      if (!match) continue;
+      const key = labels[match[1].trim().toLowerCase()];
+      if (!key || candidates[key] !== undefined) continue;
+      const value = match[2];
+      if (key === "start_date" || key === "end_date") {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) continue;
+        const parsed = new Date(value + "T00:00:00Z");
+        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) continue;
+      }
+      candidates[key] = value;
+    }
+    const additions: Partial<FormState> = {};
+    for (const key of Object.keys(candidates) as Array<"title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date">) {
+      if (!form[key].trim() || (key === "title_tc" && form[key] === "未命名活動草稿")) {
+        additions[key] = candidates[key];
+      }
+    }
+    const start = additions.start_date || form.start_date;
+    const end = additions.end_date || form.end_date;
+    if (start && end && end < start) {
+      delete additions.start_date;
+      delete additions.end_date;
+    }
+    setForm((previous) => ({ ...previous, ...additions }));
+    setMessage(Object.keys(additions).length
+      ? "已補上可識別的空白欄位。請逐項確認日期、地點、收費及官方報名網址；完整宣傳稿已保留。"
+      : "完整宣傳稿已保留；未找到可安全補入的空白欄位。請繼續逐項填寫。");
+  }
+
   function updateAgeNumber(key: "age_min" | "age_max", value: string) {
     setForm((previous) => ({
       ...previous,
@@ -1844,6 +1893,35 @@ export default function MerchantEventEditPage() {
 
           {step === 0 ? (
             <Section title="Step 1：基本資料" desc="先確認活動名稱、分類及簡介。">
+              <div className="md:col-span-2 rounded-2xl border border-purple-200 bg-purple-50/60 p-4">
+                <label htmlFor="merchant-promotional-copy" className="block text-sm font-black text-purple-950">
+                  方式 A：貼上完整活動宣傳稿
+                </label>
+                <p className="mt-1 text-xs leading-5 text-purple-800">
+                  可直接貼上中英文宣傳原文、Emoji、段落及網址。原文會儲存在詳細介紹（繁中），與 Step 6 同步；也可以略過此處，直接逐項填寫。明確標示活動名稱、地點、地址及 YYYY-MM-DD 日期可協助補入空白欄位。
+                </p>
+                <textarea
+                  id="merchant-promotional-copy"
+                  value={form.description_tc}
+                  disabled={!editable}
+                  onChange={(event) => updateField("description_tc", event.target.value)}
+                  rows={8}
+                  placeholder="在此貼上完整宣傳稿（選填）"
+                  className="mt-3 w-full rounded-2xl border border-purple-200 bg-white p-3 text-sm leading-6 outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={fillFromPromotionalCopy}
+                  disabled={!editable || !form.description_tc.trim()}
+                  className="mt-3 rounded-full bg-purple-700 px-4 py-2 text-xs font-black text-white disabled:opacity-50"
+                >
+                  從宣傳稿補入空白欄位
+                </button>
+                <p className="mt-2 text-xs leading-5 text-slate-600">
+                  不會覆蓋已填資料或自動發布。請確認所有資料、圖片使用權及審批要求。
+                </p>
+              </div>
+              <p className="md:col-span-2 text-sm font-black text-slate-800">方式 B：逐項填寫／確認活動資料</p>
               <Input
                 label="活動名稱（繁中）"
                 value={form.title_tc}
