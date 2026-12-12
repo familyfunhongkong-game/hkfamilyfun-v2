@@ -891,7 +891,9 @@ export default function MerchantEventEditPage() {
     for (const line of form.description_tc.split(/\r?\n/)) {
       const match = line.match(/^\s*([^:：]+)[:：]\s*(.+?)\s*$/);
       if (!match) continue;
-      const key = labels[match[1].trim().toLowerCase()];
+      const label = match[1].trim().toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(labels, label)) continue;
+      const key = labels[label];
       if (!key || candidates[key] !== undefined) continue;
       const value = match[2];
       if (key === "start_date" || key === "end_date") {
