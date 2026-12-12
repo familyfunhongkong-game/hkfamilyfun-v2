@@ -21,7 +21,7 @@ concurrency:
 jobs:
   browser:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
@@ -43,8 +43,12 @@ jobs:
       - name: Install locked dependencies and browser
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
+          browser_dir="$RUNNER_TEMP/hkff-browser"
+          npm install --prefix "$browser_dir" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          "$browser_dir/node_modules/.bin/playwright" install --with-deps chromium
+          # Resolve the test-only package without changing the app dependency tree.
+          if [ -e node_modules/playwright ]; then rm -rf node_modules/playwright; fi
+          ln -s "$browser_dir/node_modules/playwright" node_modules/playwright
       - name: Build exact candidate and run anonymous browser QA
         shell: bash
         run: |
