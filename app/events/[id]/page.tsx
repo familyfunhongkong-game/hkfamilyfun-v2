@@ -1178,6 +1178,7 @@ export default function PublicEventDetailPage() {
                   loading="eager"
                   fetchPriority="high"
                   compactFallback
+                  fullImage
                   className="h-auto w-full object-contain"
                 />
 
