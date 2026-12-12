@@ -680,9 +680,9 @@ function formFromEvent(event: EventRecord): FormState {
     short_description_tc: safeText(event.short_description_tc),
     short_description_sc: safeText(event.short_description_sc),
     short_description_en: safeText(event.short_description_en),
-    description_tc: safeText(event.description_tc),
-    description_sc: safeText(event.description_sc),
-    description_en: safeText(event.description_en),
+    description_tc: toInputValue(event.description_tc),
+    description_sc: toInputValue(event.description_sc),
+    description_en: toInputValue(event.description_en),
     activity_category: readActivityCategory(event),
     age_min: toInputValue(event.age_min),
     age_max: toInputValue(event.age_max),
@@ -842,6 +842,8 @@ export default function MerchantEventEditPage() {
 
   const loadedRef = useRef(false);
   const lastSerializedFormRef = useRef("");
+  const failedSerializedFormRef = useRef("");
+  const saveInFlightRef = useRef(false);
   const cropDragRef = useRef<CropDragState>({
     active: false,
     startX: 0,
@@ -1593,13 +1595,17 @@ export default function MerchantEventEditPage() {
         .maybeSingle();
 
       if (!error) {
-        return { data: data as EventRecord | null, errorMessage: "" };
+        if (!data) return { data: null, errorMessage: "沒有可更新的活動；請確認帳戶權限及活動狀態。" };
+        return { data: data as EventRecord, errorMessage: "" };
       }
 
       const messageText = error.message || "";
       const missingColumn = extractMissingColumn(messageText);
 
       if (missingColumn && Object.prototype.hasOwnProperty.call(safePayload, missingColumn)) {
+        if (["description_tc", "description_sc", "description_en", "status"].includes(missingColumn)) {
+          return { data: null, errorMessage: `必要欄位缺失：${missingColumn}，未能安全儲存。` };
+        }
         delete safePayload[missingColumn];
         continue;
       }
@@ -1638,20 +1644,21 @@ export default function MerchantEventEditPage() {
       return false;
     }
 
-    if (!silent) {
-      setSaving(true);
-      setMessage("");
-    } else {
-      setAutosaveState("saving");
-    }
+    if (saveInFlightRef.current) return false;
+    saveInFlightRef.current = true;
+    const submittedSnapshot = JSON.stringify(form);
+    setSaving(true);
+    if (!silent) setMessage("");
+    setAutosaveState("saving");
 
+    try {
     const payload = buildPayload(nextStatus);
     const result = await updateEventWithSchemaFallback(payload);
 
     if (result.errorMessage) {
-      if (silent) setAutosaveState("error");
+      failedSerializedFormRef.current = submittedSnapshot;
+      setAutosaveState("error");
       setMessage(`儲存失敗：${result.errorMessage}`);
-      setSaving(false);
       return false;
     }
 
@@ -1659,11 +1666,13 @@ export default function MerchantEventEditPage() {
       const updated = result.data;
       setEventRecord(updated);
       const nextForm = formFromEvent(updated);
-      setForm(nextForm);
+      // A slow response must not replace text typed while saving.
+      setForm((previous) => JSON.stringify(previous) === submittedSnapshot ? nextForm : previous);
       lastSerializedFormRef.current = JSON.stringify(nextForm);
     } else {
-      lastSerializedFormRef.current = JSON.stringify(form);
+      lastSerializedFormRef.current = submittedSnapshot;
     }
+    failedSerializedFormRef.current = "";
 
     const timeText = new Date().toLocaleTimeString("zh-HK", {
       hour: "2-digit",
@@ -1702,15 +1711,23 @@ export default function MerchantEventEditPage() {
       setMessage("已儲存草稿。");
     }
 
-    setSaving(false);
     return true;
+    } catch {
+      failedSerializedFormRef.current = submittedSnapshot;
+      setAutosaveState("error");
+      setMessage("儲存失敗：請重試，已輸入的活動資料仍保留在畫面。");
+      return false;
+    } finally {
+      saveInFlightRef.current = false;
+      setSaving(false);
+    }
   }
 
   useEffect(() => {
-    if (!loadedRef.current || loading || !eventRecord || !editable) return;
+    if (!loadedRef.current || loading || saving || !eventRecord || !editable) return;
 
     const serialized = JSON.stringify(form);
-    if (serialized === lastSerializedFormRef.current) return;
+    if (serialized === lastSerializedFormRef.current || serialized === failedSerializedFormRef.current) return;
 
     const timer = window.setTimeout(() => {
       saveEvent(undefined, true);
@@ -1720,7 +1737,7 @@ export default function MerchantEventEditPage() {
     // saveEvent intentionally follows the latest render state; depending on its
     // function identity would restart the autosave timer on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, loading, eventRecord, editable]);
+  }, [form, loading, saving, eventRecord, editable]);
 
   if (loading) {
     return (
