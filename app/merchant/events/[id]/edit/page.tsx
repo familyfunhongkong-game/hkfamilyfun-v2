@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import OrganizerLinks from "@/components/events/OrganizerLinks";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import type {
@@ -17,6 +18,13 @@ import { evaluateEventReadiness } from "@/lib/events/readiness";
 import { CALENDAR_EVENT_ICONS, getCalendarEventIcon } from "@/lib/events/calendar-icons";
 
 type EventRecord = {
+  organizer_website?: string | null;
+  organizer_facebook_url?: string | null;
+  organizer_instagram_url?: string | null;
+  organizer_youtube_url?: string | null;
+  organizer_public_email?: string | null;
+  organizer_public_whatsapp?: string | null;
+  organizer_public_phone?: string | null;
   id: string;
   merchant_id?: string | null;
   title_tc?: string | null;
@@ -118,6 +126,13 @@ type MerchantRecord = {
 };
 
 type FormState = {
+  organizer_website: string;
+  organizer_facebook_url: string;
+  organizer_instagram_url: string;
+  organizer_youtube_url: string;
+  organizer_public_email: string;
+  organizer_public_whatsapp: string;
+  organizer_public_phone: string;
   title_tc: string;
   title_sc: string;
   title_en: string;
@@ -295,6 +310,13 @@ const emptyForm: FormState = {
   cover_image_zoom: 1,
 
   organizer_name: "",
+  organizer_website: "",
+  organizer_facebook_url: "",
+  organizer_instagram_url: "",
+  organizer_youtube_url: "",
+  organizer_public_email: "",
+  organizer_public_whatsapp: "",
+  organizer_public_phone: "",
 };
 
 const steps = [
@@ -730,6 +752,13 @@ function formFromEvent(event: EventRecord): FormState {
     cover_image_zoom: clamp(toNumber(event.cover_image_zoom, 1), 1, 2.5),
 
     organizer_name: safeText(event.organizer_name || event.merchant_name),
+    organizer_website: safeText(event.organizer_website),
+    organizer_facebook_url: safeText(event.organizer_facebook_url),
+    organizer_instagram_url: safeText(event.organizer_instagram_url),
+    organizer_youtube_url: safeText(event.organizer_youtube_url),
+    organizer_public_email: safeText(event.organizer_public_email),
+    organizer_public_whatsapp: safeText(event.organizer_public_whatsapp),
+    organizer_public_phone: safeText(event.organizer_public_phone),
   };
 }
 
@@ -1481,6 +1510,13 @@ export default function MerchantEventEditPage() {
       cover_image_zoom: form.cover_image_zoom,
 
       organizer_name: form.organizer_name || merchant?.business_name || "",
+      organizer_website: form.organizer_website.trim() || null,
+      organizer_facebook_url: form.organizer_facebook_url.trim() || null,
+      organizer_instagram_url: form.organizer_instagram_url.trim() || null,
+      organizer_youtube_url: form.organizer_youtube_url.trim() || null,
+      organizer_public_email: form.organizer_public_email.trim() || null,
+      organizer_public_whatsapp: form.organizer_public_whatsapp.trim() || null,
+      organizer_public_phone: form.organizer_public_phone.trim() || null,
       merchant_name: merchant?.business_name || eventRecord?.merchant_name || "",
 
       status: nextStatus || eventRecord?.status || "draft",
@@ -2589,6 +2625,13 @@ export default function MerchantEventEditPage() {
               title="Step 6：內容細節及提交"
               desc="最後檢查活動內容、注意事項、主辦資料及完整度。"
             >
+              <div className="md:col-span-2 space-y-3 rounded-2xl border border-slate-200 p-4"><h3 className="font-black">主辦單位及官方連結</h3><p className="text-xs text-slate-600">只填寫獲授權公開的官方聯絡資料；私人帳戶資料不會自動公開。</p><Input label="主辦單位官方網站" value={form.organizer_website} onChange={(value)=>updateField("organizer_website",value)} />
+<Input label="Facebook 官方網址" value={form.organizer_facebook_url} onChange={(value)=>updateField("organizer_facebook_url",value)} />
+<Input label="Instagram 官方網址" value={form.organizer_instagram_url} onChange={(value)=>updateField("organizer_instagram_url",value)} />
+<Input label="YouTube 官方網址" value={form.organizer_youtube_url} onChange={(value)=>updateField("organizer_youtube_url",value)} />
+<Input label="公開 Email（選填）" value={form.organizer_public_email} onChange={(value)=>updateField("organizer_public_email",value)} />
+<Input label="公開 WhatsApp（選填）" value={form.organizer_public_whatsapp} onChange={(value)=>updateField("organizer_public_whatsapp",value)} />
+<Input label="公開電話（選填）" value={form.organizer_public_phone} onChange={(value)=>updateField("organizer_public_phone",value)} /><OrganizerLinks event={form}/></div>
               <Textarea
                 label="詳細介紹（繁中）"
                 value={form.description_tc}

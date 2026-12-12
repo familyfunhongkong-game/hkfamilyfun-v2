@@ -1,4 +1,6 @@
 ﻿"use client";
+import OrganizerLinks from "@/components/events/OrganizerLinks";
+import EventRichText from "@/components/events/EventRichText";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { publicFirstRelease } from "@/lib/public-first-release";
@@ -46,6 +48,12 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 type EventRecord = {
+  organizer_facebook_url?: string | null;
+  organizer_instagram_url?: string | null;
+  organizer_youtube_url?: string | null;
+  organizer_public_email?: string | null;
+  organizer_public_whatsapp?: string | null;
+  organizer_public_phone?: string | null;
   id: string;
 
   title?: string | null;
@@ -1405,9 +1413,7 @@ export default function PublicEventDetailPage() {
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
           <SectionCard title={m.details} icon="✨">
-            <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-              {description}
-            </div>
+            <EventRichText value={description} />
           </SectionCard>
 
           {highlights ? (
@@ -1429,11 +1435,11 @@ export default function PublicEventDetailPage() {
 
           {terms ? (
             <SectionCard title={m.important} icon="⚠️">
-              <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-                {terms}
-              </div>
+              <EventRichText value={terms} />
             </SectionCard>
           ) : null}
+
+          <OrganizerLinks event={event} locale={locale} />
 
           <SectionCard title={m.transport} icon="📍">
             <div className="grid gap-3 md:grid-cols-2">

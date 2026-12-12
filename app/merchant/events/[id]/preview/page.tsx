@@ -1,5 +1,7 @@
 "use client";
 
+import OrganizerLinks from "@/components/events/OrganizerLinks";
+import EventRichText from "@/components/events/EventRichText";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import type { CSSProperties } from "react";
@@ -16,6 +18,12 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 type EventRecord = {
+  organizer_facebook_url?: string | null;
+  organizer_instagram_url?: string | null;
+  organizer_youtube_url?: string | null;
+  organizer_public_email?: string | null;
+  organizer_public_whatsapp?: string | null;
+  organizer_public_phone?: string | null;
   id: string;
 
   title_tc?: string | null;
@@ -1009,10 +1017,11 @@ export default function MerchantEventPreviewPage() {
 
           <SectionCard title="活動資料" icon="📝">
             <div className="prose prose-sm max-w-none text-slate-700">
-              <p className="whitespace-pre-wrap leading-7">{description}</p>
+              <EventRichText value={description} />
             </div>
           </SectionCard>
 
+          <OrganizerLinks event={event} />
           <SectionCard title="地點及交通" icon="📍">
             <div className="grid gap-3 md:grid-cols-2">
               <InfoPill label="場地" value={venue} />

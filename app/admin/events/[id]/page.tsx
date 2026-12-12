@@ -1,4 +1,6 @@
 "use client";
+import OrganizerLinks from "@/components/events/OrganizerLinks";
+import EventRichText from "@/components/events/EventRichText";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
@@ -20,6 +22,12 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 type EventRecord = {
+  organizer_facebook_url?: string | null;
+  organizer_instagram_url?: string | null;
+  organizer_youtube_url?: string | null;
+  organizer_public_email?: string | null;
+  organizer_public_whatsapp?: string | null;
+  organizer_public_phone?: string | null;
   id: string;
 
   title?: string | null;
@@ -1202,7 +1210,7 @@ export default function AdminEventReviewPage() {
               <div>
                 <p className="text-xs font-black text-slate-400">活動詳情</p>
                 <div className="mt-2 whitespace-pre-wrap rounded-2xl bg-slate-50 p-4 text-sm font-medium leading-8 text-slate-700 ring-1 ring-slate-100">
-                  {description}
+                  <EventRichText value={description} />
                 </div>
               </div>
 
@@ -1239,6 +1247,7 @@ export default function AdminEventReviewPage() {
               <InfoPill label="來源" value={safeText(event.source_type, "商戶手動建立")} />
             </div>
 
+            <div className="mt-5"><OrganizerLinks event={event} /><Link href={`/merchant/events/${event.id}/edit`} className="mt-3 inline-block text-sm font-bold text-purple-700">編輯主辦單位及社交連結</Link></div>
             <div className="mt-5 rounded-3xl border border-slate-200 bg-slate-50 p-5">
               <p className="text-sm font-black text-slate-950">CTA 檢查</p>
               <p className="mt-2 text-sm leading-6 text-slate-600">
