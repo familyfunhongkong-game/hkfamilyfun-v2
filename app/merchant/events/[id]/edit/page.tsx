@@ -9,7 +9,7 @@ import type {
 } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { evaluateEventReadiness } from "@/lib/events/readiness";
 import { CALENDAR_EVENT_ICONS, getCalendarEventIcon } from "@/lib/events/calendar-icons";
@@ -818,6 +818,7 @@ function isImageFile(file: File) {
 
 export default function MerchantEventEditPage() {
   const params = useParams();
+  const router = useRouter();
   const eventId = String(params?.id || "");
 
   const [eventRecord, setEventRecord] = useState<EventRecord | null>(null);
@@ -827,6 +828,7 @@ export default function MerchantEventEditPage() {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   const [message, setMessage] = useState("");
   const [previewMode, setPreviewMode] = useState<"card" | "detail">("card");
   const [uploading, setUploading] = useState(false);
@@ -1723,8 +1725,30 @@ export default function MerchantEventEditPage() {
     }
   }
 
+  async function openSavedPreview() {
+    if (saveInFlightRef.current || previewing || uploading || translating) return;
+    const href = `/merchant/events/${eventId}/preview`;
+    if (!editable) {
+      router.push(href);
+      return;
+    }
+    setPreviewing(true);
+    try {
+      if (JSON.stringify(form) !== lastSerializedFormRef.current) {
+        if (!(await saveEvent())) {
+          setPreviewing(false);
+          return;
+        }
+      }
+      router.push(href);
+    } catch {
+      setMessage("預覽失敗：請重試，活動資料仍保留。");
+      setPreviewing(false);
+    }
+  }
+
   useEffect(() => {
-    if (!loadedRef.current || loading || saving || !eventRecord || !editable) return;
+    if (!loadedRef.current || loading || saving || previewing || !eventRecord || !editable) return;
 
     const serialized = JSON.stringify(form);
     if (serialized === lastSerializedFormRef.current || serialized === failedSerializedFormRef.current) return;
@@ -1737,7 +1761,7 @@ export default function MerchantEventEditPage() {
     // saveEvent intentionally follows the latest render state; depending on its
     // function identity would restart the autosave timer on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, loading, saving, eventRecord, editable]);
+  }, [form, loading, saving, previewing, eventRecord, editable]);
 
   if (loading) {
     return (
@@ -1796,21 +1820,23 @@ export default function MerchantEventEditPage() {
                 </p>
               ) : null}
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Smart Image Manager：拖拉封面位置、拖拉圖片排序、第一張自動成為封面、最多 5 張。
+                Smart Image Manager：拖拉封面位置、拖拉圖片排序、第一張自動成為封面、最多 {MAX_IMAGES} 張（含封面）。
               </p>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Link
-                href={`/merchant/events/${eventId}/preview`}
-                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+              <button
+                type="button"
+                onClick={openSavedPreview}
+                disabled={saving || previewing || uploading || translating}
+                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                Preview
-              </Link>
+                {previewing ? "準備預覽中..." : "儲存並預覽 Preview"}
+              </button>
               <button
                 type="button"
                 onClick={() => saveEvent()}
-                disabled={saving || !editable}
+                disabled={saving || previewing || uploading || translating || !editable}
                 className="rounded-full bg-slate-950 px-5 py-2 text-sm font-black text-white hover:bg-slate-800 disabled:opacity-50"
               >
                 {saving ? "儲存中..." : "儲存草稿"}
@@ -1819,7 +1845,7 @@ export default function MerchantEventEditPage() {
                 <button
                   type="button"
                   onClick={() => saveEvent("submitted")}
-                  disabled={saving || !editable || submitMissing.length > 0}
+                  disabled={saving || previewing || uploading || translating || !editable || submitMissing.length > 0}
                   className="rounded-full bg-purple-700 px-5 py-2 text-sm font-black text-white hover:bg-purple-800 disabled:bg-slate-300"
                 >
                   提交審批
@@ -1870,7 +1896,7 @@ export default function MerchantEventEditPage() {
       </section>
 
       <section className="mx-auto grid max-w-[1500px] gap-6 px-4 py-6 xl:grid-cols-[1fr_390px]">
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0" inert={previewing}>
           <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
             <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
               {steps.map((label, index) => (
@@ -3010,8 +3036,8 @@ function PreviewCard({
           {form.title_tc || "未命名活動"}
         </h3>
 
-        <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">
-          {form.short_description_tc || form.description_tc || "活動簡介會顯示在這裡。"}
+        <p className={mode === "detail" ? "mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600" : "mt-3 line-clamp-3 text-sm leading-6 text-slate-600"}>
+          {(mode === "detail" ? form.description_tc || form.short_description_tc : form.short_description_tc || form.description_tc) || "活動簡介會顯示在這裡。"}
         </p>
 
         <div className="mt-4 grid gap-2 text-xs text-slate-600">
