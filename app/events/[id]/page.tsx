@@ -1201,7 +1201,6 @@ export default function PublicEventDetailPage() {
                   </a>
                 )}
                 </div>
-              </div>
 
                 <div className="flex gap-2">
                   <button
@@ -1233,6 +1232,7 @@ export default function PublicEventDetailPage() {
                 </div>
                 <div className="rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur">
                   {safeSelectedImageIndex + 1}/{images.length}
+                </div>
                 </div>
               </div>
 
