@@ -290,11 +290,6 @@ function formatTimeRange(event: EventRecord): string {
   return start || end || "時間待定";
 }
 
-function priceValueText(value: unknown): string {
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return safeText(value, "");
-}
-
 function formatPrice(event: EventRecord): string {
   return formatSharedEventPrice(event);
 }

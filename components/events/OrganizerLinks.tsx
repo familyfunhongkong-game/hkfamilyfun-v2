@@ -1,5 +1,8 @@
-import { Globe, Facebook, Instagram, Youtube, MessageCircle, Mail, Phone, ExternalLink } from "lucide-react";
+import { Globe, MessageCircle, Mail, Phone, ExternalLink } from "lucide-react";
 import { uiText, type AppLocale } from "@/lib/i18n/config";
+function Facebook({size=18,className=""}:{size?:number;className?:string}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true"><path d="M14 21v-8h3l.5-3H14V8c0-1 .4-1.5 1.6-1.5H18V3.8c-.5-.2-1.6-.3-2.8-.3C12.3 3.5 10 5.2 10 8.2V10H7v3h3v8z"/></svg>}
+function Instagram({size=18,className=""}:{size?:number;className?:string}){return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>}
+function Youtube({size=18,className=""}:{size?:number;className?:string}){return <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 6 3-6 3z" fill="white"/></svg>}
 export type OrganizerFields = {
  organizer_name?: unknown; merchant_name?: unknown; organizer_website?: unknown; official_website_url?: unknown; official_url?: unknown;
  organizer_facebook_url?: unknown; organizer_instagram_url?: unknown; organizer_youtube_url?: unknown;
