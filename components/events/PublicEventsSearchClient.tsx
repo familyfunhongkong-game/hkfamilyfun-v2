@@ -942,7 +942,7 @@ function EventCard({
           </div>
           <div className="min-w-0">
             <p className="font-bold text-slate-400">{m.time}</p>
-            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{formatTimeRange(event, locale)}</p>
+            <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">{sessions.length>1?uiText(locale,"按場次安排","按场次安排","Varies by session"):formatTimeRange(event, locale)}</p>
           </div>
           <div className="col-span-2 min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
@@ -985,7 +985,7 @@ function EventCard({
                 {m.details}
               </Link>
 
-              {actionUrl ? (
+              {sessions.length>1 ? <Link href={`/events/${event.id}#event-sessions`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white">{uiText(locale,"選擇場次","选择场次","Choose session")}</Link> : actionUrl ? (
                 <a
                   href={actionUrl}
                   target="_blank"
@@ -1007,7 +1007,7 @@ function EventCard({
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {mapUrl ? (
+              {sessions.length===1&&mapUrl ? (
                 <a
                   href={mapUrl}
                   target="_blank"
@@ -1029,14 +1029,14 @@ function EventCard({
                 </a>
               ) : null}
 
-              <a
+              {sessions.length===1?<a
                 href={calendarTemplateUrl(event, locale)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-9 items-center justify-center rounded-full bg-sky-50 px-3 py-2 text-[11px] font-bold text-sky-700 ring-1 ring-sky-100 hover:bg-sky-100"
               >
                 📅 {uiText(locale, "加入日曆", "加入日历", "Add to calendar")}
-              </a>
+              </a>:null}
 
               <button
                 type="button"
