@@ -17,3 +17,11 @@ jobs:
           python -c "from pathlib import Path; import hashlib; b=Path('poster.webp').read_bytes(); assert b[:4]==b'RIFF' and b[8:12]==b'WEBP'; assert hashlib.sha256(b).hexdigest()=='b2c6eeda4e36cf69809db998d7425f3cb7621d888d394fa25e8d7894aadda55e'; print('WebP and SHA256 verified')"
           curl --fail --silent --show-error --location --max-time 30 -o /dev/null -w 'Homepage HTTP %{http_code}\n' 'https://www.hkfamilyfun.com/'
           curl --fail --silent --show-error --location --max-time 30 -o /dev/null -w 'Official ticket HTTP %{http_code}\n' 'https://www.hk-good-times.com/tickets'
+      - name: Verify published catalogue search and detail
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 30 'https://www.hkfamilyfun.com/api/public/events/search?q=CANTO-mas&limit=20' -o search.json
+          python -c "import json; d=json.load(open('search.json')); e=[x for x in d['events'] if x['id']=='ecdb8f39-f11c-43cb-9fd7-5765097d5ae3']; assert len(e)==1; assert e[0]['status']=='published'; assert e[0]['registration_url']=='https://www.hk-good-times.com/tickets'; assert e[0]['cover_image_url']=='https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp'; print('Published search result and links verified')"
+          curl --fail --silent --show-error --location --max-time 30 'https://www.hkfamilyfun.com/events/ecdb8f39-f11c-43cb-9fd7-5765097d5ae3' -o detail.html
+          python -c "from pathlib import Path; s=Path('detail.html').read_text(); assert 'CANTO-mas' in s; assert 'hk-good-times.com/tickets' in s; print('Public detail content verified')"
