@@ -1141,11 +1141,6 @@ export default function PublicEventDetailPage() {
         ...getCoverFilter(event),
       };
 
-  const selectedImageStyle: CSSProperties =
-    selectedImage?.isCover && selectedImage?.url !== FALLBACK_IMAGE
-      ? coverStyle
-      : {};
-
   const mapUrl = getGoogleMapSearchUrl(event);
   const mapEmbedUrl = getGoogleMapEmbedUrl(event);
   const locationText = buildLocationText(event);
@@ -1172,7 +1167,7 @@ export default function PublicEventDetailPage() {
 
           <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,.75fr)]">
             <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-              <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
+              <div className="bg-white">
                 <ResilientEventImage
                   src={
                     selectedImage?.url === FALLBACK_IMAGE
@@ -1183,13 +1178,12 @@ export default function PublicEventDetailPage() {
                   loading="eager"
                   fetchPriority="high"
                   compactFallback
-                  className="h-full w-full object-cover"
-                  style={selectedImageStyle}
+                  className="h-auto w-full object-contain"
                 />
 
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/55 to-transparent" />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 p-3">
 
-                <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Badge tone="purple">{categoryLabel}</Badge>
                   {isSenFriendly ? (
                     <span className="rounded-full bg-fuchsia-100/95 px-3 py-1 text-xs font-black text-fuchsia-800 shadow-sm backdrop-blur">
@@ -1201,9 +1195,15 @@ export default function PublicEventDetailPage() {
                       {uiText(locale, "室內", "室内", "Indoor")}
                     </span>
                   ) : null}
+                  {selectedImage && selectedImage.url !== FALLBACK_IMAGE && (
+                  <a href={selectedImage.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-sm font-bold text-purple-700">
+                    <ExternalLink size={16} />{uiText(locale, "查看完整原圖", "查看完整原图", "View original image")}
+                  </a>
+                )}
                 </div>
+              </div>
 
-                <div className="absolute right-4 top-4 flex gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={toggleFavorite}
@@ -1228,10 +1228,10 @@ export default function PublicEventDetailPage() {
                   </button>
                 </div>
 
-                <div className="absolute bottom-4 left-4 rounded-full bg-amber-100/95 px-4 py-2 text-sm font-black text-amber-950 shadow-sm backdrop-blur">
+                <div className="rounded-full bg-amber-100/95 px-4 py-2 text-sm font-black text-amber-950 shadow-sm backdrop-blur">
                   {priceDisplay}
                 </div>
-                <div className="absolute bottom-4 right-4 rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur">
+                <div className="rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur">
                   {safeSelectedImageIndex + 1}/{images.length}
                 </div>
               </div>
