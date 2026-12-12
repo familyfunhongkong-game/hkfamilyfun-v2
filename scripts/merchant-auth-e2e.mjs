@@ -334,6 +334,34 @@ async function main() {
     assert(draft.data.status === "draft", "Event must start as draft");
     checks.push("approved_merchant_can_create_draft");
 
+    // Synthetic bilingual promotional copy: no real event is created.
+    const promotionalCopy = [
+      "🎄🏖️ HKFF E2E 測試宣傳稿",
+      "",
+      "活動名稱：HKFF E2E Merchant Event",
+      "地點：HKFF E2E Test Venue",
+      "免費入場；部分項目另收費。",
+      "Free entry; selected activities cost extra.",
+      "https://example.com/event",
+    ].join("\n");
+    const copySave = await merchantClient
+      .from("events")
+      .update({ description_tc: promotionalCopy })
+      .eq("id", eventId)
+      .select("id,description_tc")
+      .single();
+    assert(!copySave.error && copySave.data?.description_tc === promotionalCopy,
+      "Merchant promotional copy failed to save without alteration");
+    const reopenedDraft = await merchantClient
+      .from("events")
+      .select("description_tc,status")
+      .eq("id", eventId)
+      .single();
+    assert(!reopenedDraft.error && reopenedDraft.data?.description_tc === promotionalCopy,
+      "Reopened draft did not preserve promotional copy");
+    assert(reopenedDraft.data.status === "draft", "Saving copy must not submit the draft");
+    checks.push("merchant_promotional_copy_round_trip");
+
     const pngBytes = Uint8Array.from(
       Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z8WQAAAAASUVORK5CYII=",
@@ -417,6 +445,15 @@ async function main() {
     assert(submitted.data.status === "submitted", "Event did not submit");
     assert(Boolean(submitted.data.submitted_at), "submitted_at was not recorded");
     checks.push("merchant_can_submit_complete_event");
+
+    const submittedCopy = await merchantClient
+      .from("events")
+      .select("description_tc")
+      .eq("id", eventId)
+      .single();
+    assert(!submittedCopy.error && submittedCopy.data?.description_tc === promotionalCopy,
+      "Submitting the draft altered its promotional copy");
+    checks.push("submitted_event_preserves_promotional_copy");
 
     try {
       const notificationRequest = () =>
@@ -567,6 +604,15 @@ async function main() {
       "Database did not stamp published_at on publish transition",
     );
     checks.push("admin_can_publish", "database_stamps_published_at");
+
+    const publishedCopy = await admin
+      .from("events")
+      .select("description_tc")
+      .eq("id", eventId)
+      .single();
+    assert(!publishedCopy.error && publishedCopy.data?.description_tc === promotionalCopy,
+      "Approval or publication altered the promotional copy");
+    checks.push("published_event_preserves_promotional_copy");
 
     const strippedImage = await admin
       .from("events")
