@@ -122,4 +122,40 @@ assert.ok(source.includes("if (!data) return { data: null, errorMessage:"), "Zer
 assert.ok(source.includes('["description_tc", "description_sc", "description_en", "status"].includes(missingColumn)'),
   "Schema fallback must never silently discard promotional content or approval state");
 
+
+let previewHandler;
+function visitPreview(node) {
+  if (ts.isFunctionDeclaration(node) && node.name?.text === "openSavedPreview") previewHandler = node;
+  ts.forEachChild(node, visitPreview);
+}
+visitPreview(ast);
+assert.ok(previewHandler, "Save-before-preview handler must exist");
+const previewCode = ts.transpileModule(previewHandler.getText(ast), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022 },
+}).outputText;
+async function previewScenario({ dirty = true, saveOk = true, busy = false, editable = true } = {}) {
+  const calls = [];
+  const form = { description_tc: "New copy\n🎄" };
+  const open = vm.runInNewContext(previewCode + "\nopenSavedPreview;", {
+    saveInFlightRef: { current: busy },
+    previewing: false, uploading: false, translating: false, editable,
+    eventId: "test-event", form,
+    lastSerializedFormRef: { current: dirty ? "" : JSON.stringify(form) },
+    setPreviewing: (value) => calls.push(["previewing", value]),
+    setMessage: (value) => calls.push(["message", value]),
+    saveEvent: async () => { calls.push(["save"]); return saveOk; },
+    router: { push: (url) => calls.push(["navigate", url]) },
+  }, { timeout: 1000 });
+  await open();
+  return calls;
+}
+const dirtyPreview = await previewScenario();
+assert.deepEqual(dirtyPreview, [["previewing", true], ["save"], ["navigate", "/merchant/events/test-event/preview"]]);
+assert.deepEqual(await previewScenario({ saveOk: false }), [["previewing", true], ["save"], ["previewing", false]]);
+assert.deepEqual(await previewScenario({ dirty: false }), [["previewing", true], ["navigate", "/merchant/events/test-event/preview"]]);
+assert.deepEqual(await previewScenario({ busy: true }), []);
+assert.deepEqual(await previewScenario({ editable: false }), [["navigate", "/merchant/events/test-event/preview"]]);
+assert.ok(source.includes("inert={previewing}"), "Editor must not accept edits while preparing preview");
+assert.ok(source.includes('mode === "detail" ? "mt-3 whitespace-pre-wrap'), "Detail preview must show multiline copy");
+
 console.log("Merchant promotional copy regression passed: original text, safe extraction, invalid dates, edit protection and preview contract.");
