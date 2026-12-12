@@ -680,9 +680,9 @@ function formFromEvent(event: EventRecord): FormState {
     short_description_tc: safeText(event.short_description_tc),
     short_description_sc: safeText(event.short_description_sc),
     short_description_en: safeText(event.short_description_en),
-    description_tc: safeText(event.description_tc),
-    description_sc: safeText(event.description_sc),
-    description_en: safeText(event.description_en),
+    description_tc: toInputValue(event.description_tc),
+    description_sc: toInputValue(event.description_sc),
+    description_en: toInputValue(event.description_en),
     activity_category: readActivityCategory(event),
     age_min: toInputValue(event.age_min),
     age_max: toInputValue(event.age_max),
@@ -842,6 +842,8 @@ export default function MerchantEventEditPage() {
 
   const loadedRef = useRef(false);
   const lastSerializedFormRef = useRef("");
+  const failedSerializedFormRef = useRef("");
+  const saveInFlightRef = useRef(false);
   const cropDragRef = useRef<CropDragState>({
     active: false,
     startX: 0,
@@ -868,6 +870,57 @@ export default function MerchantEventEditPage() {
       ...previous,
       [key]: value,
     }));
+  }
+
+  function fillFromPromotionalCopy() {
+    if (!editable || !form.description_tc.trim()) return;
+
+    // Only extract explicitly labelled fields. Never guess dates, prices or
+    // booking links from promotional prose or overwrite merchant edits.
+    const labels: Record<string, "title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date"> = {
+      "活動名稱": "title_tc",
+      "event title": "title_en",
+      "地點": "venue_name",
+      "venue": "venue_name",
+      "地址": "address",
+      "address": "address",
+      "開始日期": "start_date",
+      "start date": "start_date",
+      "結束日期": "end_date",
+      "end date": "end_date",
+    };
+    const candidates: Partial<FormState> = {};
+    for (const line of form.description_tc.split(/\r?\n/)) {
+      const match = line.match(/^\s*([^:：]+)[:：]\s*(.+?)\s*$/);
+      if (!match) continue;
+      const label = match[1].trim().toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(labels, label)) continue;
+      const key = labels[label];
+      if (!key || candidates[key] !== undefined) continue;
+      const value = match[2];
+      if (key === "start_date" || key === "end_date") {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) continue;
+        const parsed = new Date(value + "T00:00:00Z");
+        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) continue;
+      }
+      candidates[key] = value;
+    }
+    const additions: Partial<FormState> = {};
+    for (const key of Object.keys(candidates) as Array<"title_tc" | "title_en" | "venue_name" | "address" | "start_date" | "end_date">) {
+      if (!form[key].trim() || (key === "title_tc" && form[key] === "未命名活動草稿")) {
+        additions[key] = candidates[key];
+      }
+    }
+    const start = additions.start_date || form.start_date;
+    const end = additions.end_date || form.end_date;
+    if (start && end && end < start) {
+      delete additions.start_date;
+      delete additions.end_date;
+    }
+    setForm((previous) => ({ ...previous, ...additions }));
+    setMessage(Object.keys(additions).length
+      ? "已補上可識別的空白欄位。請逐項確認日期、地點、收費及官方報名網址；完整宣傳稿已保留。"
+      : "完整宣傳稿已保留；未找到可安全補入的空白欄位。請繼續逐項填寫。");
   }
 
   function updateAgeNumber(key: "age_min" | "age_max", value: string) {
@@ -1542,13 +1595,17 @@ export default function MerchantEventEditPage() {
         .maybeSingle();
 
       if (!error) {
-        return { data: data as EventRecord | null, errorMessage: "" };
+        if (!data) return { data: null, errorMessage: "沒有可更新的活動；請確認帳戶權限及活動狀態。" };
+        return { data: data as EventRecord, errorMessage: "" };
       }
 
       const messageText = error.message || "";
       const missingColumn = extractMissingColumn(messageText);
 
       if (missingColumn && Object.prototype.hasOwnProperty.call(safePayload, missingColumn)) {
+        if (["description_tc", "description_sc", "description_en", "status"].includes(missingColumn)) {
+          return { data: null, errorMessage: `必要欄位缺失：${missingColumn}，未能安全儲存。` };
+        }
         delete safePayload[missingColumn];
         continue;
       }
@@ -1587,20 +1644,21 @@ export default function MerchantEventEditPage() {
       return false;
     }
 
-    if (!silent) {
-      setSaving(true);
-      setMessage("");
-    } else {
-      setAutosaveState("saving");
-    }
+    if (saveInFlightRef.current) return false;
+    saveInFlightRef.current = true;
+    const submittedSnapshot = JSON.stringify(form);
+    setSaving(true);
+    if (!silent) setMessage("");
+    setAutosaveState("saving");
 
+    try {
     const payload = buildPayload(nextStatus);
     const result = await updateEventWithSchemaFallback(payload);
 
     if (result.errorMessage) {
-      if (silent) setAutosaveState("error");
+      failedSerializedFormRef.current = submittedSnapshot;
+      setAutosaveState("error");
       setMessage(`儲存失敗：${result.errorMessage}`);
-      setSaving(false);
       return false;
     }
 
@@ -1608,11 +1666,13 @@ export default function MerchantEventEditPage() {
       const updated = result.data;
       setEventRecord(updated);
       const nextForm = formFromEvent(updated);
-      setForm(nextForm);
+      // A slow response must not replace text typed while saving.
+      setForm((previous) => JSON.stringify(previous) === submittedSnapshot ? nextForm : previous);
       lastSerializedFormRef.current = JSON.stringify(nextForm);
     } else {
-      lastSerializedFormRef.current = JSON.stringify(form);
+      lastSerializedFormRef.current = submittedSnapshot;
     }
+    failedSerializedFormRef.current = "";
 
     const timeText = new Date().toLocaleTimeString("zh-HK", {
       hour: "2-digit",
@@ -1651,15 +1711,23 @@ export default function MerchantEventEditPage() {
       setMessage("已儲存草稿。");
     }
 
-    setSaving(false);
     return true;
+    } catch {
+      failedSerializedFormRef.current = submittedSnapshot;
+      setAutosaveState("error");
+      setMessage("儲存失敗：請重試，已輸入的活動資料仍保留在畫面。");
+      return false;
+    } finally {
+      saveInFlightRef.current = false;
+      setSaving(false);
+    }
   }
 
   useEffect(() => {
-    if (!loadedRef.current || loading || !eventRecord || !editable) return;
+    if (!loadedRef.current || loading || saving || !eventRecord || !editable) return;
 
     const serialized = JSON.stringify(form);
-    if (serialized === lastSerializedFormRef.current) return;
+    if (serialized === lastSerializedFormRef.current || serialized === failedSerializedFormRef.current) return;
 
     const timer = window.setTimeout(() => {
       saveEvent(undefined, true);
@@ -1669,7 +1737,7 @@ export default function MerchantEventEditPage() {
     // saveEvent intentionally follows the latest render state; depending on its
     // function identity would restart the autosave timer on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, loading, eventRecord, editable]);
+  }, [form, loading, saving, eventRecord, editable]);
 
   if (loading) {
     return (
@@ -1844,6 +1912,35 @@ export default function MerchantEventEditPage() {
 
           {step === 0 ? (
             <Section title="Step 1：基本資料" desc="先確認活動名稱、分類及簡介。">
+              <div className="md:col-span-2 rounded-2xl border border-purple-200 bg-purple-50/60 p-4">
+                <label htmlFor="merchant-promotional-copy" className="block text-sm font-black text-purple-950">
+                  方式 A：貼上完整活動宣傳稿
+                </label>
+                <p className="mt-1 text-xs leading-5 text-purple-800">
+                  可直接貼上中英文宣傳原文、Emoji、段落及網址。原文會儲存在詳細介紹（繁中），與 Step 6 同步；也可以略過此處，直接逐項填寫。明確標示活動名稱、地點、地址及 YYYY-MM-DD 日期可協助補入空白欄位。
+                </p>
+                <textarea
+                  id="merchant-promotional-copy"
+                  value={form.description_tc}
+                  disabled={!editable}
+                  onChange={(event) => updateField("description_tc", event.target.value)}
+                  rows={8}
+                  placeholder="在此貼上完整宣傳稿（選填）"
+                  className="mt-3 w-full rounded-2xl border border-purple-200 bg-white p-3 text-sm leading-6 outline-none focus:ring-2 focus:ring-purple-300 disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={fillFromPromotionalCopy}
+                  disabled={!editable || !form.description_tc.trim()}
+                  className="mt-3 rounded-full bg-purple-700 px-4 py-2 text-xs font-black text-white disabled:opacity-50"
+                >
+                  從宣傳稿補入空白欄位
+                </button>
+                <p className="mt-2 text-xs leading-5 text-slate-600">
+                  不會覆蓋已填資料或自動發布。請確認所有資料、圖片使用權及審批要求。
+                </p>
+              </div>
+              <p className="md:col-span-2 text-sm font-black text-slate-800">方式 B：逐項填寫／確認活動資料</p>
               <Input
                 label="活動名稱（繁中）"
                 value={form.title_tc}
