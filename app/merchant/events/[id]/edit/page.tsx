@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import type {
   ChangeEvent,
@@ -471,45 +472,7 @@ function reorderImages(images: string[], fromIndex: number, toIndex: number) {
 }
 
 function formatPricePreview(form: FormState) {
-  const mode = form.price_display_mode;
-
-  if (mode === "hidden") return "不顯示價錢";
-  if (mode === "free") return "免費";
-  if (mode === "quota") return form.quota_label || "名額有限，詳情請向主辦查詢";
-
-  if (mode === "early_bird") {
-    if (form.offer_price && form.original_price) {
-      return `早鳥優惠價 HK$${form.offer_price}（原價 HK$${form.original_price}）`;
-    }
-    if (form.offer_price) return `早鳥優惠價 HK$${form.offer_price}`;
-    if (form.price_label) return form.price_label;
-    return "早鳥優惠價待確認";
-  }
-
-  if (mode === "fixed") {
-    if (form.min_price) return `HK$${form.min_price}`;
-    if (form.price_label) return form.price_label;
-    return "固定收費待確認";
-  }
-
-  if (mode === "range") {
-    if (form.min_price && form.max_price) {
-      if (form.min_price === form.max_price) return `HK$${form.min_price}`;
-      return `HK$${form.min_price}–HK$${form.max_price}`;
-    }
-    if (form.min_price) return `HK$${form.min_price} 起`;
-    if (form.price_label) return form.price_label;
-    return "價錢範圍待確認";
-  }
-
-  if (mode === "from") {
-    if (form.min_price) return `HK$${form.min_price} 起`;
-    if (form.price_label) return form.price_label;
-    return "HK$XX 起";
-  }
-
-  if (form.price_label) return form.price_label;
-  return "收費待確認";
+  return formatSharedEventPrice(form, "zh-Hant", true);
 }
 
 function getCtaPreview(form: FormState) {

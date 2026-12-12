@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -287,31 +288,7 @@ function priceValueText(value: unknown): string {
 }
 
 function formatPrice(event: EventRecord): string {
-  const mode = safeText(event.price_display_mode || event.price_type, "").toLowerCase();
-  const label = safeText(event.price_label || event.price_text, "");
-  const minPrice = priceValueText(event.min_price);
-  const maxPrice = priceValueText(event.max_price);
-  const originalPrice = priceValueText(event.original_price);
-  const offerPrice = priceValueText(event.offer_price);
-  const quotaLabel = safeText(event.quota_label, "");
-
-  if (label) return label;
-  if (mode === "hidden") return "不顯示價錢";
-  if (mode === "free") return "免費";
-  if (mode === "quota") return quotaLabel || "名額有限";
-  if (mode === "early_bird") {
-    if (offerPrice && originalPrice) return `早鳥優惠 HK${offerPrice}（原價 HK${originalPrice}）`;
-    if (offerPrice) return `早鳥優惠 HK${offerPrice}`;
-    return "早鳥優惠待確認";
-  }
-  if (mode === "range") {
-    if (minPrice && maxPrice && minPrice !== maxPrice) return `HK${minPrice}–HK${maxPrice}`;
-    if (minPrice) return `HK${minPrice} 起`;
-    return "價錢範圍待確認";
-  }
-  if (mode === "fixed") return minPrice ? `HK${minPrice}` : "固定收費待確認";
-  if (mode === "from" || mode === "paid") return minPrice ? `HK${minPrice} 起` : "收費活動";
-  return "收費待確認";
+  return formatSharedEventPrice(event);
 }
 
 function formatAge(event: EventRecord): string {

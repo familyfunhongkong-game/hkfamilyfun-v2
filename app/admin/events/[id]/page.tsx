@@ -1,4 +1,5 @@
 "use client";
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import ResilientEventImage from "@/components/resilient-event-image";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 
@@ -344,49 +345,7 @@ function formatTimeRange(event: EventRecord): string {
 }
 
 function formatPrice(event: EventRecord): string {
-  const priceMode = safeText(
-    event.price_display_mode || event.price_type,
-  ).toLowerCase();
-  const priceLabel = safeText(event.price_label || event.price_text);
-  const minPrice = safeText(event.min_price);
-  const maxPrice = safeText(event.max_price);
-  const offerPrice = safeText(event.offer_price);
-  const originalPrice = safeText(event.original_price);
-  const quotaLabel = safeText(event.quota_label);
-
-  if (priceLabel) return priceLabel;
-
-  if (priceMode === "hidden") return "不顯示價錢";
-  if (priceMode === "free") return "免費";
-  if (priceMode === "quota") return quotaLabel || "名額有限";
-
-  if (priceMode === "early_bird") {
-    if (offerPrice && originalPrice) {
-      return `早鳥優惠 HK$${offerPrice}（原價 HK$${originalPrice}）`;
-    }
-    if (offerPrice) return `早鳥優惠 HK$${offerPrice}`;
-    return "早鳥優惠待確認";
-  }
-
-  if (priceMode === "range") {
-    if (minPrice && maxPrice && minPrice !== maxPrice) {
-      return `HK$${minPrice}–HK$${maxPrice}`;
-    }
-    if (minPrice) return `HK$${minPrice} 起`;
-    return "價錢範圍待確認";
-  }
-
-  if (priceMode === "fixed") {
-    if (minPrice) return `HK$${minPrice}`;
-    return "固定收費待確認";
-  }
-
-  if (priceMode === "from" || priceMode === "paid") {
-    if (minPrice) return `HK$${minPrice} 起`;
-    return "收費活動";
-  }
-
-  return "收費待確認";
+  return formatSharedEventPrice(event);
 }
 
 function getCategoryLabel(event: EventRecord): string {

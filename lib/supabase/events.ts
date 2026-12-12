@@ -1,3 +1,4 @@
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import type { Event, PriceType } from "@/lib/types";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
@@ -133,53 +134,7 @@ function normalizeTags(value: unknown): string[] {
   return normalizeEventTags(value, 8);
 }
 function formatPrice(event: DatabaseEvent, locale: AppLocale) {
-  const isFree =
-    event.is_free ||
-    event.price_type === "free" ||
-    event.price_display_mode === "free";
-
-  if (isFree) {
-    if (locale === "en") return "Free";
-    if (locale === "zh-Hans") return "免费";
-    return "免費";
-  }
-
-  // Null and blank prices mean unknown, never a zero-dollar ticket.
-  const parsePrice = (value: unknown): number | null => {
-    if (typeof value !== "number" && typeof value !== "string") return null;
-    if (typeof value === "string" && !value.trim()) return null;
-    const amount = Number(value);
-    return Number.isFinite(amount) && amount >= 0 ? amount : null;
-  };
-  const modernMin = parsePrice(event.min_price);
-  const modernMax = parsePrice(event.max_price);
-
-  if (modernMin !== null) {
-    if (
-      modernMax !== null &&
-      modernMax > modernMin
-    ) {
-      return `HK$${modernMin} - HK$${modernMax}`;
-    }
-    if (modernMin > 0) return `HK$${modernMin}`;
-  }
-
-  const legacyMin = parsePrice(event.price_min);
-  const legacyMax = parsePrice(event.price_max);
-  if (legacyMin !== null && legacyMax !== null && legacyMax >= legacyMin) {
-    if (legacyMin === legacyMax && legacyMin > 0) return `HK$${legacyMin}`;
-    if (legacyMax > legacyMin) return `HK$${legacyMin} - HK$${legacyMax}`;
-  }
-
-  if (legacyMin !== null && legacyMin > 0) {
-    return locale === "en" ? `From HK$${legacyMin}` : `HK$${legacyMin}起`;
-  }
-
-  if (event.price_label?.trim()) return event.price_label.trim();
-
-  if (locale === "en") return "See official website for details";
-  if (locale === "zh-Hans") return "详情请见官方网站";
-  return "詳情請見官方網站";
+  return formatSharedEventPrice(event, locale);
 }
 
 function localizeDistrict(value: string | null, locale: AppLocale) {

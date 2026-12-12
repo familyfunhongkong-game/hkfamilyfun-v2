@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -327,49 +328,7 @@ function formatTimeRange(event: EventRecord, locale: AppLocale): string {
 }
 
 function formatPrice(event: EventRecord, locale: AppLocale): string {
-  const priceMode = safeText(
-    event.price_display_mode || event.price_type,
-  ).toLowerCase();
-  const priceLabel = safeText(event.price_label || event.price_text);
-  const minPrice = safeText(event.min_price);
-  const maxPrice = safeText(event.max_price);
-  const offerPrice = safeText(event.offer_price);
-  const originalPrice = safeText(event.original_price);
-  const quotaLabel = safeText(event.quota_label);
-
-  if (priceLabel) return priceLabel;
-
-  if (priceMode === "hidden") return uiText(locale, "不顯示價錢", "不显示价格", "Price hidden");
-  if (priceMode === "free") return uiText(locale, "免費", "免费", "Free");
-  if (priceMode === "quota") return quotaLabel || uiText(locale, "名額有限", "名额有限", "Limited places");
-
-  if (priceMode === "early_bird") {
-    if (offerPrice && originalPrice) {
-      return locale === "en" ? `Early bird HK$${offerPrice} (regular HK$${originalPrice})` : uiText(locale, `早鳥優惠 HK$${offerPrice}（原價 HK$${originalPrice}）`, `早鸟优惠 HK$${offerPrice}（原价 HK$${originalPrice}）`, `Early bird HK$${offerPrice} (regular HK$${originalPrice})`);
-    }
-    if (offerPrice) return uiText(locale, `早鳥優惠 HK$${offerPrice}`, `早鸟优惠 HK$${offerPrice}`, `Early bird HK$${offerPrice}`);
-    return uiText(locale, "早鳥優惠待確認", "早鸟优惠待确认", "Early-bird price TBC");
-  }
-
-  if (priceMode === "range") {
-    if (minPrice && maxPrice && minPrice !== maxPrice) {
-      return `HK$${minPrice}–HK$${maxPrice}`;
-    }
-    if (minPrice) return locale === "en" ? `From HK$${minPrice}` : `HK$${minPrice} ${uiText(locale, "起", "起", "from")}`;
-    return uiText(locale, "價錢範圍待確認", "价格范围待确认", "Price range TBC");
-  }
-
-  if (priceMode === "fixed") {
-    if (minPrice) return `HK$${minPrice}`;
-    return uiText(locale, "固定收費待確認", "固定收费待确认", "Fixed price TBC");
-  }
-
-  if (priceMode === "from" || priceMode === "paid") {
-    if (minPrice) return locale === "en" ? `From HK$${minPrice}` : `HK$${minPrice} ${uiText(locale, "起", "起", "from")}`;
-    return uiText(locale, "收費活動", "收费活动", "Paid event");
-  }
-
-  return uiText(locale, "收費待確認", "收费待确认", "Price TBC");
+  return formatSharedEventPrice(event, locale);
 }
 
 function getCategoryLabel(event: EventRecord, locale: AppLocale): string {
