@@ -1523,8 +1523,7 @@ export default function PublicEventsSearchClient({
               </h1>
 
               <p className="mt-4 max-w-3xl text-base font-medium leading-8 text-slate-600">
-                一站式搜尋香港親子市集、工作坊、展覽、商場活動、免費活動及家庭好去處。
-                活動卡已支援圖片切換、收藏、Google Map、分享及官方連結。
+                {uiText(locale, "發掘香港親子市集、工作坊、展覽及免費好去處，輕鬆計劃下一次家庭活動。", "发现香港亲子市集、工作坊、展览及免费好去处，轻松计划下一次家庭活动。", "Discover family-friendly markets, workshops, exhibitions and free activities across Hong Kong. Plan your next family outing with ease.")}
               </p>
             </div>
 
@@ -1586,6 +1585,7 @@ export default function PublicEventsSearchClient({
           <div className="grid gap-4 xl:grid-cols-[1fr_220px]">
             <input
               value={keyword}
+              aria-label={uiText(locale, "搜尋活動", "搜索活动", "Search activities")}
               onChange={(changeEvent) => setKeyword(changeEvent.target.value)}
               placeholder={m.placeholder}
               className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
@@ -1593,6 +1593,7 @@ export default function PublicEventsSearchClient({
 
             <select
               value={sortMode}
+              aria-label={uiText(locale, "排序", "排序", "Sort activities")}
               onChange={(changeEvent) => setSortMode(changeEvent.target.value as SortMode)}
               className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
@@ -1608,10 +1609,11 @@ export default function PublicEventsSearchClient({
               <button
                 key={key}
                 type="button"
-                onClick={() => setDateFilter(key)}
+                onClick={() => { setSpecificDate(""); setDateFilter(key); }}
+                aria-pressed={!specificDate && dateFilter === key}
                 className={[
                   "rounded-full px-4 py-2 text-sm font-black transition",
-                  dateFilter === key
+                  !specificDate && dateFilter === key
                     ? "bg-purple-700 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                 ].join(" ")}
@@ -1624,6 +1626,7 @@ export default function PublicEventsSearchClient({
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             <select
               value={priceFilter}
+              aria-label={uiText(locale, "收費篩選", "收费筛选", "Price filter")}
               onChange={(changeEvent) =>
                 setPriceFilter(changeEvent.target.value as PriceFilter)
               }
@@ -1638,6 +1641,7 @@ export default function PublicEventsSearchClient({
 
             <select
               value={districtFilter}
+              aria-label={uiText(locale, "地區篩選", "地区筛选", "District filter")}
               onChange={(changeEvent) => setDistrictFilter(changeEvent.target.value)}
               className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
@@ -1651,6 +1655,7 @@ export default function PublicEventsSearchClient({
 
             <select
               value={categoryFilter}
+              aria-label={uiText(locale, "活動分類", "活动分类", "Activity category")}
               onChange={(changeEvent) => setCategoryFilter(changeEvent.target.value)}
               className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
             >
@@ -1664,8 +1669,8 @@ export default function PublicEventsSearchClient({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold text-slate-500">
-              {m.shown(filteredEvents.length, events.length)}
+            <p aria-live="polite" aria-atomic="true" data-testid="event-result-count" className="text-sm font-bold text-slate-500">
+              {loading ? m.loading : m.shown(filteredEvents.length, events.length)}
             </p>
 
             <button
@@ -1679,8 +1684,8 @@ export default function PublicEventsSearchClient({
         </div>
 
         {errorText ? (
-          <div className="mt-5 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm font-bold text-rose-800">
-            {errorText}
+          <div role="alert" className="mt-5 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm font-bold text-rose-800">
+            {uiText(locale, "暫時未能載入活動，請重新整理頁面再試。", "暂时无法加载活动，请刷新页面重试。", "Activities could not be loaded. Please refresh and try again.")}
           </div>
         ) : null}
 
@@ -1693,7 +1698,7 @@ export default function PublicEventsSearchClient({
           </div>
         ) : null}
 
-        {!loading && filteredEvents.length === 0 ? (
+        {!loading && !errorText && filteredEvents.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
             <p className="text-xl font-black text-slate-950">
               {m.emptyTitle}
