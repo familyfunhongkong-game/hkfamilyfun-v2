@@ -1297,7 +1297,7 @@ export default function PublicEventsSearchClient({
     };
 
     setCategoryFilter(
-      queryCategory === "all" || queryCategory === "weekend"
+      !queryCategory || queryCategory === "all" || queryCategory === "weekend"
         ? "all"
         : categoryMap[queryCategory] || queryCategory,
     );
