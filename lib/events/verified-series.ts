@@ -1,3 +1,5 @@
+// Approved database membership is authoritative. The six previously reviewed groups are a fallback only when the lookup fails.
+import type { SeriesMember } from "./series-membership";
 // Explicit reviewed programme membership; never merge merely by title or organizer.
 export const verifiedSeries = [
   [
@@ -31,11 +33,15 @@ export const verifiedSeries = [
     "0679e771-67e3-4104-878d-a85efcd4d47b"
   ]
 ];
-export function seriesIds(id:string):string[]{return verifiedSeries.find(g=>g.includes(id))||[id];}
-export function seriesKey(id:string):string{return seriesIds(id)[0];}
-export function groupMatched<T extends {id:string}>(matched:T[],all:T[]=matched):{event:T;sessions:T[]}[]{
+export function seriesIds(id:string,members:SeriesMember[]|null=null):string[]{
+ if(members===null)return verifiedSeries.find(g=>g.includes(id))||[id];
+ const key=members.find(m=>m.event_id===id)?.series_id;
+ return key?members.filter(m=>m.series_id===key).sort((a,b)=>a.sort_order-b.sort_order||a.event_id.localeCompare(b.event_id)).map(m=>m.event_id):[id];
+}
+export function seriesKey(id:string,members:SeriesMember[]|null=null):string{return seriesIds(id,members)[0]||id;}
+export function groupMatched<T extends {id:string}>(matched:T[],all:T[]=matched,members:SeriesMember[]|null=null):{event:T;sessions:T[]}[]{
  const seen=new Set<string>();
- return matched.flatMap(event=>{const key=seriesKey(event.id);if(seen.has(key))return [];seen.add(key);
- const ids=seriesIds(event.id);const sessions=ids.flatMap(id=>all.filter(x=>x.id===id));
+ return matched.flatMap(event=>{const key=seriesKey(event.id,members);if(seen.has(key))return [];seen.add(key);
+ const ids=seriesIds(event.id,members);const sessions=ids.flatMap(id=>all.filter(x=>x.id===id));
  return [{event,sessions:sessions.length?sessions:[event]}];});
 }

@@ -1,4 +1,5 @@
 ﻿"use client";
+import { loadSeriesMembership } from "@/lib/events/series-membership";
 import { seriesIds } from "@/lib/events/verified-series";
 import OrganizerLinks from "@/components/events/OrganizerLinks";
 import EventRichText from "@/components/events/EventRichText";
@@ -866,7 +867,9 @@ export default function PublicEventDetailPage() {
 
       const loadedEvent = data as EventRecord;
 
-      const ids=seriesIds(loadedEvent.id);
+      const membership=await loadSeriesMembership();
+      if(ignore)return;
+      const ids=seriesIds(loadedEvent.id,membership);
       if(ids.length>1){
         const result=await supabase.from("public_events_i18n").select("*").in("id",ids).order("start_date",{ascending:true});
         if(ignore)return;

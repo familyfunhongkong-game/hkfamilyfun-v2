@@ -1346,7 +1346,10 @@ export default function PublicEventsSearchClient({
     sortMode,
   ]);
 
-  const groupedResults=useMemo(()=>groupMatched(filteredEvents,events),[filteredEvents,events]);
+  const groupedResults=useMemo(()=>{
+    const members=events.every(e=>e.series_membership_loaded)?events.flatMap(e=>e.series_id?[{event_id:e.id,series_id:e.series_id,sort_order:e.series_order||0}]:[]):null;
+    return groupMatched(filteredEvents,events,members);
+  },[filteredEvents,events]);
 
   function clearSenFilter() {
     setSenOnly(false);

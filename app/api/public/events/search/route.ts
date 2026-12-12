@@ -1,3 +1,4 @@
+import { loadSeriesMembership } from "@/lib/events/series-membership";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { NextRequest, NextResponse } from "next/server";
 import { publicSupabase } from "@/lib/supabase/public-client";
@@ -44,7 +45,9 @@ export async function GET(request: NextRequest) {
       if(price==="free"&&!free || price==="paid"&&free) return false;
       return !date || eventOccursOn({startDate:e.start_date,endDate:e.end_date,recurrenceType:e.recurrence_type,recurrenceWeekdays:e.recurrence_weekdays,recurrenceIncludeDates:e.recurrence_include_dates,recurrenceExcludeDates:e.recurrence_exclude_dates},date);
     });
-    return NextResponse.json({events:matches.slice(offset,offset+limit),total:matches.length,nextOffset:offset+limit<matches.length?offset+limit:null},{headers});
+    const membership=await loadSeriesMembership();
+    const byId=new Map((membership||[]).map(m=>[m.event_id,m]));
+    return NextResponse.json({events:matches.slice(offset,offset+limit).map(event=>({...event,series_id:byId.get(event.id)?.series_id,series_order:byId.get(event.id)?.sort_order,series_membership_loaded:membership!==null})),total:matches.length,nextOffset:offset+limit<matches.length?offset+limit:null},{headers});
   } catch {
     return NextResponse.json({error:"catalogue_unavailable"},{status:503,headers});
   }

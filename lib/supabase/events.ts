@@ -1,3 +1,4 @@
+import { loadSeriesMembership } from "@/lib/events/series-membership";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import type { Event, PriceType } from "@/lib/types";
@@ -268,9 +269,11 @@ export async function getPublishedEvents(locale: AppLocale = "zh-Hant"): Promise
     return [];
   }
 
+  const membership=await loadSeriesMembership();
+  const byId=new Map((membership||[]).map(m=>[m.event_id,m]));
   return ((data || []) as DatabaseEvent[])
     .filter((event) => isCoverCandidate(event.cover_image_url) && !isInternalTestEvent(event) && !isExpiredEvent(event))
-    .map((event) => mapDatabaseEvent(event, locale));
+    .map((event) => ({...mapDatabaseEvent(event, locale),seriesId:byId.get(event.id)?.series_id,seriesOrder:byId.get(event.id)?.sort_order,seriesMembershipLoaded:membership!==null}));
 }
 
 export async function getPublishedEventById(

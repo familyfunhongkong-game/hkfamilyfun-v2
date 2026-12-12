@@ -36,9 +36,10 @@ export default function DiscoveryHome({events,top,middle,locale}:{events:Event[]
  const today=part("year")+"-"+part("month")+"-"+part("day");
  const christmasSeason=part("month")==="12";
  const rawEligible=events.filter(e=>usableCover(e)&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&(e.endDate||e.date)>=today);
- const grouped=groupMatched(rawEligible);
+ const members=events.every(e=>e.seriesMembershipLoaded)?events.flatMap(e=>e.seriesId?[{event_id:e.id,series_id:e.seriesId,sort_order:e.seriesOrder||0}]:[]):null;
+ const grouped=groupMatched(rawEligible,rawEligible,members);
  const eligible=grouped.map(({event,sessions})=>({...event,venue:sessions.length>1?[...new Set(sessions.map(s=>s.venue||s.district))].join(" · "):event.venue,district:sessions.length>1?[...new Set(sessions.map(s=>s.district))].join(" · "):event.district,seriesCount:sessions.length}));
- const byId=new Map(rawEligible.map(e=>[e.id,eligible.find(x=>seriesKey(x.id)===seriesKey(e.id))!]).filter(([,e])=>Boolean(e)) as [string,Event][]);
+ const byId=new Map(rawEligible.map(e=>[e.id,eligible.find(x=>seriesKey(x.id,members)===seriesKey(e.id,members))!]).filter(([,e])=>Boolean(e)) as [string,Event][]);
  const approved=(banners:PublicPromotionBanner[])=>banners.filter(b=>!b.isPaid&&b.sponsorName==="HK Family Fun").flatMap(b=>{const id=/^\/events\/([0-9a-f-]{36})$/i.exec(b.targetUrl)?.[1];const e=id?byId.get(id):undefined;return e?[e]:[]});
  const seasonal=christmasSeason?SEASONAL.flatMap(id=>byId.has(id)?[byId.get(id)!]:[]):[];
  const unique=(items:Event[])=>[...new Map(items.map(e=>[e.id,e])).values()];
