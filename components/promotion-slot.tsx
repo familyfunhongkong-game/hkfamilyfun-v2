@@ -1,13 +1,16 @@
 import Link from "next/link";
 import type { PublicPromotionBanner } from "@/lib/content/public";
 import PromotionTracker from "@/components/promotion-tracker";
+import { uiText, type AppLocale } from "@/lib/i18n/config";
 
 export default function PromotionSlot({
   banners,
   variant = "default",
+  locale = "en",
 }: {
   banners: PublicPromotionBanner[];
   variant?: "default" | "horizontal";
+  locale?: AppLocale;
 }) {
   if (!banners.length) return null;
 
@@ -18,7 +21,7 @@ export default function PromotionSlot({
           ? "mx-auto max-w-[1500px] px-4 py-4 sm:px-6 lg:px-8"
           : "mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8"
       }
-      aria-label="Promotions"
+      aria-label={uiText(locale,"推廣活動","推广活动","Promotions")}
     >
       <div className="grid gap-4 lg:grid-cols-12">
         {banners.map((banner, index) => {
@@ -81,7 +84,7 @@ export default function PromotionSlot({
                   ) : null}
                   {banner.isPaid ? (
                     <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-black text-slate-700">
-                      Sponsored
+                      {uiText(locale,"贊助廣告","赞助广告","Sponsored")}
                     </span>
                   ) : null}
                 </div>
@@ -121,7 +124,7 @@ export default function PromotionSlot({
                   href={banner.targetUrl}
                   target={banner.targetUrl.startsWith("http") ? "_blank" : undefined}
                   rel={banner.targetUrl.startsWith("http") ? "noreferrer sponsored" : undefined}
-                  className="block h-full"
+                  className="block h-full rounded-[2rem] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
                 >
                   {body}
                 </Link>
