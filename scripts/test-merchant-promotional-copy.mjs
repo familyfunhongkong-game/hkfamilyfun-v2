@@ -16,13 +16,13 @@ assert.ok(handler, "Promotional copy handler must exist");
 const compiled = ts.transpileModule(handler.getText(ast), {
   compilerOptions: { target: ts.ScriptTarget.ES2022 },
 }).outputText;
-const fields = { title_tc: "未命名活動草稿", title_en: "", venue_name: "", address: "", start_date: "", end_date: "" };
+const fields = { title_tc: "未命名活動草稿", title_en: "", venue_name: "", address: "", start_date: "", end_date: "", official_url: "", registration_url: "", booking_url: "", price_label: "", price_display_mode: "unknown", min_price: "", max_price: "", original_price: "", offer_price: "" };
 function run(copy, current = {}, editable = true) {
   const form = { ...fields, ...current, description_tc: copy };
   let updated = form;
   let message = "";
   vm.runInNewContext(compiled + "\nfillFromPromotionalCopy();", {
-    form, editable,
+    form, editable, URL,
     setForm: (fn) => { updated = fn(updated); },
     setMessage: (value) => { message = value; },
   }, { timeout: 1000 });
@@ -58,6 +58,35 @@ assert.equal(hostile.title_tc, fields.title_tc);
 assert.equal(Object.hasOwn(hostile, "constructor"), false);
 assert.equal(Object.hasOwn(hostile, "__proto__"), false);
 assert.equal(run("免費入場，部分活動HK$80").start_date, "");
+const richerCopy = [
+  "🎄🏖️ 聖誕免費入場！",
+  "活動日期：2026年12月19日至20日",
+  "地點：愉景灣大白灣沙灘",
+  "收費：免費入場；部分活動 HK$80",
+  "官方網站：https://example.com/zh-hk/event",
+  "報名連結：https://example.com/registration",
+  "購票連結：https://example.com/tickets",
+].join("\n");
+const richer = run(richerCopy);
+assert.equal(richer.start_date, "2026-12-19");
+assert.equal(richer.end_date, "2026-12-20");
+assert.equal(richer.price_label, "免費入場；部分活動 HK$80");
+assert.equal(richer.price_display_mode, "unknown");
+assert.equal(richer.official_url, "https://example.com/zh-hk/event");
+assert.equal(richer.registration_url, "https://example.com/registration");
+assert.equal(richer.booking_url, "https://example.com/tickets");
+assert.equal(run(richerCopy, { price_display_mode: "fixed", price_label: "HK$50" }).price_label, "HK$50");
+assert.equal(run(richerCopy, { official_url: "https://example.org" }).official_url, "https://example.org");
+assert.equal(run("日期：2026-12-19 至 2026-12-20").end_date, "2026-12-20");
+assert.equal(run("日期：2026年12月31日至2027年1月2日").end_date, "2027-01-02");
+assert.equal(run("日期：2026年2月29日至3月1日").start_date, "");
+assert.equal(run("日期：12月19日至20日").start_date, "");
+assert.equal(run("活動日期：2026年12月19日至20日\n開始日期：2026-12-18").start_date, "");
+assert.equal(run("官方網址：javascript:alert(1)").official_url, "");
+assert.equal(run("官方網址：https://user:pass@example.com/").official_url, "");
+assert.equal(run("官方網址：https://example.com/a\n官方網址：https://example.com/b").official_url, "");
+assert.equal(run("收費：免費\n收費：HK$80").price_label, "");
+
 assert.ok(source.includes('id="merchant-promotional-copy"'));
 assert.ok(source.includes('updateField("description_tc", event.target.value)'));
 assert.ok(source.includes("description_tc: form.description_tc"));
