@@ -9,7 +9,9 @@ import type {
 } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import EventCopyEditor from "@/components/events/EventCopyEditor";
+import { EventCopy, EventOriginalImageLink } from "@/components/events/EventCopy";
 import { supabase } from "@/lib/supabase/client";
 import { evaluateEventReadiness } from "@/lib/events/readiness";
 import { CALENDAR_EVENT_ICONS, getCalendarEventIcon } from "@/lib/events/calendar-icons";
@@ -328,6 +330,7 @@ const priceModes = [
   { key: "unknown", title: "收費待確認", desc: "未確認收費，需商戶補充。" },
   { key: "hidden", title: "不顯示價錢", desc: "公開頁不展示任何價錢。" },
   { key: "free", title: "免費", desc: "活動免費，不需要填收費。" },
+  { key: "mixed", title: "免費入場・部分收費", desc: "適用免費公眾區、另收費節目或票種；請填清楚收費摘要。" },
   { key: "fixed", title: "固定價", desc: "例如 HK$50，不會顯示「起」。" },
   { key: "early_bird", title: "優惠 / 早鳥", desc: "例如 HK$50（原價 HK$90）。" },
   { key: "range", title: "價錢範圍", desc: "例如 HK$50–HK$180。" },
@@ -474,6 +477,7 @@ function formatPricePreview(form: FormState) {
 
   if (mode === "hidden") return "不顯示價錢";
   if (mode === "free") return "免費";
+  if (mode === "mixed") return form.price_label.trim() || "收費待確認";
   if (mode === "quota") return form.quota_label || "名額有限，詳情請向主辦查詢";
 
   if (mode === "early_bird") {
@@ -623,6 +627,7 @@ function isDisabledPriceField(mode: string, field: string) {
     ].includes(field);
   }
 
+  if (mode === "mixed") return ["original_price", "offer_price"].includes(field);
   if (mode === "fixed") {
     return ["max_price", "original_price", "offer_price", "quota_label"].includes(field);
   }
@@ -654,6 +659,8 @@ function statusLabel(status?: string | null) {
   if (["published", "live"].includes(text)) return "已發布";
   if (["rejected", "declined"].includes(text)) return "已拒絕";
   if (["archived", "hidden", "offline"].includes(text)) return "已封存";
+  if (text === "cancelled") return "已取消";
+  if (text === "postponed") return "已延期";
   return "草稿";
 }
 
@@ -818,6 +825,7 @@ function isImageFile(file: File) {
 
 export default function MerchantEventEditPage() {
   const params = useParams();
+  const router = useRouter();
   const eventId = String(params?.id || "");
 
   const [eventRecord, setEventRecord] = useState<EventRecord | null>(null);
@@ -1482,6 +1490,8 @@ export default function MerchantEventEditPage() {
       google_map_embed_url: form.google_map_embed_url,
 
       price_display_mode: form.price_display_mode,
+      price_type: form.price_display_mode === "free" ? "free" : form.price_display_mode === "mixed" ? "mixed" : ["fixed","range","from","early_bird"].includes(form.price_display_mode) ? "paid" : "unknown",
+      is_free: form.price_display_mode === "free",
       price_label: priceSummary,
       min_price:
         form.price_display_mode === "hidden" ||
@@ -1489,7 +1499,7 @@ export default function MerchantEventEditPage() {
         form.price_display_mode === "quota"
           ? null
           : form.min_price || null,
-      max_price: form.price_display_mode === "range" && form.max_price ? form.max_price : null,
+      max_price: ["range","mixed"].includes(form.price_display_mode) && form.max_price ? form.max_price : null,
       original_price:
         form.price_display_mode === "early_bird" && form.original_price
           ? form.original_price
@@ -1656,7 +1666,7 @@ export default function MerchantEventEditPage() {
   }
 
   useEffect(() => {
-    if (!loadedRef.current || loading || !eventRecord || !editable) return;
+    if (!loadedRef.current || loading || saving || !eventRecord || !editable) return;
 
     const serialized = JSON.stringify(form);
     if (serialized === lastSerializedFormRef.current) return;
@@ -1669,7 +1679,7 @@ export default function MerchantEventEditPage() {
     // saveEvent intentionally follows the latest render state; depending on its
     // function identity would restart the autosave timer on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, loading, eventRecord, editable]);
+  }, [form, loading, saving, eventRecord, editable]);
 
   if (loading) {
     return (
@@ -1733,12 +1743,20 @@ export default function MerchantEventEditPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Link
-                href={`/merchant/events/${eventId}/preview`}
-                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+              <button
+                type="button"
+                data-testid="event-save-preview"
+                disabled={saving || autosaveState === "saving" || uploading || translating}
+                onClick={async () => {
+                  if (editable && JSON.stringify(form) !== lastSerializedFormRef.current) {
+                    if (!(await saveEvent())) return;
+                  }
+                  router.push(`/merchant/events/${eventId}/preview`);
+                }}
+                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                Preview
-              </Link>
+                儲存及預覽
+              </button>
               <button
                 type="button"
                 onClick={() => saveEvent()}
@@ -2621,50 +2639,61 @@ export default function MerchantEventEditPage() {
           {step === 5 ? (
             <Section
               title="Step 6：內容細節及提交"
-              desc="最後檢查活動內容、注意事項、主辦資料及完整度。"
+              desc="可直接貼上完整主辦方宣傳稿，或使用下方選填欄位整理亮點及注意事項。日期、地點、收費與報名仍須核對結構化欄位，確保搜尋及日曆正確。"
+
             >
-              <Textarea
-                label="詳細介紹（繁中）"
+              <EventCopyEditor
+                label="完整宣傳稿／詳細介紹（繁中或中英混合）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.description_tc}
                 onChange={(value) => updateField("description_tc", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="详细介绍（简中）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.description_sc}
                 onChange={(value) => updateField("description_sc", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="Detailed description (English)"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.description_en}
                 onChange={(value) => updateField("description_en", value)}
               />
-              <Textarea
+              <p className="md:col-span-2 rounded-xl bg-purple-50 p-3 text-sm leading-6 text-purple-900">下方亮點及注意事項屬選填。如已包含在完整宣傳稿，毋須重複輸入；保留主辦方原文。</p>
+              <EventCopyEditor
                 label="活動亮點（繁中）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.highlights}
                 onChange={(value) => updateField("highlights", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="活动亮点（简中）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.highlights_sc}
                 onChange={(value) => updateField("highlights_sc", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="Highlights (English)"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.highlights_en}
                 onChange={(value) => updateField("highlights_en", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="注意事項（繁中）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.terms}
                 onChange={(value) => updateField("terms", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="注意事项（简中）"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.terms_sc}
                 onChange={(value) => updateField("terms_sc", value)}
               />
-              <Textarea
+              <EventCopyEditor
                 label="Important notes (English)"
+                disabled={!editable || saving || autosaveState === "saving"}
                 value={form.terms_en}
                 onChange={(value) => updateField("terms_en", value)}
               />
@@ -2913,9 +2942,13 @@ function PreviewCard({
           {form.title_tc || "未命名活動"}
         </h3>
 
-        <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">
-          {form.short_description_tc || form.description_tc || "活動簡介會顯示在這裡。"}
-        </p>
+        {mode === "detail" ? <div className="mt-3 space-y-4">
+          <EventCopy text={form.short_description_tc || ""} />
+          <EventOriginalImageLink src={hero} />
+          <div><h4 className="mb-2 font-bold">活動詳情</h4><EventCopy text={form.description_tc || "活動詳細內容會顯示在這裡。"} /></div>
+          {form.highlights && <div><h4 className="mb-2 font-bold">活動亮點</h4><EventCopy text={form.highlights} /></div>}
+          {form.terms && <div><h4 className="mb-2 font-bold">注意事項</h4><EventCopy text={form.terms} /></div>}
+        </div> : <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600">{form.short_description_tc || form.description_tc || "活動簡介會顯示在這裡。"}</p>}
 
         <div className="mt-4 grid gap-2 text-xs text-slate-600">
           <PreviewRow

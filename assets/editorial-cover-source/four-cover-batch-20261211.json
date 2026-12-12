@@ -1,0 +1,54 @@
+[
+  {
+    "filename": "library-stem-ai-future-living.webp",
+    "bytes": 51548,
+    "width": 831,
+    "height": 465,
+    "sha256": "ad4be3e45aec5210222dd01c346995ba738193c9553722d3f43a83faf15f352d",
+    "gitBlob": "b02e3dd8de4f14bc70cc6b7980d02d00b2f76595",
+    "eventId": "2f1c897f-fcb1-41ca-b60f-ba590e1547d6",
+    "generationId": "0c612ba1-53cf-4ced-bc67-68abce8f0c20",
+    "provenance": "Original AI-generated editorial illustration, independently cropped to remove dividers; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  },
+  {
+    "filename": "science-amphibian-reptile.webp",
+    "bytes": 75796,
+    "width": 831,
+    "height": 465,
+    "sha256": "e42cc97af43ad78e13b4aaf4bb1b7d483eae177275f56a8342cb833f851fd6b8",
+    "gitBlob": "7ed9db65bcd531ce188b77343fc8e3be70fb5a7c",
+    "eventId": "72be93ef-1cd9-4fec-b9bb-d6d8b080254e",
+    "generationId": "0c612ba1-53cf-4ced-bc67-68abce8f0c20",
+    "provenance": "Original AI-generated editorial illustration, independently cropped to remove dividers; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  },
+  {
+    "filename": "science-electromagnetism.webp",
+    "bytes": 58028,
+    "width": 831,
+    "height": 466,
+    "sha256": "184d3918a4d6d17f43b22ec8ae3a761ae3c1cf26a48434cbe98794fde0c9e954",
+    "gitBlob": "b5629c1614df199b4dbd4a13b10d94c059c6a118",
+    "eventId": "6beb84e2-2861-4fbb-9a52-7a50e05768eb",
+    "generationId": "0c612ba1-53cf-4ced-bc67-68abce8f0c20",
+    "provenance": "Original AI-generated editorial illustration, independently cropped to remove dividers; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  },
+  {
+    "filename": "library-fantastic-festivals.webp",
+    "bytes": 72024,
+    "width": 831,
+    "height": 466,
+    "sha256": "28a57b3669bec6f8d3ab35c15fe4fe5a5458cd1edcc7902df21a0b89f703aaab",
+    "gitBlob": "b582242cbf14374e26d6a54fdc2b37dc5a2dcc3f",
+    "eventId": "65cba325-a6c7-4914-88ed-3e05828f2813",
+    "generationId": "0c612ba1-53cf-4ced-bc67-68abce8f0c20",
+    "provenance": "Original AI-generated editorial illustration, independently cropped to remove dividers; not organiser photography.",
+    "review": "private_pending",
+    "productionAssociation": false
+  }
+]

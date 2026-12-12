@@ -1,5 +1,7 @@
 ﻿"use client";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { EventCopy, EventOriginalImageLink } from "@/components/events/EventCopy";
+import {verifiedProgramme,currentProgrammeSession,multiDistrictLabel} from "@/lib/events/programme-groups";
 import { publicFirstRelease } from "@/lib/public-first-release";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
 
@@ -136,6 +138,7 @@ type EventRecord = {
   is_indoor?: boolean | null;
   is_sen_friendly?: boolean | null;
 
+  is_full?: boolean | null;
   registration_required?: boolean | null;
   registration_url?: string | null;
   booking_url?: string | null;
@@ -547,6 +550,7 @@ function getTagArray(value: unknown): string[] {
   return normalizeEventTags(value, 8);
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -564,10 +568,15 @@ function getOfficialWebsiteUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionUrl(event: EventRecord): string | null {
+  // Keep the full-registration notice non-interactive; the separate official link remains available.
+  if (event.is_full === true) return null;
   return getRegistrationUrl(event) || getOfficialWebsiteUrl(event);
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   const registrationUrl = getRegistrationUrl(event);
   const officialUrl = getOfficialWebsiteUrl(event);
@@ -808,6 +817,7 @@ export default function PublicEventDetailPage() {
 
   const [locale, setLocale] = useState<AppLocale>("zh-Hant");
   const [event, setEvent] = useState<EventRecord | null>(null);
+  const [programmeSessions,setProgrammeSessions]=useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -828,6 +838,7 @@ export default function PublicEventDetailPage() {
       const activeLocale = getClientLocale();
       setLocale(activeLocale);
       setLoading(true);
+      setProgrammeSessions([]);
       setErrorText("");
 
       if (!eventId || !UUID_REGEX.test(eventId)) {
@@ -892,6 +903,13 @@ export default function PublicEventDetailPage() {
 
       const loadedEvent = data as EventRecord;
 
+      const group=verifiedProgramme(loadedEvent);
+      if(group){
+        const {data:peers,error:peerError}=await supabase.from("public_events_i18n").select("*").eq("status","published").in("id",group.ids).order("start_date").order("id");
+        if(ignore)return;
+        const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        if(!peerError)setProgrammeSessions(((peers??[]) as EventRecord[]).filter(row=>verifiedProgramme(row)?.key===group.key&&currentProgrammeSession(row,today)&&isCoverCandidate(row.cover_image_url)));
+      }
       setEvent(loadedEvent);
       setSelectedImageIndex(0);
       setLoading(false);
@@ -1105,6 +1123,9 @@ export default function PublicEventDetailPage() {
     en: event.address_en,
   });
   const district = safeText(event.district, "");
+  const programmeDistricts=[...new Set(programmeSessions.map(s=>safeText(s.district)).filter(Boolean))];
+  const multiDistrict=programmeDistricts.length>1;
+  const multi=programmeSessions.length>1;
   const mtr = safeText(event.mtr_station, "");
   const categoryLabel = getCategoryLabel(event, locale);
   const priceDisplay = formatPrice(event, locale);
@@ -1231,6 +1252,7 @@ export default function PublicEventDetailPage() {
                 </div>
               </div>
 
+              <EventOriginalImageLink src={selectedImage?.url} locale={locale} />
               {images.length > 1 ? (
                 <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-white p-3">
                   {images.map((image, index) => (
@@ -1284,12 +1306,12 @@ export default function PublicEventDetailPage() {
 
               <div className="mt-5 grid grid-cols-2 gap-2.5">
                 <InfoPill
-                  label={m.date}
+                  label={multi?uiText(locale,"所選場地日期","所选场地日期","Selected venue dates"):m.date}
                   value={dateDisplay}
                   icon={<CalendarDays size={17} />}
                 />
                 <InfoPill
-                  label={m.time}
+                  label={multi?uiText(locale,"所選場地時間","所选场地时间","Selected venue time"):m.time}
                   value={timeDisplay}
                   icon={<Clock3 size={17} />}
                 />
@@ -1303,12 +1325,13 @@ export default function PublicEventDetailPage() {
                 <div className="col-span-2 sm:col-span-1">
                   <InfoPill
                     label={m.location}
-                    value={venue}
+                    value={multiDistrict?multiDistrictLabel(programmeDistricts,locale):venue}
                     icon={<MapPin size={17} />}
                   />
                 </div>
               </div>
 
+              {multi&&<a href="#programme-venues" data-programme-summary className="mt-3 block rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm font-semibold text-violet-900"><span className="block break-words">{programmeDistricts.join(" · ")}</span><span className="mt-1 inline-block underline">{multiDistrict?uiText(locale,"查看各區展期及場地","查看各区展期及场地","See all venue dates and locations"):uiText(locale,"查看所有場次","查看所有场次","See all session dates")}</span></a>}
               <div className="mt-5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 p-4 ring-1 ring-amber-100">
                 <div className="flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-amber-700 shadow-sm">
@@ -1440,37 +1463,33 @@ export default function PublicEventDetailPage() {
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
           <SectionCard title={m.details} icon="✨">
-            <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-              {description}
-            </div>
+            <EventCopy text={description} />
           </SectionCard>
 
           {highlights ? (
             <SectionCard title={m.highlights} icon="⭐">
-              <ul className="space-y-2.5 text-sm font-medium leading-7 text-slate-700">
-                {highlights
-                  .split(/\n+/)
-                  .map((item) => item.replace(/^[•·*-]\s*/, "").trim())
-                  .filter(Boolean)
-                  .map((item, index) => (
-                    <li key={`${item}-${index}`} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-              </ul>
+              <EventCopy text={highlights} />
             </SectionCard>
           ) : null}
 
           {terms ? (
             <SectionCard title={m.important} icon="⚠️">
-              <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-                {terms}
-              </div>
+              <EventCopy text={terms} />
             </SectionCard>
           ) : null}
 
-          <SectionCard title={m.transport} icon="📍">
+          {multi&&<section id="programme-venues" data-programme-venues className="scroll-mt-24"><SectionCard title={multiDistrict?uiText(locale,"各區舉辦安排","各区举办安排","Programme venues and dates"):uiText(locale,"活動場次安排","活动场次安排","Programme schedule")} icon="📍">
+            <p className="mb-4 text-sm text-slate-600">{uiText(locale,"請選擇適合的場地及日期；下方交通及報名資訊屬所選場次。","请选择适合的场地及日期；下方交通及报名信息属于所选场次。","Choose a venue and date. Transport and booking information below applies to the selected session.")}</p>
+            <div className="grid gap-3">{programmeSessions.map(s=><article key={s.id} data-programme-session={s.id} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-xs font-bold text-violet-700">{safeText(s.district)}{s.id===event.id?uiText(locale," · 所選場次"," · 所选场次"," · Selected session"):""}</p>
+              <h3 className="mt-1 break-words font-bold">{localizedText(locale,{tc:s.venue_name_tc||s.venue_name,sc:s.venue_name_sc,en:s.venue_name_en})}</h3>
+              <p className="mt-1 text-sm text-slate-700">{formatDateRange(s,locale)} · {formatTimeRange(s,locale)}</p>
+              <p className="mt-1 break-words text-sm text-slate-600">{localizedText(locale,{tc:s.address_tc||s.address,sc:s.address_sc,en:s.address_en})}</p>
+              <p className="mt-1 text-sm font-semibold">{formatPrice(s,locale)}{s.is_full?uiText(locale," · 已額滿"," · 已额满"," · Full"):""}</p>
+              {s.id!==event.id&&<Link href={`/events/${s.id}#programme-venues`} className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-violet-50 px-3 text-sm font-bold text-violet-800">{uiText(locale,"查看此場次詳情","查看此场次详情","View this session")}</Link>}
+            </article>)}</div>
+          </SectionCard></section>}
+          <SectionCard title={multi?uiText(locale,"所選場地交通","所选场地交通","Selected venue transport"):m.transport} icon="📍">
             <div className="grid gap-3 md:grid-cols-2">
               <InfoPill label={m.venue} value={venue} />
               <InfoPill label={m.district} value={district || m.districtTbc} />

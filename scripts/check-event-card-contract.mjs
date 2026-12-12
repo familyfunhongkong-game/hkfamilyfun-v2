@@ -209,3 +209,12 @@ if (failed) process.exit(1);
 console.log(
   "[event-card] OK — public event cards retain core facts, colorful hashtags, favorites and add-to-calendar actions across list, search, planner and map surfaces.",
 );
+
+// Both public modes must be consumer discovery, never an operations dashboard.
+for (const signal of ["summaryImages","imageReadyCount","<StatCard","m.summaryPublicDesc","m.summaryFavoritesDesc"]) {
+  if (eventSearch.includes(signal)) throw Error("Public search leaks internal QA metric: "+signal);
+}
+for(const signal of ["data-public-discovery-header","data-public-result-count","data-sen-filter","data-clear-sen","data-clear-public-filters"]) {
+  if(!eventSearch.includes(signal)) throw Error("Missing public discovery regression hook: "+signal);
+}
+console.log("PASS consumer-only discovery UI and explicit SEN reset");

@@ -1,0 +1,61 @@
+[
+  {
+    "filename": "lcsd-puppet-workshop.webp",
+    "event_ids": [
+      "c6b2cc48-446a-4ee4-9dbe-2a6c87883d8c"
+    ],
+    "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2010.html",
+    "bytes": 56800,
+    "width": 800,
+    "height": 450,
+    "sha256": "5300a622a2d2637bd06c5b2220c42946ffe6cf15b98437eae56f3ad938e42bd5",
+    "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+    "status": "development_ci_pass_pending_production_deployment_and_revision_approval",
+    "source_review": "Official organizer event page verified 2026-12-10 HKT; final production revision review pending."
+  },
+  {
+    "filename": "lcsd-clown-movement-workshop.webp",
+    "event_ids": [
+      "c9442448-9d38-48b7-b0c3-3866e46807e4"
+    ],
+    "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html",
+    "bytes": 43116,
+    "width": 800,
+    "height": 450,
+    "sha256": "7097fc6103fa4aeb4812fdd12aaae94d0d2f26cbea2b66a2f288108ffcc4e8e6",
+    "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+    "status": "development_ci_pass_pending_production_deployment_and_revision_approval",
+    "source_review": "Official organizer event page verified 2026-12-10 HKT; final production revision review pending."
+  },
+  {
+    "filename": "library-reading-supernova.webp",
+    "event_ids": [
+      "d089551c-8871-44d0-aea5-f75b90b57521",
+      "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61"
+    ],
+    "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026",
+    "bytes": 60620,
+    "width": 800,
+    "height": 450,
+    "sha256": "064599c8ab716ed091ba19f2a0a76865a915f50aeac6989046aa116e78af2359",
+    "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+    "status": "development_ci_pass_pending_production_deployment_and_revision_approval",
+    "source_review": "Official touring programme overview pages 1 and 2 confirm all three existing venue dates and library opening hours. Same programme counts once.",
+    "dates_and_venue": "Central Library (Children's Library) 2026-11-25–12-23; Tuen Mun 2027-03-01–03-23; Po On Road 2027-04-01–04-26."
+  },
+  {
+    "filename": "hkpm-silk-roads-exhibition.webp",
+    "event_ids": [
+      "5cae3af8-bb58-4106-b609-ce69553eb533"
+    ],
+    "source_url": "https://www.hkpm.org.hk/tc/exhibition/gs-charity-foundation-presents-cultural-exchange-and-buddhist-art-along-the-silk-roads",
+    "bytes": 75482,
+    "width": 800,
+    "height": 450,
+    "sha256": "98ee4dbf068a8e7f5fc0ec75819d9420a0682b62c0277135c68ddc659078b001",
+    "provenance": "Original AI thematic illustration; generation 15cf0ab4-0685-4ffc-9d26-2d4ebc3a6b81. Not actual event photography.",
+    "status": "development_ci_pass_pending_production_deployment_and_revision_approval",
+    "source_review": "Official organizer event page verified 2026-12-10 HKT; final production revision review pending."
+  }
+]

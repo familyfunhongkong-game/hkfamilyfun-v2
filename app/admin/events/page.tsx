@@ -134,7 +134,9 @@ type StatusFilter =
   | "approved"
   | "published"
   | "rejected"
-  | "archived";
+  | "archived"
+  | "cancelled"
+  | "postponed";
 
 type SortMode = "newest" | "oldest" | "date";
 
@@ -151,6 +153,8 @@ const statusFilters: { key: StatusFilter; label: string }[] = [
   { key: "published", label: "已發布" },
   { key: "rejected", label: "已拒絕" },
   { key: "archived", label: "已封存" },
+  { key: "cancelled", label: "已取消" },
+  { key: "postponed", label: "已延期" },
 ];
 
 function safeText(value: unknown, fallback = ""): string {
@@ -495,6 +499,7 @@ function normalizedStatus(event: EventRecord): StatusFilter {
   }
 
   if (status === "approved") return "approved";
+  if (status === "cancelled" || status === "postponed") return status;
   if (["published", "live"].includes(status)) return "published";
   if (["rejected", "declined"].includes(status)) return "rejected";
   if (["archived", "hidden", "offline"].includes(status)) return "archived";
@@ -510,6 +515,8 @@ function getStatusLabel(event: EventRecord): string {
   if (status === "published") return "已發布";
   if (status === "rejected") return "已拒絕";
   if (status === "archived") return "已封存";
+  if (status === "cancelled") return "已取消";
+  if (status === "postponed") return "已延期";
 
   return "草稿";
 }
@@ -520,6 +527,8 @@ function getStatusTone(status: StatusFilter): Tone {
   if (status === "published") return "green";
   if (status === "rejected") return "rose";
   if (status === "archived") return "slate";
+  if (status === "cancelled") return "rose";
+  if (status === "postponed") return "amber";
 
   return "purple";
 }

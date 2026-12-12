@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, createHash } from "node:crypto";
+import sharp from "sharp";
+import { storedAiCover } from "../lib/events/editorial-cover-location.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,7 +17,7 @@ const client=(k=key)=>createClient(url,k,{auth:{persistSession:false,autoRefresh
 const seed=client(service), anon=client();
 const tag="HKFF-QA-"+randomUUID().slice(0,12), password="Qz9!"+randomUUID();
 const ids=[], sessions=[], cleanupErrors=[];
-let merchantId,eventId,storagePath,chrome,socket,profile,bannerId,communityId,adminClient;
+let merchantId,eventId,storagePath,editorialTestPath,chrome,socket,profile,bannerId,communityId,adminClient;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ok=(r,label)=>{if(r.error)throw Error(label+": "+r.error.message);return r.data;};
 const pass=label=>console.log("PASS "+label);
@@ -46,11 +48,45 @@ try{
  if(blocked.data?.length)eventId=blocked.data[0].id;
  assert.ok(blocked.error,"pending merchant draft blocked");pass("pending merchant cannot create event");
  const bin=spawnSync("bash",["-lc","command -v google-chrome || command -v chromium || command -v google-chrome-stable"],{encoding:"utf8"}).stdout.trim();assert.ok(bin);
- profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
- chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
- let port;for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port);const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
- socket=new WebSocket(tabs.find(x=>x.type==="page").webSocketDebuggerUrl);
+ const browserEnv = { ...process.env };
+ delete browserEnv.HKFF_STAGING_SERVICE_KEY;
+ let debuggerUrl;
+ let launchFailure;
+ for (let attempt = 1; attempt <= 2; attempt++) {
+   profile = await mkdtemp(join(tmpdir(), "hkff-role-"));
+   chrome = spawn(bin, [
+     "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
+     "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
+   ], { stdio: "ignore", env: browserEnv });
+   let spawnError;
+   chrome.once("error", (error) => { spawnError = error; });
+   const deadline = Date.now() + 30_000;
+   while (!spawnError && chrome.exitCode === null && chrome.signalCode === null && Date.now() < deadline) {
+     try {
+       const port = (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
+       if (/^\d+$/.test(port)) {
+         const response = await fetch("http://127.0.0.1:" + port + "/json/list", {
+           signal: AbortSignal.timeout(1_000),
+         });
+         if (response.ok) {
+           const tabs = await response.json();
+           debuggerUrl = tabs.find((tab) => tab.type === "page")?.webSocketDebuggerUrl;
+           if (debuggerUrl) break;
+         }
+       }
+     } catch {
+       // Chromium has started writing its profile but the debugger may still be initializing.
+     }
+     await sleep(150);
+   }
+   if (debuggerUrl) break;
+   launchFailure = spawnError?.code ?? chrome.exitCode ?? chrome.signalCode ?? "debugger timeout";
+   chrome.kill();
+   await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+   console.warn(`Chromium startup attempt ${attempt} failed: ${launchFailure}`);
+ }
+ assert.ok(debuggerUrl, `Chromium did not expose a page debugger: ${launchFailure}`);
+ socket = new WebSocket(debuggerUrl);
  await new Promise((res,rej)=>{socket.addEventListener("open",res,{once:true});socket.addEventListener("error",rej,{once:true});});
  let seq=0;const pending=new Map();
  socket.addEventListener("message",e=>{const m=JSON.parse(e.data);const f=pending.get(m.id);if(!f)return;pending.delete(m.id);m.error?f.reject(Error("CDP command failed")):f.resolve(m.result);});
@@ -81,6 +117,38 @@ try{
  ok(await merchant.c.storage.from("event-images").upload(storagePath,bytes,{contentType:"image/webp",upsert:false}),"merchant image upload");
  const cover=merchant.c.storage.from("event-images").getPublicUrl(storagePath).data.publicUrl;
  assert.ok((await fetch(cover)).ok);ok(await merchant.c.from("events").update({cover_image_url:cover}).eq("id",eventId).select("id").single(),"save cover");
+
+ // Real merchant edit browser: dispatch native clipboard event with both MIME representations.
+ // This synthetic payload tests formatting without storing the organizer's outdated ticket prices.
+ const emojiUrl="https://fonts.gstatic.com/s/e/notoemoji/17.0/1f575_fe0f_200d_2642_fe0f/32.png";
+ const plainPress="🎄 Synthetic Christmas family event\nFree Entry! QA fixture only.\n\n📅 Dates: 15 January 2030\n🔗 https://example.com/programme";
+ const richPress='<div>🎄 Synthetic Christmas family event</div><div>Free Entry! QA fixture only.</div><div><br></div><div><img src="'+emojiUrl+'"> Kids mission / 親子歷奇</div><div>📅 Dates: 15 January 2030</div><div>🔗 <a href="https://example.com/programme">Official programme</a></div><script>window.hkffPasteExecuted=true</script>';
+ const expectedPress="🎄 Synthetic Christmas family event\nFree Entry! QA fixture only.\n\n🕵️‍♂️ Kids mission / 親子歷奇\n📅 Dates: 15 January 2030\n🔗 Official programme (https://example.com/programme)";
+ await go("/merchant/events/"+eventId+"/edit");
+ await wait("Array.from(document.querySelectorAll('button')).some(b=>b.innerText.includes('6. 內容提交'))");
+ await ev("Array.from(document.querySelectorAll('button')).find(b=>b.innerText.includes('6. 內容提交')).click()");
+ const field="[data-event-copy-editor] textarea";
+ await wait("!!document.querySelector("+JSON.stringify(field)+")&&!document.querySelector("+JSON.stringify(field)+").disabled");
+ const pastePress=async(plain,html)=>ev("(()=>{const node=document.querySelector("+JSON.stringify(field)+");node.focus();node.select();const clipboardData=new DataTransfer();clipboardData.setData('text/plain',"+JSON.stringify(plain)+");if("+JSON.stringify(Boolean(html))+")clipboardData.setData('text/html',"+JSON.stringify(html)+");node.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));return true;})()");
+ await pastePress(plainPress,"");
+ await wait("document.querySelector("+JSON.stringify(field)+")?.value==="+JSON.stringify(plainPress));
+ await wait("!document.querySelector("+JSON.stringify(field)+").disabled");
+ await pastePress(plainPress,richPress);
+ await wait("document.querySelector("+JSON.stringify(field)+")?.value==="+JSON.stringify(expectedPress));
+ assert.equal(await ev("Boolean(window.hkffPasteExecuted)"),false,"pasted script did not execute");
+ await ev("Array.from(document.querySelectorAll('[data-event-copy-editor] button')).find(b=>b.innerText==='預覽貼上內容').click()");
+ await wait("Array.from(document.querySelectorAll('[data-event-copy-editor] [data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector('a[href=\"https://example.com/programme\"]'))");
+ await wait("!document.querySelector('[data-testid=event-save-preview]').disabled");
+ await ev("document.querySelector('[data-testid=event-save-preview]').click()");
+ await wait("location.pathname==="+JSON.stringify("/merchant/events/"+eventId+"/preview"));
+ await wait("Array.from(document.querySelectorAll('[data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector('a[href=\"https://example.com/programme\"]'))");
+ const persisted=ok(await merchant.c.from("events").select("description_tc,status").eq("id",eventId).single(),"saved organizer press copy");
+ assert.equal(persisted.description_tc,expectedPress);assert.equal(persisted.status,"draft");
+ assert.equal((await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle()).data,null);
+ await cmd("Page.reload");
+ await wait("Array.from(document.querySelectorAll('[data-event-copy]')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+")");
+ pass("merchant browser plain and HTML clipboard paste, emoji recovery, safe URL, save and reload preview, draft private");
+
  ok(await merchant.c.from("events").update({status:"submitted"}).eq("id",eventId).select("id").single(),"submit");
  assert.equal((await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle()).data,null);
  const publishedStatus="published";
@@ -91,17 +159,62 @@ try{
  ok(await admin.c.from("events").update({status:"approved",approved_at:now,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event approval");
  ok(await admin.c.from("events").update({status:publishedStatus,reviewed_at:now}).eq("id",eventId).select("id").single(),"authenticated admin event publication");
  assert.equal(ok(await anon.from("public_events_i18n").select("id").eq("id",eventId).single(),"public staging catalogue").id,eventId);pass("real authenticated Admin publication and anonymous catalogue");
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/events/"+eventId);
+ await wait("document.querySelector('[data-event-detail] h1')?.textContent.includes("+JSON.stringify(title)+")");
+ await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(cover)+" && image.complete && image.naturalWidth>0)");
+ pass("published event details and uploaded cover render in an anonymous browser");
+ await wait("Array.from(document.querySelectorAll(\'[data-event-detail] [data-event-copy]\')).some(e=>e.textContent==="+JSON.stringify(expectedPress)+" && e.querySelector(\'a[href=\"https://example.com/programme\"]\'))");
+ assert.equal(await ev("Boolean(window.hkffPasteExecuted)"),false);
+ pass("same merchant-pasted description and safe link on actual public detail after approval");
+ // Exercise the actual independent image pipeline on the existing synthetic event.
+ // Random, non-personal pixels produce unique bytes; no real event image is changed.
+ const fixtureBytes=await sharp(randomBytes(480*270*3),{raw:{width:480,height:270,channels:3}}).webp({quality:60}).toBuffer();
+ const fixtureDigest=createHash("sha256").update(fixtureBytes).digest("hex");
+ const fixtureName=fixtureDigest+".webp";
+ const fixturePath="editorial-ai/v1/"+fixtureName;
+ const bucket=seed.storage.from("event-images");
+ const existing=ok(await bucket.list("editorial-ai/v1",{search:fixtureName,limit:10}),"check unused exact fixture path");
+ assert.ok(!existing.some(x=>x.name===fixtureName),"Refuse to modify an existing editorial object");
+ editorialTestPath=fixturePath;
+ for(const [role,actor] of [["anonymous",anon],["member",member.c],["merchant",merchant.c]]){
+   const denied=await actor.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false});
+   assert.ok(denied.error,role+" must not upload editorial assets");
+ }
+ ok(await admin.c.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false}),"admin editorial upload");
+ const duplicate=await admin.c.storage.from("event-images").upload(fixturePath,fixtureBytes,{contentType:"image/webp",upsert:false});
+ assert.ok(duplicate.error,"Create-only upload must reject duplicate path");
+ const editorialCover=admin.c.storage.from("event-images").getPublicUrl(fixturePath).data.publicUrl;
+ assert.deepEqual(storedAiCover(editorialCover),{project:"gwoiocllrgdwuxzibcuu",sha256:fixtureDigest});
+ const stored=await fetch(editorialCover,{redirect:"error",signal:AbortSignal.timeout(20000)});
+ assert.equal(stored.status,200);assert.equal((stored.headers.get("content-type")||"").split(";")[0].trim().toLowerCase(),"image/webp");
+ const downloaded=Buffer.from(await stored.arrayBuffer());
+ assert.equal(downloaded.length,fixtureBytes.length);
+ assert.equal(createHash("sha256").update(downloaded).digest("hex"),fixtureDigest);
+ const dimensions=await sharp(downloaded).metadata();assert.equal(dimensions.width,480);assert.equal(dimensions.height,270);
+ ok(await admin.c.from("events").update({cover_image_url:editorialCover}).eq("id",eventId).select("id").single(),"associate synthetic editorial cover");
+ assert.equal(ok(await anon.from("public_events_i18n").select("cover_image_url").eq("id",eventId).single(),"anonymous synthetic cover").cover_image_url,editorialCover);
+ await cmd("Page.reload");
+ await wait("Array.from(document.querySelectorAll('[data-event-detail] img')).some(image=>image.src==="+JSON.stringify(editorialCover)+" && image.complete && image.naturalWidth>0 && !!image.parentElement?.querySelector('[data-ai-cover-label=true]'))");
+ assert.ok(await ev("Array.from(document.querySelectorAll('[data-ai-cover-label=true]')).some(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'&&/AI\\s*(示意[圖图]|Illustration)/i.test(el.innerText)})"),"Visible AI disclosure for stored asset");
+ pass("real staging editorial Storage admin upload, denied anonymous/member/merchant upload, create-only hash and decoded browser AI label");
+
  await login("/member/account",member);await wait("!!document.querySelector('[data-testid=member-dashboard]')");
  await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
  await ev("(()=>{const s=document.querySelector('[data-testid=member-event-select]');s.value="+JSON.stringify(eventId)+";s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
  await wait("!document.querySelector('[data-testid=member-save]').disabled");
  await ev("document.querySelector('[data-testid=member-save]').click()");
  await wait("!!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
- await cmd("Page.reload");await wait("!!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
+  const beforeReload = await ev("performance.timeOrigin");
+  await cmd("Page.reload");
+  await wait("performance.timeOrigin!=="+JSON.stringify(beforeReload)+" && document.readyState==='complete' && !!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  assert.equal(ok(await member.c.from("user_saved_events").select("event_id").eq("event_id",eventId).single(),"saved event").event_id,eventId);
  const other=ok(await merchant.c.from("user_saved_events").select("event_id").eq("user_id",member.id),"other account read");assert.equal(other.length,0);
- await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
+  // Check and click atomically after the new document is ready; do not suppress a missing button.
+  await wait("(()=>{const button=document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button');if(!button||button.disabled)return false;button.click();return true;})()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
+ const removedBookmark=ok(await member.c.from("user_saved_events").select("event_id").eq("event_id",eventId),"removed event persistence");
+ assert.equal(removedBookmark.length,0,"removed bookmark must be absent in database");
  pass("member browser login, add, reload persistence, isolation, remove");
  // Community real browser member -> pending -> Admin browser moderation -> anonymous.
  await go("/community");
@@ -157,12 +270,46 @@ try{
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  await set("ad-status","live");await save("live");
  assert.equal(ok(await anon.from("promo_banners").select("id").eq("id",bannerId).single(),"paid active visible").id,bannerId);
- await go("/");await wait("document.body.innerText.includes("+JSON.stringify(tag)+")");
+ await go("/");await wait("!!document.querySelector('[data-commercial-discovery]') && !!document.querySelector('[data-commercial-placement=home_top]') && document.querySelector('[data-commercial-placement=home_top]').innerText.includes("+JSON.stringify(tag)+")");
+ assert.ok(await ev("!!document.querySelector('[data-commercial-discovery] form[action=\\\"/events\\\"] input[name=q]')"),"Commercial homepage requires search");
+ assert.ok(await ev("document.querySelector('[data-commercial-discovery] form').compareDocumentPosition(document.querySelector('[data-commercial-placement=home_top]')) & Node.DOCUMENT_POSITION_FOLLOWING"),"Search precedes commercial advertising");
+ assert.ok(await ev("!!document.querySelector('[data-commercial-placement=home_top] a[href="+JSON.stringify("/events/"+eventId)+"]')"),"Live sponsored link points to actual activity");
  pass("manual quote, payment confirmation, scheduling and live homepage sponsored placement");
  await go("/admin/advertising");await wait("!!document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"]')");await ev("document.querySelector('[data-ad-order="+JSON.stringify(order.id)+"] [data-testid=ad-manage]').click()");await wait("!!document.querySelector('[data-testid=ad-status]')");
  await set("ad-status","completed");await save("completed");
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  pass("completed ad removed from public display");
+
+ // Use the existing synthetic published event to exercise organizer lifecycle controls.
+ await go("/admin/events/"+eventId);
+ await cmd("Page.addScriptToEvaluateOnNewDocument",{source:"window.confirm = () => true"});
+ await cmd("Page.reload");
+ for (const [button, status, notice] of [
+   ["標記延期", "postponed", "活動已標記為延期。"],
+   ["標記取消", "cancelled", "活動已取消。"],
+   ["轉回草稿", "draft", "活動已轉回草稿。"],
+ ]) {
+   const buttonLookup = "Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === "+JSON.stringify(button)+")";
+   await wait("!!("+buttonLookup+")");
+   await ev("("+buttonLookup+").click()");
+   await wait("document.body.innerText.includes("+JSON.stringify(notice)+")");
+   const saved = ok(await seed.from("events").select("status").eq("id",eventId).single(),"persisted Admin lifecycle state");
+   assert.equal(saved.status,status);
+   const visible = ok(await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle(),"anonymous lifecycle visibility");
+   assert.equal(visible,null, "Non-published fixture must leave the public catalogue");
+   let notification;
+   for (let attempt = 0; attempt < 30; attempt++) {
+     notification = ok(await seed.from("platform_notifications").select("id").eq("kind","event_status_changed").eq("event_id",eventId).eq("status_snapshot",status).maybeSingle(),"lifecycle notification queue");
+     if (notification) break;
+     await sleep(200);
+   }
+   assert.ok(notification, "Expected a queued merchant notification for "+status);
+   pass("Admin browser "+status+", anonymous exclusion and merchant notification queue");
+ }
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/events/"+eventId);
+ await wait("(!document.querySelector('[data-event-detail]')) && (Boolean(document.querySelector('[data-event-unavailable]')) || /This event could not be found|找不到此活動|找不到此活动/.test(document.body.innerText))");
+ pass("anonymous detail suppresses a withdrawn event");
 
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
  const rc=client();sessions.push(rc);ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
@@ -181,6 +328,7 @@ try{
 
  if(storagePath)await clean("storage",()=>seed.storage.from("event-images").remove([storagePath]));
  if(eventId)await clean("event",()=>seed.from("events").delete().eq("id",eventId));
+ if(editorialTestPath){await clean("editorial test object",()=>seed.storage.from("event-images").remove([editorialTestPath]));const name=editorialTestPath.split("/").at(-1);const remaining=await seed.storage.from("event-images").list("editorial-ai/v1",{search:name,limit:10});if(remaining.error||remaining.data.some(x=>x.name===name))cleanupErrors.push("Editorial test object cleanup not verified");else pass("exact synthetic editorial object removed");}
  if(merchantId)await clean("merchant",()=>seed.from("merchants").delete().eq("id",merchantId));
  // Audit history is intentionally append-only, even to the service API. Never weaken it for tests.
  // Synthetic audit entries retain the QA tag and no real customer information.

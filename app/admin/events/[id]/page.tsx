@@ -525,6 +525,8 @@ function getStatusLabel(status?: string | null): string {
     return "審批中";
   }
   if (text === "approved") return "已批准・待發布";
+  if (text === "cancelled") return "已取消";
+  if (text === "postponed") return "已延期";
   if (["published", "live"].includes(text)) return "已發布";
   if (["rejected", "declined"].includes(text)) return "已拒絕";
   if (["archived", "hidden", "offline"].includes(text)) return "已封存";
@@ -539,6 +541,8 @@ function getStatusTone(status?: string | null): StatusTone {
     return "amber";
   }
   if (text === "approved") return "purple";
+  if (text === "cancelled") return "rose";
+  if (text === "postponed") return "amber";
   if (["published", "live"].includes(text)) return "green";
   if (["rejected", "declined"].includes(text)) return "rose";
   if (["archived", "hidden", "offline"].includes(text)) return "slate";
@@ -866,13 +870,20 @@ export default function AdminEventReviewPage() {
   }
 
   async function updateEventStatus(
-    nextStatus: "approved" | "published" | "rejected" | "archived" | "draft",
+    nextStatus: "approved" | "published" | "rejected" | "archived" | "draft" | "cancelled" | "postponed",
   ) {
     const client = supabase;
 
     if (!client || !event) {
       setErrorText("Supabase 尚未初始化或活動資料不存在。");
       return;
+    }
+
+    const currentStatus = safeText(event.status).toLowerCase();
+    if (nextStatus === "cancelled" || nextStatus === "postponed") {
+      if (currentStatus !== "published" && currentStatus !== "postponed") return;
+      const label = nextStatus === "cancelled" ? "取消" : "延期";
+      if (!window.confirm(`確認標記活動為已${label}？活動將退出公開列表及報名入口。`)) return;
     }
 
     if (nextStatus === "published" && !isCoverCandidate(event.cover_image_url)) {
@@ -918,11 +929,18 @@ export default function AdminEventReviewPage() {
       .from("events")
       .update(payload)
       .eq("id", event.id)
+      .eq("status", event.status || "draft")
       .select("*")
       .maybeSingle();
 
     if (error) {
       setErrorText(error.message || "更新審批狀態失敗。");
+      setSaving(false);
+      return;
+    }
+
+    if (!data) {
+      setErrorText("活動狀態已被其他人更新，請重新載入後再試。");
       setSaving(false);
       return;
     }
@@ -940,6 +958,8 @@ export default function AdminEventReviewPage() {
       setMessage("活動已拒絕，商戶需要修改後再提交。");
     }
     if (nextStatus === "archived") setMessage("活動已封存。");
+    if (nextStatus === "cancelled") setMessage("活動已取消。");
+    if (nextStatus === "postponed") setMessage("活動已標記為延期。");
     if (nextStatus === "draft") setMessage("活動已轉回草稿。");
 
     try {
@@ -1523,7 +1543,29 @@ export default function AdminEventReviewPage() {
                 </button>
               ) : null}
 
-              {["rejected", "archived"].includes(safeText(event.status).toLowerCase()) ? (
+              {safeText(event.status).toLowerCase() === "published" ? (
+                <button
+                  type="button"
+                  onClick={() => updateEventStatus("postponed")}
+                  disabled={saving}
+                  className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm font-black text-amber-900 disabled:opacity-50"
+                >
+                  標記延期
+                </button>
+              ) : null}
+
+              {["published", "postponed"].includes(safeText(event.status).toLowerCase()) ? (
+                <button
+                  type="button"
+                  onClick={() => updateEventStatus("cancelled")}
+                  disabled={saving}
+                  className="rounded-2xl border border-rose-300 bg-rose-50 px-5 py-4 text-sm font-black text-rose-700 disabled:opacity-50"
+                >
+                  標記取消
+                </button>
+              ) : null}
+
+              {["rejected", "archived", "cancelled", "postponed"].includes(safeText(event.status).toLowerCase()) ? (
                 <button
                   type="button"
                   onClick={() => updateEventStatus("draft")}

@@ -17,3 +17,11 @@ assert.ok(sql.includes("updated_at="));
 assert.ok(sql.includes("hidden_pending_confirmation"));
 assert.ok((await readFile("public/images/verified-event-placeholder.svg","utf8")).includes("Not an official event photo"));
 console.log("PASS: Public First route/method allowlist, 15 revision-pinned rows, generic cover");
+
+await import("./check-brand-app-icons.mjs");
+
+assert.equal(publicFirstRoute("/images/official-event-covers/canto-mas-on-the-beach-2026.webp","GET"),"allow");
+assert.equal(publicFirstRoute("/images/official-event-covers/canto-mas-on-the-beach-2026.webp","HEAD"),"allow");
+assert.equal(publicFirstRoute("/images/official-event-covers/unreviewed.webp","GET"),"page-hold");
+assert.equal(publicFirstRoute("/images/official-event-covers/canto-mas-on-the-beach-2026.webp","POST"),"api-hold");
+console.log("PASS exact official poster path only; merchant routes remain held");

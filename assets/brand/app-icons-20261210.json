@@ -1,0 +1,60 @@
+{
+  "source": "Logo - Family Fun.png",
+  "source_sha256": "a4c91401a92880d74aedf550b75dd47cf799221e04347ddd18e442976eed8bd5",
+  "assets": [
+    {
+      "name": "favicon-32.png",
+      "bytes": 1298,
+      "sha256": "0c6a81974debdc612bbf76fe4dd95f0a700bcf2a4bb1b6b9baa47ffb9be2f1ea",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "apple-touch-icon.png",
+      "bytes": 22216,
+      "sha256": "19730c9fd60464be1c58a5a9f53d6b7401b18992cc6b077396fe4a2a5116c8bb",
+      "size": [
+        180,
+        180
+      ]
+    },
+    {
+      "name": "family-fun-192.png",
+      "bytes": 25437,
+      "sha256": "42ed4865c843dbba6a84ffaa5210832a5d6c6590530231eeb58d1a5a6d0aefba",
+      "size": [
+        192,
+        192
+      ]
+    },
+    {
+      "name": "family-fun-512.png",
+      "bytes": 206314,
+      "sha256": "ab249acd0f45f27c7fa5ae0d89762baeb4fd30fc644eaa3509a3780bec34ba5b",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "family-fun-maskable-512.png",
+      "bytes": 76483,
+      "sha256": "d02137383870b8d7585642b677b1cf9ca92e9635692f69945c80e665809dbf76",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "favicon.ico",
+      "bytes": 7653,
+      "sha256": "9b236daaa03f8f9f3787bfdc059d72aad6e8646b9119b92e3a28b9d5d458bec5",
+      "size": [
+        48,
+        48
+      ]
+    }
+  ]
+}
