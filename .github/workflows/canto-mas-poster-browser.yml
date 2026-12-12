@@ -1,0 +1,41 @@
+name: CANTO-mas rendered poster QA
+on:
+  push:
+    branches: ['qa/canto-mas-public-20261212']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install pinned browser test dependency
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify actual rendered poster on desktop and mobile
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+                const page=await browser.newPage({viewport});
+                await page.goto('https://www.hkfamilyfun.com/events/ecdb8f39-f11c-43cb-9fd7-5765097d5ae3?qa=full-poster-v2',{waitUntil:'domcontentloaded'});
+                const img=page.locator('[data-event-detail] img[src*="canto-mas-on-the-beach-2026.webp"]').first();
+                await img.waitFor({state:'visible',timeout:60000});
+                await img.evaluate(i=>i.decode());
+                const data=await img.evaluate(i=>{const r=i.getBoundingClientRect(),s=getComputedStyle(i);let p=i.parentElement,clipped=false;while(p){const c=getComputedStyle(p),b=p.getBoundingClientRect();if(/hidden|clip/.test(c.overflowY)&&(r.top<b.top-2||r.bottom>b.bottom+2))clipped=true;if(/hidden|clip/.test(c.overflowX)&&(r.left<b.left-2||r.right>b.right+2))clipped=true;p=p.parentElement;}return {naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,width:r.width,height:r.height,fit:s.objectFit,transform:s.transform,clipped};});
+                console.log(viewport,data);
+                assert(data.naturalHeight>data.naturalWidth,'Original must be portrait');
+                assert(Math.abs(data.width/data.height-data.naturalWidth/data.naturalHeight)<0.015,'Rendered poster ratio differs from original');
+                assert.equal(data.fit,'contain');assert.equal(data.transform,'none');assert.equal(data.clipped,false);
+                await page.locator('a[href="https://www.hk-good-times.com/tickets"]').first().waitFor({state:'visible'});
+                await page.locator('a[href*="canto-mas-on-the-beach-2026.webp"]').first().waitFor({state:'visible'});
+                await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
