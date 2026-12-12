@@ -13,6 +13,7 @@ export default function ResilientEventImage({
   loading = "lazy",
   fetchPriority,
   compactFallback = false,
+  fullImage = false,
 }: {
   src?: string | null;
   alt: string;
@@ -21,6 +22,7 @@ export default function ResilientEventImage({
   loading?: "eager" | "lazy";
   fetchPriority?: "high" | "low" | "auto";
   compactFallback?: boolean;
+  fullImage?: boolean;
 }) {
   const normalizedSrc = String(src || "").trim();
   const publicCover = usePublicCoverContext();
@@ -47,7 +49,7 @@ export default function ResilientEventImage({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className={fullImage ? "relative w-full" : "relative h-full w-full overflow-hidden"} style={fullImage ? { height: "auto", overflow: "visible" } : undefined}>
       <img
         key={normalizedSrc}
         src={normalizedSrc}
@@ -59,7 +61,7 @@ export default function ResilientEventImage({
           "relative z-10 block",
           className || "",
         ].join(" ")}
-        style={style}
+        style={fullImage ? { width: '100%', height: 'auto', maxHeight: 'none', objectFit: 'contain', transform: 'none', display: 'block' } : style}
         onError={() => {setFailedSrc(normalizedSrc);if(verifiedCover)publicCover?.fail();}}
       />
       {aiIllustration && <span data-ai-cover-label="true" className="pointer-events-none absolute bottom-1.5 right-2 z-30 m-0 border-0 bg-transparent p-0 text-right text-[10px] font-normal leading-tight tracking-normal text-white [text-shadow:0_1px_2px_#000,0_0_3px_#000]" title={aiDisclosure} aria-label={aiDisclosure}>{aiLabel}</span>}
