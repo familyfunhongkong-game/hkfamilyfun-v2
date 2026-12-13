@@ -36,7 +36,10 @@ const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidat
 assert.equal(candidates.length,10);
 // Verify this owned cover before the held event enters the anonymous catalogue.
 const centralChristmasCover = "/images/ai-event-covers/central-christmas-town.webp";
-const paths=[...new Set([centralChristmasCover,...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+// Check the exact owned official cover on the candidate deployment, not the live host.
+const officialCover = "/images/official-event-covers/canto-mas-on-the-beach-2026.webp";
+const officialCoverUrl = "https://www.hkfamilyfun.com" + officialCover;
+const paths=[...new Set([centralChristmasCover,...libraryByPath.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url === officialCoverUrl ? officialCover : e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -44,7 +47,7 @@ for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_reject
 }
 const thumbs=[];
 for(const path of paths){
- assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
+ assert.ok(path.startsWith("/images/ai-event-covers/") || path === officialCover,"Expected owned cover "+path);
  const r=await fetch(base+path);assert.equal(r.status,200,path);
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
@@ -59,6 +62,10 @@ for(const path of paths){
    assert.equal(m.width,library.width,path);
    assert.equal(m.height,library.height,path);
    assert.deepEqual(buf,await readFile("public"+path),path);
+  } else if (path === officialCover) {
+   assert.deepEqual(buf, await readFile("public" + path), path + " official asset bytes");
+   assert.equal(m.format, "webp", path);
+   assert.ok(m.width >= 480 && m.height >= 250, path + " minimum resolution");
  } else if (path === centralChristmasCover) {
    assert.deepEqual(buf, await readFile("public" + path), path);
    assert.equal(m.format, "webp", path);
