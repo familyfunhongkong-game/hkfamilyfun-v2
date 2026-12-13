@@ -1,4 +1,5 @@
 "use client";
+import AdminSeriesManager from "@/components/admin/AdminSeriesManager";
 import OrganizerLinks from "@/components/events/OrganizerLinks";
 import EventRichText from "@/components/events/EventRichText";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
@@ -1238,6 +1239,7 @@ export default function AdminEventReviewPage() {
           </SectionCard>
 
           <SectionCard title="地點、CTA 及來源資料" icon="📍">
+            <AdminSeriesManager key={event.id} eventId={event.id}/>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               <InfoPill label="場地" value={venue} />
               <InfoPill label="地區" value={district || "地區待定"} />
