@@ -81,3 +81,27 @@ assert.match(row, /event.district/, "Display location directly on today's list")
 assert.match(row, /href=\{`\/events\/\$\{event.id\}`\}/, "Whole row must navigate to detail");
 assert.doesNotMatch(row, /shortDescription|addToCalendar|toggleFavorite|event\.organizer/, "Today rows should not carry full event card details");
 console.log("[today-timeline] PASS: HK-time ascending, ties, missing times last, recurrence, mobile compact row, fee and venue");
+
+// Calendar range and next-occurrence logic must agree, including sparse schedules.
+const recurrenceSource = readFileSync("lib/events/recurrence.ts", "utf8");
+const recurrenceRuntime = { exports: {} };
+runInNewContext(ts.transpileModule(recurrenceSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText, { module: recurrenceRuntime, exports: recurrenceRuntime.exports }, { timeout: 3000 });
+const { eventOccursOn, eventOccursInRange, nextEventOccurrence } = recurrenceRuntime.exports;
+const sparse = {
+  startDate: "2026-01-01", endDate: "2027-12-31", recurrenceType: "weekly",
+  recurrenceWeekdays: [], recurrenceIncludeDates: ["2027-12-25"],
+  recurrenceExcludeDates: [],
+};
+assert.equal(eventOccursInRange(sparse, "2026-01-01", "2027-12-31"), true, "Explicit session beyond 370 days must be discoverable");
+assert.equal(nextEventOccurrence(sparse, "2026-01-01"), "2027-12-25");
+assert.equal(eventOccursInRange(sparse, "2026-01-01", "2027-12-24"), false);
+const closed = {...sparse, recurrenceExcludeDates:["2027-12-25"]};
+assert.equal(eventOccursOn(closed, "2027-12-25"), false);
+assert.equal(eventOccursInRange(closed, "2026-01-01", "2027-12-31"), false);
+const exhibition = {startDate:"2026-12-01",endDate:"2026-12-31",recurrenceType:"none",recurrenceExcludeDates:["2026-12-25","2026-12-26"]};
+assert.equal(eventOccursInRange(exhibition,"2026-12-25","2026-12-26"),false);
+assert.equal(eventOccursInRange(exhibition,"2026-12-25","2026-12-27"),true);
+assert.equal(nextEventOccurrence(exhibition,"2026-12-25"),"2026-12-27");
+console.log("[recurrence] PASS: sparse sessions, closure priority and range/next-occurrence parity");
