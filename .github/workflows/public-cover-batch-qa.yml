@@ -1,0 +1,18 @@
+name: Public cover batch QA
+on:
+  push:
+    branches: ['qa/canto-mas-public-20261212']
+    paths: ['.github/workflows/public-cover-batch-qa.yml']
+permissions:
+  contents: read
+jobs:
+  cover:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify workshop cover from canonical host
+        run: |
+          set -euo pipefail
+          curl --fail --location --max-time 30 --retry 2 'https://www.hkfamilyfun.com/images/ai-event-covers/lcsd-bubble-workshop.webp' -o /tmp/cover.webp
+          file /tmp/cover.webp
+          test "$(git hash-object /tmp/cover.webp)" = '22abe1fc163c4a1d29a9d761e009d31bdf8ad1a2'
+          echo 'PASS canonical cover matches reviewed repository asset'
