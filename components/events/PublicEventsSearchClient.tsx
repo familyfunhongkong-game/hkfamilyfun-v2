@@ -724,6 +724,7 @@ function EventCard({
     ),
   });
   const district = safeText(event.district || event.area);
+  const seriesDistricts = [...new Set(sessions.map(row => safeText(row.district || row.area)).filter(Boolean))];
   const mtr = safeText(event.mtr_station);
   const price = formatPrice(event, locale);
   const category = getCategoryLabel(event, locale);
@@ -869,7 +870,7 @@ function EventCard({
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
           {district ? (
             <span className="rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
-              📍 {sessions.length>1?uiText(locale,`${sessions.length} 個場次`,`${sessions.length} 个场次`,`${sessions.length} sessions`):district}
+              📍 {sessions.length>1?uiText(locale,`${seriesDistricts.length} 區 · ${sessions.length} 場次`,`${seriesDistricts.length} 区 · ${sessions.length} 场次`,`${seriesDistricts.length} districts · ${sessions.length} sessions`):district}
             </span>
           ) : null}
 
@@ -948,6 +949,7 @@ function EventCard({
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
             <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">
               {sessions.length>1?[...new Set(sessions.map(row=>localizedText(locale,{tc:row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en,fallback:row.district||""})))].join(" · "):venue}{sessions.length===1&&district && venue !== district ? ` · ${district}` : ""}
+              {sessions.length>1&&seriesDistricts.length>0?<span data-series-districts className="mt-1 block text-xs font-semibold text-violet-700">{seriesDistricts.join(" · ")}</span>:null}
             </p>
           </div>
           <div className="min-w-0 border-t border-slate-200/80 pt-2">
