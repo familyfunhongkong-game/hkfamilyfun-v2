@@ -27,6 +27,20 @@ export default function PublicCoverGate({src,locale,children,detail=false}:{src?
     void verifyCoverImage(src).then(ok=>{if(active)setResult({src,ok});});
     return ()=>{active=false;};
   },[src]);
+  // An approved event's text and organizer link must remain readable even when
+  // the visitor's browser cannot decode its reviewed cover. Keep list cards
+  // subject to the existing image gate; never relax publication or RLS checks.
+  if (detail && isCoverCandidate(src)) {
+    const failed = result?.src === src && !result.ok;
+    return (
+      <CoverContext.Provider value={{src,locale,fail:()=>setResult({src,ok:false})}}>
+        <div className="relative h-full min-w-0">
+          {failed && <p role="status" className="mx-auto max-w-7xl px-4 py-3 text-sm text-slate-600">{locale==="en"?"The event image could not be loaded. Event details and the official organizer link remain available below.":locale==="zh-Hans"?"活动图片暂时未能载入，仍可查看下方活动详情及主办单位链接。":"活動圖片暫時未能載入，仍可查看下方活動詳情及主辦單位連結。"}</p>}
+          {children}
+        </div>
+      </CoverContext.Provider>
+    );
+  }
   if(!isCoverCandidate(src)||result?.src!==src||!result.ok){
     const failed=!isCoverCandidate(src)||(result?.src===src&&!result.ok);
     if(!detail)return failed ? null : <div role="status" aria-label={locale==="en"?"Loading event image":locale==="zh-Hans"?"正在载入活动图片":"正在載入活動圖片"} className="min-w-0 overflow-hidden rounded-[var(--hkff-card-radius)] border border-slate-200 bg-white"><div className="aspect-[16/10] bg-slate-100 motion-safe:animate-pulse"/><div className="space-y-2 p-3"><div className="h-3 w-1/3 rounded bg-slate-100"/><div className="h-4 w-4/5 rounded bg-slate-100"/><div className="h-3 w-1/2 rounded bg-slate-100"/></div></div>;
