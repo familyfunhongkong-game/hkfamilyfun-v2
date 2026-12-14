@@ -1424,7 +1424,25 @@ export default function PublicEventDetailPage() {
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
           {seriesSessions.length>1&&<SectionCard title={uiText(locale,"所有場地及場次","所有场地及场次","All venues and sessions")} icon="📅">
-            <div id="event-sessions" className="scroll-mt-24 space-y-3" data-series-sessions>{seriesSessions.map(row=><div key={row.id} className="rounded-xl border border-slate-200 p-4"><p className="font-bold">{localizedText(locale,{tc:row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en})}</p><p className="mt-1 text-sm">{formatDateRange(row,locale)} · {formatTimeRange(row,locale)}</p><p className="mt-1 text-sm text-slate-600">{localizedText(locale,{tc:row.address,sc:row.address_sc,en:row.address_en})}</p><Link href={"/events/"+row.id} className="mt-2 inline-block text-sm font-bold text-purple-700">{uiText(locale,"查看此場次及交通","查看此场次及交通","Session details and directions")}</Link></div>)}</div>
+            <div id="event-sessions" className="scroll-mt-24 space-y-3" data-series-sessions>
+              {seriesSessions.map(row=>{
+                const sessionUrl=getPrimaryActionUrl(row);
+                return <div key={row.id} className="rounded-xl border border-slate-200 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold">{localizedText(locale,{tc:row.venue_name_tc||row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en,fallback:row.district||""})}</p>
+                    {row.district&&<span className="rounded-full bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-800">{row.district}</span>}
+                  </div>
+                  <p className="mt-1 text-sm">{formatDateRange(row,locale)} · {formatTimeRange(row,locale)}</p>
+                  <p className="mt-1 text-sm text-slate-600">{localizedText(locale,{tc:row.address_tc||row.address,sc:row.address_sc,en:row.address_en})}</p>
+                  <p className="mt-2 text-sm font-bold text-slate-900">{formatPrice(row,locale)}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link href={"/events/"+row.id} className="inline-flex min-h-11 items-center rounded-lg border border-violet-200 px-3 text-sm font-bold text-purple-700">{uiText(locale,"查看此場次及交通","查看此场次及交通","Session details and directions")}</Link>
+                    {row.is_full!==true&&sessionUrl&&<a href={sessionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-violet-700 px-3 text-sm font-bold text-white">{getPrimaryActionLabel(row,locale)}</a>}
+                    {row.is_full===true&&<span className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500">{uiText(locale,"報名已滿","报名已满","Registration full")}</span>}
+                  </div>
+                </div>;
+              })}
+            </div>
           </SectionCard>}
           <SectionCard title={m.details} icon="✨">
             <EventRichText value={description} />
