@@ -105,3 +105,9 @@ assert.equal(shared({price_display_mode:"range",min_price:80,max_price:20},"en")
 assert.equal(shared({price_display_mode:"from",min_price:80},"en"),"From HK$80");
 assert.equal(shared({price_display_mode:"early_bird",offer_price:80,original_price:100},"en"),"Early bird HK$80 (regular HK$100)");
 console.log("PASS explicit shared price modes");
+
+const searchRoute=readFileSync("app/api/public/events/search/route.ts","utf8");
+assert.match(searchRoute,/classifyPublicPrice\(e\)/);
+assert.match(searchRoute,/\(e\.end_date \|\| e\.start_date\)<today/);
+assert.match(searchRoute,/priceClass!=="paid"&&priceClass!=="mixed"/);
+console.log("PASS search API matches public price classification and excludes expired single-day events");
