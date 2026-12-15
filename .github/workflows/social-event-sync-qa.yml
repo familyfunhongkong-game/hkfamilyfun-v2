@@ -1,0 +1,31 @@
+name: Social event sync release QA
+on:
+  push:
+    branches: ['feat/social-post-to-event-intake-20261215']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: social-event-sync-qa
+  cancel-in-progress: true
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run type-check
+      - run: npm run check:release
+      - name: Production-like build (with non-secret publishable key)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://uiyrbqqvgnfhfdhedmav.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_w2KLFSsWv5uKFEmUC4ABLA_DvHEAhdX' }}
+          NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "true"
+          MAINTENANCE_MODE: "true"
+        run: npm run build
