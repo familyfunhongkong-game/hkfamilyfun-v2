@@ -25,6 +25,24 @@ export default function AdminLayout({
   const [accessState, setAccessState] =
     useState<AccessState>("checking");
   const [currentEmail, setCurrentEmail] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function lockAdmin() {
+    if (!supabase || signingOut) return;
+    setSigningOut(true);
+    try {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      setAccessState("signed_out");
+      setCurrentEmail("");
+      window.location.replace("/admin/login");
+    } catch (error) {
+      console.error("Admin sign-out failed", error);
+      setAccessState("error");
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     if (isPublicAdminAuthRoute) {
@@ -92,8 +110,23 @@ export default function AdminLayout({
     };
   }, [isPublicAdminAuthRoute]);
 
-  if (isPublicAdminAuthRoute || accessState === "allowed") {
-    return <>{children}</>;
+  if (isPublicAdminAuthRoute) return <>{children}</>;
+
+  if (accessState === "allowed") {
+    return (
+      <>
+        <div className="border-b border-purple-200 bg-purple-50 px-4 py-2 text-sm text-purple-950">
+          <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
+            <span className="font-semibold">已驗證管理員：{currentEmail || "已登入"}</span>
+            <button type="button" onClick={() => void lockAdmin()} disabled={signingOut}
+              className="rounded-lg border border-purple-300 bg-white px-4 py-2 font-bold text-purple-800 hover:bg-purple-100 disabled:opacity-50">
+              {signingOut ? "正在登出…" : "登出／鎖定後台"}
+            </button>
+          </div>
+        </div>
+        {children}
+      </>
+    );
   }
 
   return (
