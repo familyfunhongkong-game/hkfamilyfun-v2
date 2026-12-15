@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { isCoverCandidate } from "@/lib/events/cover-gate";
 
 type EventRow = {
   id: string;
@@ -19,7 +20,6 @@ type EventRow = {
 };
 
 const EXPECTED_CARDS = 100;
-const PLACEHOLDER = "/images/verified-event-placeholder.svg";
 const normalize = (value: string | null) =>
   (value || "").normalize("NFKC").toLowerCase().replace(/[\\s　]+/g, "").trim();
 
@@ -31,17 +31,8 @@ function hongKongToday() {
   return `${value("year")}-${value("month")}-${value("day")}`;
 }
 
-function isSuitableCover(value: string | null) {
-  const url = (value || "").trim();
-  if (!url || url === PLACEHOLDER || /placeholder|fallback|generic|fa-eye\.svg/i.test(url)) return false;
-  if (url.startsWith("/") && !url.startsWith("//")) return true;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+// Keep Admin launch counts aligned with the public cover publication gate.
+const isSuitableCover = (value: string | null) => isCoverCandidate(value);
 
 export default function AdminLaunchReadinessPage() {
   const [rows, setRows] = useState<EventRow[]>([]);
