@@ -68,17 +68,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, already_exists: true, match_type: "social_url", matches: bySource.data });
   }
 
-  // Search across dates too: the same programme may run in several
-  // districts on different days and should remain one public event card.
-  const byTitle = await admin.client.from("events")
-    .select("id,title_tc,start_date,status,organizer_name,district")
-    .ilike("title_tc", title).limit(50);
-  if (byTitle.error) return NextResponse.json({ error: byTitle.error.message }, { status: 500 });
-  const matches = (byTitle.data || []).filter((event) =>
-    normalizeProgrammeIdentity(event.title_tc || "") === normalizeProgrammeIdentity(title) &&
-    (!organizer || !event.organizer_name || normalizeProgrammeIdentity(event.organizer_name) === normalizeProgrammeIdentity(organizer)) &&
-    (event.start_date === start || Boolean(organizer))
-  );
+  // Perform a bounded scan of active programme candidates. An exact ILIKE
+  // prefilter misses spacing/Unicode variants, and LIMIT 50 can hide a valid
+  // match behind many dated sessions. Current catalogue size is small, but
+  // fail closed if the safety cap is reached rather than creating duplicates.
+  const candidateRows: Array<{
+    id: string;
+    title_tc: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    status: string | null;
+    organizer_name: string | null;
+    district: string | null;
+  }> = [];
+  const activeStatuses = ["draft", "submitted", "approved", "published", "postponed"];
+  const today = hkToday();
+  const maxCandidates = 5000;
+  for (let from = 0; from < maxCandidates; from += 500) {
+    const response = await admin.client.from("events")
+      .select("id,title_tc,start_date,end_date,status,organizer_name,district")
+      .in("status", activeStatuses)
+      .order("id").range(from, from + 499);
+    if (response.error || !response.data) {
+      return NextResponse.json({ error: "未能核對現有活動，請勿重覆匯入。" }, { status: 503 });
+    }
+    candidateRows.push(...response.data);
+    if (response.data.length < 500) break;
+    if (from + 500 >= maxCandidates) {
+      return NextResponse.json({ error: "活動資料超出安全核對上限，請先使用 Admin 搜尋。" }, { status: 503 });
+    }
+  }
+  const matches = candidateRows.filter((event) => {
+    if ((event.end_date || event.start_date || "") < today) return false;
+    if (normalizeProgrammeIdentity(event.title_tc) !== normalizeProgrammeIdentity(title)) return false;
+    const sameOrganizer = Boolean(organizer && event.organizer_name &&
+      normalizeProgrammeIdentity(event.organizer_name) === normalizeProgrammeIdentity(organizer));
+    const sameDate = event.start_date === start;
+    // A different known organizer is NOT the same programme, even on one day.
+    if (organizer && event.organizer_name) return sameOrganizer;
+    return sameDate;
+  });
   if (matches.length) {
     return NextResponse.json({ ok: true, already_exists: true, match_type: "programme_name_organizer_or_date", matches });
   }
