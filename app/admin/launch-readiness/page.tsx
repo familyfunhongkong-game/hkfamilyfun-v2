@@ -15,12 +15,24 @@ type EventRow = {
   district: string | null;
   venue_name: string | null;
   cover_image_url: string | null;
+  source_url: string | null;
+  official_url: string | null;
+  registration_url: string | null;
+  booking_url: string | null;
   status: string | null;
   hidden_pending_confirmation: boolean | null;
   is_full: boolean | null;
 };
 
 const EXPECTED_CARDS = 100;
+function verifiedSourceLink(row: EventRow): string | null {
+  const raw = [row.official_url, row.source_url, row.booking_url, row.registration_url].find(Boolean);
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
 function hongKongToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit",
@@ -46,8 +58,8 @@ export default function AdminLaunchReadinessPage() {
     // Read only. The Admin layout checks is_platform_admin; row-level policies
     // still apply to the authenticated Supabase client.
     const response = await supabase.from("events")
-      .select("id,title_tc,organizer_name,start_date,end_date,district,venue_name,cover_image_url,status,hidden_pending_confirmation,is_full")
-      .eq("status", "published").order("start_date", { ascending: false }).limit(1000);
+      .select("id,title_tc,organizer_name,start_date,end_date,district,venue_name,cover_image_url,source_url,official_url,registration_url,booking_url,status,hidden_pending_confirmation,is_full")
+      .eq("status", "published").order("start_date", { ascending: true }).limit(1000);
     if (response.error) {
       setError("讀取活動失敗：" + response.error.message);
     } else {
@@ -168,10 +180,18 @@ export default function AdminLaunchReadinessPage() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {group.map((row) => (
-                    <Link key={row.id} href={"/admin/events/" + row.id}
-                      className="rounded-full border border-purple-200 px-3 py-2 text-xs font-bold text-purple-800 hover:bg-purple-50">
-                      編輯 {row.start_date || "活動"}
-                    </Link>
+                    <div key={row.id} className="flex items-center gap-2">
+                      {verifiedSourceLink(row) && (
+                        <a href={verifiedSourceLink(row)!} target="_blank" rel="noopener noreferrer"
+                          className="rounded-full border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800 hover:bg-sky-50">
+                          核對來源
+                        </a>
+                      )}
+                      <Link href={"/admin/events/" + row.id + "/edit"}
+                        className="rounded-full border border-purple-200 px-3 py-2 text-xs font-bold text-purple-800 hover:bg-purple-50">
+                        編輯 {row.start_date || "活動"}
+                      </Link>
+                    </div>
                   ))}
                 </div>
               </div>
