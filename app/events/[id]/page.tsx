@@ -1,5 +1,6 @@
 ﻿"use client";
 import { loadSeriesMembership } from "@/lib/events/series-membership";
+import { preferTraditionalChineseOfficialUrl } from "@/lib/events/prefer-tc-official-url";
 import { seriesIds } from "@/lib/events/verified-series";
 import OrganizerLinks from "@/components/events/OrganizerLinks";
 import EventRichText from "@/components/events/EventRichText";
@@ -1314,7 +1315,7 @@ export default function PublicEventDetailPage() {
 
               {actionUrl ? (
                 <a
-                  href={actionUrl}
+                  href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-700 px-5 py-4 text-sm font-black text-white shadow-sm transition hover:bg-purple-800"
@@ -1394,7 +1395,7 @@ export default function PublicEventDetailPage() {
 
               {officialUrl && officialUrl !== actionUrl ? (
                 <a
-                  href={officialUrl}
+                  href={preferTraditionalChineseOfficialUrl(officialUrl,locale) || officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-slate-500 transition hover:text-purple-700"
@@ -1437,7 +1438,7 @@ export default function PublicEventDetailPage() {
                   <p className="mt-2 text-sm font-bold text-slate-900">{formatPrice(row,locale)}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link href={"/events/"+row.id} className="inline-flex min-h-11 items-center rounded-lg border border-violet-200 px-3 text-sm font-bold text-purple-700">{uiText(locale,"查看此場次及交通","查看此场次及交通","Session details and directions")}</Link>
-                    {row.is_full!==true&&sessionUrl&&<a href={sessionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-violet-700 px-3 text-sm font-bold text-white">{getPrimaryActionLabel(row,locale)}</a>}
+                    {row.is_full!==true&&sessionUrl&&<a href={preferTraditionalChineseOfficialUrl(sessionUrl,locale) || sessionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-violet-700 px-3 text-sm font-bold text-white">{getPrimaryActionLabel(row,locale)}</a>}
                     {row.is_full===true&&<span className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500">{uiText(locale,"報名已滿","报名已满","Registration full")}</span>}
                   </div>
                 </div>;
@@ -1641,7 +1642,7 @@ export default function PublicEventDetailPage() {
 
             {actionUrl ? (
               <a
-                href={actionUrl}
+                href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-700 px-5 py-4 text-sm font-black text-white transition hover:bg-purple-800"
@@ -1716,7 +1717,7 @@ export default function PublicEventDetailPage() {
 
           {actionUrl ? (
             <a
-              href={actionUrl}
+              href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-purple-700 px-4 py-3.5 text-sm font-black text-white shadow-sm"
