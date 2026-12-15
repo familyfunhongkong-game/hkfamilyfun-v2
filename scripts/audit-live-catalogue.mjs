@@ -69,7 +69,7 @@ const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
-  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name), normalize(event.venue_name)])
+  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)])
 )).size;
 const eligibleIds = new Set(eligible.map(({ id }) => id));
 const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
@@ -81,6 +81,9 @@ console.log(JSON.stringify({
   publicRows: catalogue.total,
   structurallyEligibleRows: eligible.length,
   programmeEstimate,
+  // An identical programme under the same organizer must count once, even
+  // when available at multiple venues, districts or on separate dates.
+  uniqueProgrammeRule: "normalized title_tc + organizer_name (venue-independent)",
   threshold,
   failed,
   scope: "HTTP and structural precheck. Programme deduplication, source facts, availability and actual browser rendering require editorial and browser evidence.",
