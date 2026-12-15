@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
+import { normalizeProgrammeIdentity } from "@/lib/events/normalize-programme-identity";
 
 export const runtime = "nodejs";
 
@@ -73,10 +74,9 @@ export async function POST(request: NextRequest) {
     .select("id,title_tc,start_date,status,organizer_name,district")
     .ilike("title_tc", title).limit(50);
   if (byTitle.error) return NextResponse.json({ error: byTitle.error.message }, { status: 500 });
-  const normalized = (value: string) => value.normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g, " ").trim();
   const matches = (byTitle.data || []).filter((event) =>
-    normalized(event.title_tc || "") === normalized(title) &&
-    (!organizer || !event.organizer_name || normalized(event.organizer_name) === normalized(organizer)) &&
+    normalizeProgrammeIdentity(event.title_tc || "") === normalizeProgrammeIdentity(title) &&
+    (!organizer || !event.organizer_name || normalizeProgrammeIdentity(event.organizer_name) === normalizeProgrammeIdentity(organizer)) &&
     (event.start_date === start || Boolean(organizer))
   );
   if (matches.length) {
