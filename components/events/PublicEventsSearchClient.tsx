@@ -1,6 +1,7 @@
 "use client";
 
 import { groupMatched } from "@/lib/events/verified-series";
+import { preferTraditionalChineseOfficialUrl } from "@/lib/events/prefer-tc-official-url";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import type { CSSProperties, MouseEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -989,7 +990,7 @@ function EventCard({
 
               {sessions.length>1 ? <Link href={`/events/${event.id}#event-sessions`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white">{uiText(locale,"選擇場次","选择场次","Choose session")}</Link> : actionUrl ? (
                 <a
-                  href={actionUrl}
+                  href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
                   target="_blank"
                   rel="noreferrer"
                   className={[
@@ -1022,7 +1023,7 @@ function EventCard({
 
               {officialUrl ? (
                 <a
-                  href={officialUrl}
+                  href={preferTraditionalChineseOfficialUrl(officialUrl,locale) || officialUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-9 items-center justify-center rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600 hover:bg-purple-50"
