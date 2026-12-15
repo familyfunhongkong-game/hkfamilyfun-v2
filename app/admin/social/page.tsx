@@ -206,6 +206,9 @@ export default function AdminSocialPage() {
           <h1 className="mt-2 text-3xl font-black text-slate-950">
             FB / IG / Threads 草稿
           </h1>
+          <Link href="/admin/social-sync" className="mt-4 inline-block rounded-full bg-purple-700 px-5 py-3 text-sm font-black text-white">
+            已發佈社交帖文 → 同步官網活動
+          </Link>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
             重用已核實嘅 Event / News 資料生成文案。AI 只負責改寫及排版，日期、價錢、地點等事實以 Supabase 為準；任何草稿都唔會自動出 Post。
           </p>
