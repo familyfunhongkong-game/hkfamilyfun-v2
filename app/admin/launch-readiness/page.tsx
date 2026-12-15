@@ -25,7 +25,7 @@ type EventRow = {
 };
 
 const EXPECTED_CARDS = 100;
-function verifiedSourceLink(row: EventRow): string | null {
+function safeSourceLink(row: EventRow): string | null {
   const raw = [row.official_url, row.source_url, row.booking_url, row.registration_url].find(Boolean);
   if (!raw) return null;
   try {
@@ -181,8 +181,8 @@ export default function AdminLaunchReadinessPage() {
                 <div className="flex flex-wrap gap-2">
                   {group.map((row) => (
                     <div key={row.id} className="flex items-center gap-2">
-                      {verifiedSourceLink(row) && (
-                        <a href={verifiedSourceLink(row)!} target="_blank" rel="noopener noreferrer"
+                      {safeSourceLink(row) && (
+                        <a href={safeSourceLink(row)!} target="_blank" rel="noopener noreferrer"
                           className="rounded-full border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800 hover:bg-sky-50">
                           核對來源
                         </a>
