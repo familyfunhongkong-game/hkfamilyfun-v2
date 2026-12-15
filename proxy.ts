@@ -29,6 +29,11 @@ export function proxy(request: NextRequest) {
   const withRobotsHeaders = (response: NextResponse) => {
     if (isVercelAlias || isPrivatePortal || isReviewLink) {
       response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      if (isPrivatePortal || isReviewLink) {
+        response.headers.set("Cache-Control", "private, no-store, max-age=0");
+        response.headers.set("X-Frame-Options", "DENY");
+        response.headers.set("Referrer-Policy", "no-referrer");
+      }
       if (isReviewLink) response.headers.set("Referrer-Policy", "no-referrer");
     }
     return response;
