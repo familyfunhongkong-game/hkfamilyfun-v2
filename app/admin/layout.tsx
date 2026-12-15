@@ -31,6 +31,8 @@ export default function AdminLayout({
     if (!supabase) return;
     setSigningOut(true);
     try {
+      const locked = await fetch("/api/admin/session", { method: "DELETE", cache: "no-store" });
+      if (!locked.ok) throw new Error("Unable to clear server-side Admin access");
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
       setCurrentEmail("");
@@ -89,7 +91,25 @@ export default function AdminLayout({
         return;
       }
 
-      setAccessState(isAdmin === true ? "allowed" : "forbidden");
+      if (isAdmin !== true) {
+        setAccessState("forbidden");
+        return;
+      }
+      // Keep the short-lived, HttpOnly server page gate synchronized
+      // with Supabase token refresh without putting tokens in page URLs.
+      const { data: sessionData } = await client.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        setAccessState("signed_out");
+        return;
+      }
+      const response = await fetch("/api/admin/session", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken },
+        cache: "no-store",
+      });
+      if (ignore) return;
+      setAccessState(response.ok ? "allowed" : "error");
     }
 
     void verifyAdmin();
