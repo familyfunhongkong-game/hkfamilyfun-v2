@@ -15,6 +15,7 @@ type EventRow = {
   cover_image_url: string | null;
   status: string | null;
   hidden_pending_confirmation: boolean | null;
+  is_full: boolean | null;
 };
 
 const EXPECTED_CARDS = 100;
@@ -56,7 +57,7 @@ export default function AdminLaunchReadinessPage() {
     // Read only. The Admin layout checks is_platform_admin; row-level policies
     // still apply to the authenticated Supabase client.
     const response = await supabase.from("events")
-      .select("id,title_tc,organizer_name,start_date,end_date,district,venue_name,cover_image_url,status,hidden_pending_confirmation")
+      .select("id,title_tc,organizer_name,start_date,end_date,district,venue_name,cover_image_url,status,hidden_pending_confirmation,is_full")
       .eq("status", "published").order("start_date", { ascending: false }).limit(1000);
     if (response.error) {
       setError("讀取活動失敗：" + response.error.message);
@@ -77,8 +78,10 @@ export default function AdminLaunchReadinessPage() {
     const current = rows.filter((row) =>
       (row.end_date || row.start_date || "") >= today && !row.hidden_pending_confirmation
     );
+    // Full events are excluded from the 100 usable programme threshold.
+    const openEvents = current.filter((row) => row.is_full !== true);
     const byProgramme = new Map<string, EventRow[]>();
-    for (const row of current) {
+    for (const row of openEvents) {
       const key = JSON.stringify([normalize(row.title_tc), normalize(row.organizer_name)]);
       byProgramme.set(key, [...(byProgramme.get(key) || []), row]);
     }
@@ -86,7 +89,8 @@ export default function AdminLaunchReadinessPage() {
     const withoutCover = [...byProgramme.values()].filter((group) => group.every((row) => !isSuitableCover(row.cover_image_url)));
     const duplicateGroups = [...byProgramme.values()].filter((group) => group.length > 1);
     return {
-      today, current, groups: byProgramme.size, withCover, withoutCover, duplicateGroups,
+      today, current, fullEvents: current.length - openEvents.length,
+      groups: byProgramme.size, withCover, withoutCover, duplicateGroups,
       eligibleEstimate: withCover.length,
       gap: Math.max(0, EXPECTED_CARDS - withCover.length),
       totalPublished: rows.length,
@@ -125,7 +129,7 @@ export default function AdminLaunchReadinessPage() {
           {[
             { label: "Published 總紀錄", value: data.totalPublished, note: "包含已完結／隱藏" },
             { label: "未過期、非隱藏紀錄", value: data.current.length, note: "同活動不同場次可能重覆" },
-            { label: "非佔位圖活動系列", value: data.eligibleEstimate, note: "僅結構預檢，未代表人工驗收" },
+            { label: "未滿額且非佔位圖活動系列", value: data.eligibleEstimate, note: "僅結構預檢，未代表人工驗收" },
             { label: "距離100張尚欠", value: data.gap, note: "需獨立系列及合格封面" },
           ].map((metric) => (
             <article key={metric.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -141,7 +145,7 @@ export default function AdminLaunchReadinessPage() {
             <div>
               <h2 className="text-lg font-black text-slate-950">活動資料修復清單</h2>
               <p className="mt-1 text-sm text-slate-500">
-                待補封面系列 {data.withoutCover.length} · 多場次系列 {data.duplicateGroups.length} · 全部系列 {data.groups}
+                待補封面系列 {data.withoutCover.length} · 多場次系列 {data.duplicateGroups.length} · 已滿額紀錄 {data.fullEvents} · 可選系列 {data.groups}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
