@@ -72,8 +72,7 @@ export async function POST(request: NextRequest) {
     .eq("start_date", start).ilike("title_tc", title).limit(10);
   if (byTitle.error) return NextResponse.json({ error: byTitle.error.message }, { status: 500 });
   const matches = (byTitle.data || []).filter((event) =>
-    (!organizer || !event.organizer_name || event.organizer_name === organizer) &&
-    (!district || !event.district || event.district === district)
+    (!organizer || !event.organizer_name || event.organizer_name === organizer)
   );
   if (matches.length) {
     return NextResponse.json({ ok: true, already_exists: true, match_type: "event_title_date", matches });
