@@ -1,0 +1,49 @@
+name: One-time commercial staging full-role E2E
+on:
+  push:
+    branches: ['qa/commercial-staging-role-e2e-20261215']
+permissions:
+  contents: read
+concurrency:
+  group: hkff-isolated-stage-role-tests
+  cancel-in-progress: false
+jobs:
+  role-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://gwoiocllrgdwuxzibcuu.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_PUBLIC_FIRST_RELEASE: "false"
+      MAINTENANCE_MODE: "true"
+      RESEND_API_KEY: ""
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3001
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify dedicated staging credentials exist
+        env:
+          HKFF_STAGING_SERVICE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "::error::Missing HKFF_STAGING_SUPABASE_ANON_KEY"; exit 1; }
+          test -n "$HKFF_STAGING_SERVICE_KEY" || { echo "::error::Missing HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY"; exit 1; }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify Chrome binary
+        run: |
+          command -v google-chrome || command -v chromium || command -v google-chrome-stable
+      - name: Build isolated staging environment only
+        run: |
+          sed -i 's/uiyrbqqvgnfhfdhedmav/gwoiocllrgdwuxzibcuu/' lib/supabase-project-identity.ts
+          npm run build
+      - name: Execute real role isolation and merchant event lifecycle
+        env:
+          HKFF_STAGING_SERVICE_KEY: ${{ secrets.HKFF_STAGING_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          env -u HKFF_STAGING_SERVICE_KEY npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-stage-e2e.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          node scripts/test-staging-role-e2e.mjs || { tail -n 80 /tmp/hkff-stage-e2e.log; exit 1; }
