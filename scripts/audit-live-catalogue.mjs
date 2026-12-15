@@ -1,4 +1,5 @@
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
+import { normalizeProgrammeIdentity } from "../lib/events/normalize-programme-identity.ts";
 
 const origin = new URL(process.env.HKFF_AUDIT_ORIGIN ?? "https://www.hkfamilyfun.com");
 const threshold = 100;
@@ -69,7 +70,7 @@ const failed = results.filter(({ defects }) => defects.length > 0);
 const failedIds = new Set(failed.map(({ id }) => id));
 const eligible = catalogue.events.filter(({ id }) => !failedIds.has(id));
 const programmeEstimate = new Set(eligible.map((event) =>
-  JSON.stringify([normalize(event.title_tc), normalize(event.organizer_name)])
+  JSON.stringify([normalizeProgrammeIdentity(event.title_tc), normalizeProgrammeIdentity(event.organizer_name)])
 )).size;
 const eligibleIds = new Set(eligible.map(({ id }) => id));
 const missingExpectedIds = [...expectedIds].filter((id) => !eligibleIds.has(id));
