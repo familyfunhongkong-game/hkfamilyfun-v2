@@ -49,6 +49,7 @@
     "check:cover-source": "node --experimental-strip-types scripts/test-cover-source-validation.mjs",
     "check:programme-identity": "node --experimental-strip-types scripts/test-programme-audit-dedup.mjs",
     "check:social-dedup": "node --experimental-strip-types scripts/test-social-sync-dedup.mjs",
+    "check:tc-official-booking": "node --experimental-strip-types scripts/test-tc-official-booking.mjs",
     "check:release": "node scripts/check-integrated-release.mjs"
   },
   "dependencies": {
