@@ -67,15 +67,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, already_exists: true, match_type: "social_url", matches: bySource.data });
   }
 
+  // Search across dates too: the same programme may run in several
+  // districts on different days and should remain one public event card.
   const byTitle = await admin.client.from("events")
     .select("id,title_tc,start_date,status,organizer_name,district")
-    .eq("start_date", start).ilike("title_tc", title).limit(10);
+    .ilike("title_tc", title).limit(50);
   if (byTitle.error) return NextResponse.json({ error: byTitle.error.message }, { status: 500 });
+  const normalized = (value: string) => value.normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g, " ").trim();
   const matches = (byTitle.data || []).filter((event) =>
-    (!organizer || !event.organizer_name || event.organizer_name === organizer)
+    normalized(event.title_tc || "") === normalized(title) &&
+    (!organizer || !event.organizer_name || normalized(event.organizer_name) === normalized(organizer)) &&
+    (event.start_date === start || Boolean(organizer))
   );
   if (matches.length) {
-    return NextResponse.json({ ok: true, already_exists: true, match_type: "event_title_date", matches });
+    return NextResponse.json({ ok: true, already_exists: true, match_type: "programme_name_organizer_or_date", matches });
   }
 
   const record = {
