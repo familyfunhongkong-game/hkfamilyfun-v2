@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
+import { normalizeProgrammeIdentity } from "@/lib/events/normalize-programme-identity";
 
 type EventRow = {
   id: string;
@@ -20,9 +21,6 @@ type EventRow = {
 };
 
 const EXPECTED_CARDS = 100;
-const normalize = (value: string | null) =>
-  (value || "").normalize("NFKC").toLowerCase().replace(/[\\s　]+/g, "").trim();
-
 function hongKongToday() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit",
@@ -73,7 +71,7 @@ export default function AdminLaunchReadinessPage() {
     const openEvents = current.filter((row) => row.is_full !== true);
     const byProgramme = new Map<string, EventRow[]>();
     for (const row of openEvents) {
-      const key = JSON.stringify([normalize(row.title_tc), normalize(row.organizer_name)]);
+      const key = JSON.stringify([normalizeProgrammeIdentity(row.title_tc), normalizeProgrammeIdentity(row.organizer_name)]);
       byProgramme.set(key, [...(byProgramme.get(key) || []), row]);
     }
     const withCover = [...byProgramme.values()].filter((group) => group.some((row) => isSuitableCover(row.cover_image_url)));
