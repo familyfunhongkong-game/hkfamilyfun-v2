@@ -15,7 +15,35 @@ const PUBLIC_LEGAL_PATHS = new Set([
   "/disclaimer",
 ]);
 
-export function proxy(request: NextRequest) {
+// A browser-held Supabase session alone cannot authorize a protected HTML route.
+ // Validate the HttpOnly gate cookie against live PostgREST admin membership on
+ // every request. API endpoints separately enforce bearer-token authorization.
+async function adminPageAuthorized(request: NextRequest): Promise<boolean> {
+  const token = request.cookies.get("hkff_admin_access")?.value || "";
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+  const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
+  if (!token || token.length > 8192 || !url || !key) return false;
+  try {
+    const check = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/is_platform_admin", {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!check.ok) return false;
+    return (await check.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isReviewLink = pathname === "/event-review" || pathname.startsWith("/event-review/");
   const isPrivatePortal =
@@ -34,6 +62,17 @@ export function proxy(request: NextRequest) {
     }
     return response;
   };
+
+  const protectedAdminPage =
+    (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+    pathname !== "/admin/login" &&
+    pathname !== "/admin/forgot-password";
+  if (protectedAdminPage && !(await adminPageAuthorized(request))) {
+    const redirect = request.nextUrl.clone();
+    redirect.pathname = "/admin/login";
+    redirect.search = "";
+    return withPrivatePortalHeaders(NextResponse.redirect(redirect, 307));
+  }
 
   if (publicFirstRelease) {
     const decision = publicFirstRoute(pathname, request.method);
