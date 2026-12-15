@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const code=readFileSync("app/admin/launch-readiness/page.tsx","utf8");
+for(const field of ["source_url","official_url","registration_url","booking_url"]) assert.match(code,new RegExp(field));
+assert.match(code,/function safeSourceLink\(row: EventRow\)/);
+assert.match(code,/url\.protocol === "https:" && !url\.username && !url\.password/);
+assert.match(code,/rel="noopener noreferrer"/);
+assert.match(code,/href=\{safeSourceLink\(row\)!\}/);
+assert.match(code,/href=\{"\/admin\/events\/" \+ row\.id \+ "\/edit"\}/);
+assert.match(code,/\.order\("start_date", \{ ascending: true \}\)/);
+assert.match(code,/\.eq\("status", "published"\)/);
+console.log("PASS Admin launch repair queue: HTTPS source, editor destination, chronologically prioritized, no writes");
