@@ -46,6 +46,7 @@
     "check:calendar-icons": "node scripts/check-calendar-icons.mjs",
     "check:public-event-auth-isolation": "node scripts/check-public-event-auth-isolation.mjs",
     "check:organizer-links": "node scripts/check-organizer-links-contract.mjs",
+    "check:cover-source": "node --experimental-strip-types scripts/test-cover-source-validation.mjs",
     "check:release": "node scripts/check-integrated-release.mjs"
   },
   "dependencies": {
