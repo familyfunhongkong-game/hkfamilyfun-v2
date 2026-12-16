@@ -6,9 +6,17 @@ const MAX_AGE_SECONDS = 15 * 60;
 
 function sameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
-  try { return new URL(origin).origin === request.nextUrl.origin; }
-  catch { return false; }
+  const host = request.headers.get("host");
+  if (!origin || !host) return false;
+  try {
+    const url = new URL(origin);
+    // NextRequest.nextUrl.origin may be rewritten to localhost behind a proxy.
+    // Compare the browser Origin to the actual inbound Host instead.
+    if (url.host.toLowerCase() !== host.toLowerCase()) return false;
+    if (url.protocol === "https:") return true;
+    // HTTP is acceptable only for the isolated local E2E server.
+    return url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+  } catch { return false; }
 }
 
 function cleanResponse(response: NextResponse, request: NextRequest) {
