@@ -21,6 +21,9 @@ export function publicFirstRoute(pathname:string,method:string): "allow"|"api-ho
  if(path==="/api/public/events/search")return method==="GET"||method==="HEAD"?"allow":"api-hold";
  if(isPrefix(path,"/api"))return PUBLIC_API.has(path)?"allow":"api-hold";
  if(method!=="GET"&&method!=="HEAD")return "api-hold";
- if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";
+ // Public artwork is served from this dedicated non-private directory.
+ // Explicitly reject non-WebP extensions, path traversal and arbitrary image locations.
+ const publicAiCover = /^\/images\/ai-event-covers\/[a-z0-9][a-z0-9-]*\.webp$/.test(path);
+ if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||publicAiCover||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";
  return "page-hold";
 }
