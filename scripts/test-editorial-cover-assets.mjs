@@ -21,8 +21,11 @@ for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_reject
 const thumbs=[];
 const missing=[];
 for(const path of paths){
- assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
- const r=await fetch(base+path);if(r.status!==200){missing.push({path,status:r.status});continue;}
+ const ownedLocal=path.startsWith("/images/ai-event-covers/");
+ const ownedOfficial=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
+ assert.ok(ownedLocal||ownedOfficial,"Expected approved local or first-party official cover "+path);
+ const r=await fetch(ownedLocal?base+path:path,{signal:AbortSignal.timeout(30000)});
+ if(r.status!==200){missing.push({path,status:r.status});continue;}
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
