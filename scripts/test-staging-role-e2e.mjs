@@ -60,7 +60,9 @@ try{
  const ev=async expression=>{const r=await cmd("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error("Browser script error");return r.result.value;};
  const wait=async expression=>{for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await sleep(200);}throw Error("Browser wait failed: "+expression);};
  const go=async path=>{await cmd("Page.navigate",{url:base+path});await wait("location.pathname==="+JSON.stringify(path.split("?")[0])+" && document.readyState==='complete'");};
- await cmd("Page.enable");await cmd("Runtime.enable");
+ const adminSessionResponses=[];
+ socket.addEventListener("message",event=>{const m=JSON.parse(event.data);if(m.method==="Network.responseReceived"&&m.params?.response?.url?.includes("/api/admin/session"))adminSessionResponses.push({status:m.params.response.status});});
+ await cmd("Page.enable");await cmd("Runtime.enable");await cmd("Network.enable");
  const login=async(path,u)=>{
   await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});await go(path);
   await wait("!!document.querySelector('input[type=email]') && !!document.querySelector('input[type=password]')");
@@ -71,7 +73,8 @@ try{
  await login("/admin/login",admin);
  try { await wait("location.pathname==='/admin'"); }
  catch(error) {
-   console.error("ADMIN_LOGIN_DIAGNOSTICS", await ev("JSON.stringify({url:location.href,body:document.body.innerText.slice(0,1300),cookie:document.cookie})"));
+   console.error("ADMIN_SESSION_HTTP_RESULTS",JSON.stringify(adminSessionResponses));
+   console.error("ADMIN_LOGIN_DIAGNOSTICS", await ev("JSON.stringify({url:location.href,body:document.body.innerText.slice(0,1300)})"));
    throw error;
  }
  pass("Admin browser login");
