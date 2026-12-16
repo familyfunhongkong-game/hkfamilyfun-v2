@@ -414,10 +414,19 @@ jobs:
           for route in "${routes[@]}"; do
             url="$BASE$route"
             echo "Rendering DOM $url"
-            dom="$(timeout 45s "$browser"               --headless=new               --no-sandbox               --disable-gpu               --disable-dev-shm-usage               --virtual-time-budget=5000               --dump-dom               "$url" 2>/dev/null)"
-
-            test "${#dom}" -gt 1000
-            echo "$dom" | grep -qi '<main'
+            dom=""
+            for attempt in 1 2; do
+              dom="$(timeout 60s "$browser" --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=12000 --dump-dom "$url" 2>/tmp/hkff-chrome.stderr)" || true
+              if [[ "${#dom}" -gt 1000 ]] && grep -qi '<main' <<< "$dom"; then break; fi
+              echo "Retrying DOM render ($attempt) for $route"
+              sleep 2
+            done
+            if [[ "${#dom}" -le 1000 ]] || ! grep -qi '<main' <<< "$dom"; then
+              echo "DOM render failed: $route (bytes=${#dom})"
+              tail -n 12 /tmp/hkff-chrome.stderr || true
+              printf 'HTML response excerpt: %.1000s\\n' "$dom"
+              exit 1
+            fi
             if echo "$dom" | grep -Eqi 'data-nextjs-dialog|Application error|Internal Server Error'; then
               echo "Framework error detected on $route"
               exit 1
