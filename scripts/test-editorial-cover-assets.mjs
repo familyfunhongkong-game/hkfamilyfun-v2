@@ -23,9 +23,10 @@ const missing=[];
 for(const path of paths){
  const ownedLocal=path.startsWith("/images/ai-event-covers/");
  const ownedOfficial=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
- const ownedEditorial=path==="/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg";
+ const ownedEditorial=path==="https://www.hkfamilyfun.com/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg";
  assert.ok(ownedLocal||ownedOfficial||ownedEditorial,"Expected approved local or first-party editorial cover "+path);
- const r=await fetch(ownedLocal||ownedEditorial?base+path:path,{signal:AbortSignal.timeout(30000)});
+ const url=ownedEditorial?base+new URL(path).pathname:ownedLocal?base+path:path;
+ const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
  if(r.status!==200){missing.push({path,status:r.status});continue;}
  assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
