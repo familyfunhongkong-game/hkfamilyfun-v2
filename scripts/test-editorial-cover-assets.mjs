@@ -19,9 +19,10 @@ for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_reject
  assert.doesNotMatch(r.headers.get("content-type")||"",/^image\//,path);
 }
 const thumbs=[];
+const missing=[];
 for(const path of paths){
  assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
- const r=await fetch(base+path);assert.equal(r.status,200,path);
+ const r=await fetch(base+path);if(r.status!==200){missing.push({path,status:r.status});continue;}
  assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
@@ -33,6 +34,7 @@ for(const path of paths){
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
  console.log("PASS served cover",path,m.width,m.height,createHash("sha256").update(buf).digest("hex").slice(0,12));
 }
+assert.deepEqual(missing,[],"Published event image assets must exist; missing local cover files: "+JSON.stringify(missing));
 assert.equal(manifest.length,71);
 assert.equal(new Set(manifest.map(e=>e.eventId)).size,71);
 assert.equal(new Set(manifest.map(e=>e.cover)).size,59);
