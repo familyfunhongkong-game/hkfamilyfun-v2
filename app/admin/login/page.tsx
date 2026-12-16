@@ -13,6 +13,18 @@ export default function AdminLoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
 
+  async function openVerifiedAdminSession(client: NonNullable<typeof supabase>) {
+    const { data } = await client.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Admin session unavailable");
+    const response = await fetch("/api/admin/session", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error("Unable to verify Admin access");
+  }
+
   useEffect(() => {
     let ignore = false;
 
@@ -38,7 +50,15 @@ export default function AdminLoginPage() {
       if (ignore) return;
 
       if (isAdmin === true) {
-        router.replace("/admin");
+        try {
+          await openVerifiedAdminSession(client);
+          if (!ignore) router.replace("/admin");
+        } catch {
+          if (!ignore) {
+            setErrorMessage("後台安全驗證未成功，請重新登入。");
+            setIsCheckingSession(false);
+          }
+        }
         return;
       }
 
@@ -93,6 +113,13 @@ export default function AdminLoginPage() {
       return;
     }
 
+    try {
+      await openVerifiedAdminSession(client);
+    } catch {
+      setIsSubmitting(false);
+      setErrorMessage("後台安全驗證失敗，暫時無法進入管理介面。");
+      return;
+    }
     router.replace("/admin");
     router.refresh();
   }

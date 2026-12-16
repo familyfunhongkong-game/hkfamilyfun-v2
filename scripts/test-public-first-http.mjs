@@ -11,6 +11,25 @@ assert.equal(health?.status,200,"health unavailable");
 const data=JSON.parse(health.text);assert.equal(data.ok,true);assert.equal(data.releaseMode,"public-first");assert.ok(data.publicEventCount>0,"revision gate");
 const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
+// Security invariant: anonymous visitors cannot retrieve the Admin dashboard
+// even if the client-side application never hydrates.
+const anonymousAdmin=await response("/admin");
+assert.equal(anonymousAdmin.status,307,"anonymous /admin must redirect");
+assert.match(anonymousAdmin.headers.get("location")||"",/\/admin\/login$/);
+assert.match(anonymousAdmin.headers.get("cache-control")||"",/no-store/);
+assert.doesNotMatch(anonymousAdmin.text,/今日營運總覽|商戶審批中心/);
+const withoutOrigin=await response("/api/admin/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+assert.equal(withoutOrigin.status,403,"Admin session origin check");
+const withoutToken=await response("/api/admin/session",{
+  method:"POST",
+  headers:{"content-type":"application/json","origin":base},
+  body:"{}",
+});
+assert.ok([401,403].includes(withoutToken.status),"Admin session without bearer must fail closed");
+assert.ok(!withoutToken.headers.get("set-cookie"),"unauthorized Admin session must not issue cookie");
+const adminApi=await response("/api/admin/dashboard");
+assert.equal(adminApi.status,401,"anonymous Admin dashboard API must be denied");
+console.log("PASS: server-gated anonymous Admin HTML, no-cache, session origin, API token");
 const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
 const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
 const all=await readPublicSearchPages(search);assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue contains invalid covers");
