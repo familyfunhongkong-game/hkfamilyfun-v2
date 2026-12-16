@@ -23,15 +23,17 @@ const missing=[];
 for(const path of paths){
  const ownedLocal=path.startsWith("/images/ai-event-covers/");
  const ownedOfficial=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
- assert.ok(ownedLocal||ownedOfficial,"Expected approved local or first-party official cover "+path);
- const r=await fetch(ownedLocal?base+path:path,{signal:AbortSignal.timeout(30000)});
+ const ownedEditorial=path==="https://www.hkfamilyfun.com/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg";
+ assert.ok(ownedLocal||ownedOfficial||ownedEditorial,"Expected approved local or first-party editorial cover "+path);
+ const url=ownedEditorial?base+new URL(path).pathname:ownedLocal?base+path:path;
+ const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
  if(r.status!==200){missing.push({path,status:r.status});continue;}
- assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
+ assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
- assert.ok(m.width>=480&&m.height>=250&&m.format==="webp"&&(!ownedLocal||m.width*10===m.height*16),path);
+ assert.ok(m.width>=480&&m.height>=250&&(ownedEditorial?m.format==="svg":m.format==="webp")&&(!ownedLocal||m.width*10===m.height*16),path);
  const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
  const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
