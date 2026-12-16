@@ -38,6 +38,8 @@ try{
  const admin=await user("admin",{account_type:"member",display_name:tag});adminClient=admin.c;
  ok(await seed.from("admin_users").insert({user_id:admin.id,email:admin.email,role:"admin",status:"active"}),"seed authorized admin");
  assert.equal(ok(await admin.c.rpc("is_platform_admin"),"admin permission"),true);
+ const sessionProbe=await fetch(base+"/api/admin/session",{method:"POST",headers:{"Origin":base,"Authorization":"Bearer "+admin.token}});
+ console.log("SERVER_ADMIN_SESSION_PROBE",sessionProbe.status,(await sessionProbe.text()).slice(0,240));
  assert.equal(ok(await member.c.rpc("is_platform_admin"),"member permission"),false);pass("real role isolation");
  const merchant=await user("merchant",{account_type:"merchant",display_name:tag,business_name:tag,contact_name:tag,contact_phone:"00000000",website_url:"https://example.com",terms_accepted:true,terms_accepted_at:new Date().toISOString(),terms_version:"2026-10-14",privacy_accepted:true,privacy_accepted_at:new Date().toISOString(),privacy_version:"2026-10-14"});
  const row=ok(await seed.from("merchants").select("id,status,terms_accepted_at,privacy_accepted_at").eq("owner_user_id",merchant.id).single(),"merchant trigger");
