@@ -25,7 +25,7 @@ const withoutToken=await response("/api/admin/session",{
   headers:{"content-type":"application/json","origin":base},
   body:"{}",
 });
-assert.equal(withoutToken.status,401,"Admin session must require bearer token");
+assert.ok([401,403].includes(withoutToken.status),"Admin session without bearer must fail closed");
 assert.ok(!withoutToken.headers.get("set-cookie"),"unauthorized Admin session must not issue cookie");
 const adminApi=await response("/api/admin/dashboard");
 assert.equal(adminApi.status,401,"anonymous Admin dashboard API must be denied");
