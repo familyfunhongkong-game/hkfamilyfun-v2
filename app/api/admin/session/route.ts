@@ -25,7 +25,7 @@ function cleanResponse(response: NextResponse, request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
-  const token = (request.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token || token.length > 8192) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const admin = await requireAdmin(token);
   if (!admin.ok) return NextResponse.json({ error: admin.error }, { status: admin.status });
