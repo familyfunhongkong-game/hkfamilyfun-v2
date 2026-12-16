@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: hkff-isolated-stage-role-tests
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   role-e2e:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'qa/staging-role-full-e2e-20261216'
