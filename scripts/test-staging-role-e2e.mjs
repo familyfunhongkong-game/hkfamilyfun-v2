@@ -66,7 +66,13 @@ try{
   await sleep(400);await ev("document.querySelector('form').requestSubmit()");
  };
  await login("/admin/login",member);await wait("document.body.innerText.includes('沒有 HK Family Fun Admin 權限')");pass("member denied Admin via actual browser");
- await login("/admin/login",admin);await wait("location.pathname==='/admin'");pass("Admin browser login");
+ await login("/admin/login",admin);
+ try { await wait("location.pathname==='/admin'"); }
+ catch(error) {
+   console.error("ADMIN_LOGIN_DIAGNOSTICS", await ev("JSON.stringify({url:location.href,body:document.body.innerText.slice(0,1300),cookie:document.cookie})"));
+   throw error;
+ }
+ pass("Admin browser login");
  await go("/admin/merchants?merchant_id="+merchantId);
  await wait("Array.from(document.querySelectorAll('article')).some(x=>x.innerText.includes("+JSON.stringify(tag)+"))");
  await ev("Array.from(document.querySelectorAll('article')).find(x=>x.innerText.includes("+JSON.stringify(tag)+")).querySelector('button[title=批准商戶]').click()");
