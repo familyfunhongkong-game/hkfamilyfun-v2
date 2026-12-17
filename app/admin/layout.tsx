@@ -27,14 +27,16 @@ export default function AdminLayout({
   const [currentEmail, setCurrentEmail] = useState("");
   const [signingOut, setSigningOut] = useState(false);
 
-  async function lockAdmin() {
+  async function signOutAdmin() {
     if (!supabase || signingOut) return;
     setSigningOut(true);
     try {
+      const locked = await fetch("/api/admin/session", { method: "DELETE", cache: "no-store" });
+      if (!locked.ok) throw new Error("Unable to clear server-side Admin access");
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
-      setAccessState("signed_out");
       setCurrentEmail("");
+      setAccessState("signed_out");
       window.location.replace("/admin/login");
     } catch (error) {
       console.error("Admin sign-out failed", error);
@@ -89,7 +91,24 @@ export default function AdminLayout({
         return;
       }
 
-      setAccessState(isAdmin === true ? "allowed" : "forbidden");
+      if (isAdmin !== true) {
+        setAccessState("forbidden");
+        return;
+      }
+      // Keep the short-lived, HttpOnly server page gate synchronized
+      // with Supabase token refresh without putting tokens in page URLs.
+      const { data: sessionData } = await client.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) {
+        setAccessState("signed_out");
+        return;
+      }
+      try {
+        const response = await fetch("/api/admin/session", {
+          method: "POST", headers: { Authorization: "Bearer " + accessToken }, cache: "no-store",
+        });
+        if (!ignore) setAccessState(response.ok ? "allowed" : "error");
+      } catch { if (!ignore) setAccessState("error"); }
     }
 
     void verifyAdmin();
@@ -101,7 +120,7 @@ export default function AdminLayout({
     }
 
     const { data } = client.auth.onAuthStateChange(() => {
-      void verifyAdmin();
+      window.setTimeout(() => { if (!ignore) void verifyAdmin(); }, 0);
     });
 
     return () => {
@@ -113,20 +132,18 @@ export default function AdminLayout({
   if (isPublicAdminAuthRoute) return <>{children}</>;
 
   if (accessState === "allowed") {
-    return (
-      <>
-        <div className="border-b border-purple-200 bg-purple-50 px-4 py-2 text-sm text-purple-950">
-          <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
-            <span className="font-semibold">已驗證管理員：{currentEmail || "已登入"}</span>
-            <button type="button" onClick={() => void lockAdmin()} disabled={signingOut}
-              className="rounded-lg border border-purple-300 bg-white px-4 py-2 font-bold text-purple-800 hover:bg-purple-100 disabled:opacity-50">
-              {signingOut ? "正在登出…" : "登出／鎖定後台"}
-            </button>
-          </div>
+    return <>
+      <div className="border-b border-purple-200 bg-purple-50 px-4 py-2 text-sm text-purple-950">
+        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
+          <span className="font-semibold">已驗證管理員身份：{currentEmail || "已登入"}</span>
+          <button type="button" onClick={() => void signOutAdmin()} disabled={signingOut}
+            className="rounded-lg border border-purple-300 bg-white px-4 py-2 font-bold text-purple-800 hover:bg-purple-100 disabled:opacity-50">
+            {signingOut ? "正在登出…" : "登出／鎖定後台"}
+          </button>
         </div>
-        {children}
-      </>
-    );
+      </div>
+      {children}
+    </>;
   }
 
   return (
