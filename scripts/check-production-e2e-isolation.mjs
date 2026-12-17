@@ -41,6 +41,17 @@ if (notificationDelete < 0 || eventDelete < 0 || notificationDelete > eventDelet
   fail("event notifications must be deleted before the test event");
 }
 
+if (!/^\s*cancel-in-progress:\s*false\s*$/m.test(workflow)) {
+  fail("concurrent runs must not interrupt fixture cleanup");
+}
+const healthCheck = script.indexOf('const healthResponse = await fetch(');
+const fullModeCheck = script.indexOf('health.releaseMode !== "full"');
+const fixtureWrite = script.indexOf('admin.auth.admin.createUser(');
+const clientCreation = script.indexOf('const admin = createClient(');
+if (healthCheck < 0 || fullModeCheck < healthCheck || clientCreation < fullModeCheck || fixtureWrite < clientCreation) {
+  fail("healthy full-mode preflight must precede service client and fixture writes");
+}
+
 if (failed) process.exit(1);
 
 console.log(
