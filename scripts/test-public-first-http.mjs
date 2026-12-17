@@ -42,6 +42,23 @@ assert.equal((await response("/api/public/events/search?date=2026-02-30")).statu
 assert.equal((await response("/api/public/events/search",{method:"POST"})).status,503);
 const title=first.events[0].title_tc||first.events[0].title_en;assert.ok(title);const localized=await search("?q="+encodeURIComponent(title.slice(0,50)));assert.ok(localized.events.some(e=>e.id===first.events[0].id));
 console.log("PASS: anonymous search, pagination, validation and multilingual query");
+
+const seriesGroups=new Map();
+for(const event of all.events){if(!event.series_id)continue;const group=seriesGroups.get(event.series_id)||[];group.push(event);seriesGroups.set(event.series_id,group);}
+let multiDistrict=0;
+for(const [seriesId,group] of seriesGroups){
+ const districts=[...new Set(group.map(e=>e.district||e.area).filter(Boolean))];
+ if(districts.length<2)continue;
+ multiDistrict++;
+ for(const district of districts){
+  const filtered=await readPublicSearchPages(q=>search(q+(q?"&":"?")+"district="+encodeURIComponent(district)));
+  const expected=group.filter(e=>(e.district||e.area)===district);
+  for(const event of expected)assert.ok(filtered.events.some(e=>e.id===event.id&&e.series_id===seriesId),"Missing cross-district session "+event.id);
+ }
+}
+assert.ok(multiDistrict>0,"Expected verified cross-district series in current catalogue");
+console.log("PASS: district search retains verified series membership for "+multiDistrict+" multi-district programmes");
+
 for(const path of ["/","/today","/calendar","/events","/events/map","/favorites","/privacy","/terms","/contact","/api/health","/api/locale"]){const r=await response(path);assert.equal(r.status,200,path);assert.ok(!r.text.includes("Application error: a client-side exception"),path)}
 for(const path of ["/merchant/account","/merchant-join","/tips","/planner","/login"]){const r=await response(path);assert.equal(r.status,503,path);assert.ok(r.text.includes("更多功能即將開放"),path);assert.match(r.headers.get("x-robots-tag")||"",/noindex/,path)}
 for(const path of ["/api/tips/submit","/api/merchant/legal-acceptance","/api/import-event","/api/google-calendar/connect","/api/promotion-events"]){const r=await response(path,{method:"POST",headers:{"content-type":"application/json"},body:"{}"});assert.equal(r.status,503,path);assert.equal(JSON.parse(r.text).error,"feature_not_available",path)}
