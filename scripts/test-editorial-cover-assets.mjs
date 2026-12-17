@@ -12,7 +12,8 @@ const all=await readPublicSearchPages(async query => {
 });
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
-const paths=[...new Set([...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const originalPoster="https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp";
+const paths=[...new Set([originalPoster,...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -25,12 +26,13 @@ for(const path of paths){
  const ownedOfficial=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
  const ownedEditorial=path==="https://www.hkfamilyfun.com/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg";
  assert.ok(ownedLocal||ownedOfficial||ownedEditorial,"Expected approved local or first-party editorial cover "+path);
- const url=ownedEditorial?base+new URL(path).pathname:ownedLocal?base+path:path;
+ const url=(ownedEditorial||ownedOfficial)?base+new URL(path).pathname:ownedLocal?base+path:path;
  const r=await fetch(url,{signal:AbortSignal.timeout(30000)});
  if(r.status!==200){missing.push({path,status:r.status});continue;}
  assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
+ if(path===originalPoster) assert.deepEqual(buf,await readFile("public"+new URL(path).pathname),"Original organizer poster bytes");
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
  assert.ok(m.width>=480&&m.height>=250&&(ownedEditorial?m.format==="svg":m.format==="webp")&&(!ownedLocal||m.width*10===m.height*16),path);
