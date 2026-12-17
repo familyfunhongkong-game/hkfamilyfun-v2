@@ -1,3 +1,5 @@
+import { loadSeriesMembership } from "@/lib/events/series-membership";
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import type { Event, PriceType } from "@/lib/types";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
@@ -133,49 +135,7 @@ function normalizeTags(value: unknown): string[] {
   return normalizeEventTags(value, 8);
 }
 function formatPrice(event: DatabaseEvent, locale: AppLocale) {
-  const isFree =
-    event.is_free ||
-    event.price_type === "free" ||
-    event.price_display_mode === "free";
-
-  if (isFree) {
-    if (locale === "en") return "Free";
-    if (locale === "zh-Hans") return "免费";
-    return "免費";
-  }
-
-  const modernMin = Number(event.min_price);
-  const modernMax = Number(event.max_price);
-
-  if (Number.isFinite(modernMin) && modernMin >= 0) {
-    if (
-      Number.isFinite(modernMax) &&
-      modernMax >= 0 &&
-      modernMax !== modernMin
-    ) {
-      return `HK$${modernMin} - HK$${modernMax}`;
-    }
-    if (modernMin > 0) return `HK$${modernMin}`;
-  }
-
-  if (event.price_min !== null && event.price_max !== null) {
-    if (event.price_min === event.price_max) {
-      return `HK$${event.price_min}`;
-    }
-    return `HK$${event.price_min} - HK$${event.price_max}`;
-  }
-
-  if (event.price_min !== null) {
-    return locale === "en"
-      ? `From HK$${event.price_min}`
-      : `HK$${event.price_min}${locale === "zh-Hans" ? "起" : "起"}`;
-  }
-
-  if (event.price_label?.trim()) return event.price_label.trim();
-
-  if (locale === "en") return "See official website for details";
-  if (locale === "zh-Hans") return "详情请见官方网站";
-  return "詳情請見官方網站";
+  return formatSharedEventPrice(event, locale);
 }
 
 function localizeDistrict(value: string | null, locale: AppLocale) {
@@ -309,9 +269,11 @@ export async function getPublishedEvents(locale: AppLocale = "zh-Hant"): Promise
     return [];
   }
 
+  const membership=await loadSeriesMembership();
+  const byId=new Map((membership||[]).map(m=>[m.event_id,m]));
   return ((data || []) as DatabaseEvent[])
     .filter((event) => isCoverCandidate(event.cover_image_url) && !isInternalTestEvent(event) && !isExpiredEvent(event))
-    .map((event) => mapDatabaseEvent(event, locale));
+    .map((event) => ({...mapDatabaseEvent(event, locale),seriesId:byId.get(event.id)?.series_id,seriesOrder:byId.get(event.id)?.sort_order,seriesMembershipLoaded:membership!==null}));
 }
 
 export async function getPublishedEventById(

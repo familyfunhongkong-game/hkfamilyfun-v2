@@ -2,6 +2,9 @@ export type PriceType = "free" | "paid" | "mixed";
 
 export interface Event {
   id: string;
+  seriesId?: string;
+  seriesOrder?: number;
+  seriesMembershipLoaded?: boolean;
   title: string;
   shortDescription: string;
   description: string;
