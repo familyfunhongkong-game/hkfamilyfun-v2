@@ -1,4 +1,4 @@
-import { AVAILABLE_AI_COVERS } from "./events/available-ai-covers";
+import { AVAILABLE_AI_COVERS } from "./events/available-ai-covers.ts";
 // A public, non-secret build flag. Keep MAINTENANCE_MODE available for emergency rollback.
 export const publicFirstRelease = process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE === "true";
 const PUBLIC_PAGES = new Set(["/","/today","/calendar","/events","/events/map","/favorites","/about","/contact","/report","/report/ip-complaint","/privacy","/cookies","/terms","/data-deletion","/merchant-terms","/disclaimer","/coming-soon"]);
