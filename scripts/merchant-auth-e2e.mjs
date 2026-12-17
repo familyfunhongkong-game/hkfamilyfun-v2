@@ -12,6 +12,14 @@ const requireNotification = process.env.REQUIRE_NOTIFICATION === "true";
 
 if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY is required");
 
+// Fail before creating any fixtures when the commercial routes are held.
+const healthResponse = await fetch(`${siteUrl}/api/health`, { signal: AbortSignal.timeout(15000) });
+if (!healthResponse.ok) throw new Error(`E2E preflight health HTTP ${healthResponse.status}`);
+const health = await healthResponse.json();
+if (health.ok !== true || health.service !== "hkfamilyfun-v2" || health.releaseMode !== "full") {
+  throw new Error("E2E blocked before fixture creation: target must be healthy and in full release mode");
+}
+
 const admin = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
