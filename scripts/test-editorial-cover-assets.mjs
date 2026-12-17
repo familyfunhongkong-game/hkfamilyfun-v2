@@ -35,7 +35,9 @@ for(const path of paths){
  if(path===originalPoster) assert.deepEqual(buf,await readFile("public"+new URL(path).pathname),"Original organizer poster bytes");
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
- assert.ok(m.width>=480&&m.height>=250&&(ownedEditorial?m.format==="svg":m.format==="webp")&&(!ownedLocal||m.width*10===m.height*16),path);
+ assert.ok(m.width>=480&&m.height>=250&&(ownedEditorial?m.format==="svg":m.format==="webp"),path+" invalid image dimensions or format");
+ if(ownedLocal){assert.deepEqual(buf,await readFile("public"+path),path+" original artwork bytes");}
+ if(expected&&ownedLocal){assert.equal(m.width*10,m.height*16,path+" candidate artwork aspect ratio");}
  const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
  const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
