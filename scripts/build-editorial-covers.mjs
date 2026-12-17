@@ -63,3 +63,15 @@ for(const [name,gitSha] of Object.entries(sources)){
  console.log("BUILT AI cover candidate",name,outWidth,outHeight,createHash("sha256").update(output).digest("hex"));
 }
 console.log("HOLD 61 rejected-vector event mappings; no vector artwork compiled");
+
+// Normalize the restored, existing public cover without changing its subject.
+const shenzhou = publicDir+"space-shenzhou13.webp";
+const shenzhouBytes = await readFile(shenzhou);
+const shenzhouMeta = await sharp(shenzhouBytes).metadata();
+assert.equal(shenzhouMeta.format,"webp");
+assert.ok(shenzhouMeta.width>=480 && shenzhouMeta.height>=250);
+if(shenzhouMeta.width*10!==shenzhouMeta.height*16){
+ const width=Math.floor(Math.min(shenzhouMeta.width,shenzhouMeta.height*1.6)/16)*16;
+ const output=await sharp(shenzhouBytes).resize(width,width/16*10,{fit:"contain",background:"#101827"}).webp({quality:90}).toBuffer();
+ await writeFile(shenzhou,output);
+}
