@@ -1,17 +1,11 @@
+import { AVAILABLE_AI_COVERS } from "./events/available-ai-covers";
 // A public, non-secret build flag. Keep MAINTENANCE_MODE available for emergency rollback.
 export const publicFirstRelease = process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE === "true";
 const PUBLIC_PAGES = new Set(["/","/today","/calendar","/events","/events/map","/favorites","/about","/contact","/report","/report/ip-complaint","/privacy","/cookies","/terms","/data-deletion","/merchant-terms","/disclaimer","/coming-soon"]);
 const PUBLIC_API = new Set(["/api/health","/api/brand/family-fun-logo","/api/locale","/api/privacy/cookie-choice","/api/analytics/track"]);
 const PUBLIC_ASSETS = new Set(["/favicon.ico","/logo.png","/robots.txt","/sitemap.xml","/images/verified-event-placeholder.svg"]);
-for (const asset of ["/images/ai-event-covers/creative-chinese-characters.webp","/images/ai-event-covers/cambrian-party.webp","/images/ai-event-covers/conversing-colours.webp","/images/ai-event-covers/black-kites.webp","/images/ai-event-covers/everyday-wonders.webp","/images/ai-event-covers/unusual-drawing.webp","/images/ai-event-covers/sea-turtle.webp","/images/ai-event-covers/mini-figures.webp","/images/ai-event-covers/nature-palette.webp","/images/ai-event-covers/marine-biodiversity.webp","/images/ai-event-covers/ink-bamboo.webp","/images/ai-event-covers/prehistoric-life.webp","/images/ai-event-covers/library-storytime.webp"]) PUBLIC_ASSETS.add(asset);
-// Exact owned artwork routes; publication remains gated by the verified database revision.
-for (const asset of ["/images/ai-event-covers/chinese-writing-history.webp","/images/ai-event-covers/hong-kong-jelly.webp","/images/ai-event-covers/winter-farm.webp","/images/ai-event-covers/discovery-bay-christmas-market.webp","/images/ai-event-covers/oi-art-garden.webp","/images/ai-event-covers/children-book-fair.webp","/images/ai-event-covers/plastic-recycling-carnival.webp","/images/ai-event-covers/west-kowloon-christmas.webp","/images/ai-event-covers/wetland-discovery.webp","/images/ai-event-covers/disaster-preparedness.webp"]) PUBLIC_ASSETS.add(asset);
-PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-park-bird-watching.webp");
-PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-fantasy-space.webp");
-PUBLIC_ASSETS.add("/images/ai-event-covers/lcsd-four-days.webp");
-PUBLIC_ASSETS.add("/images/ai-event-covers/hong-kong-park-arts-corner.webp");
-PUBLIC_ASSETS.add("/images/ai-event-covers/amazing-toy-show-2026.webp");
-PUBLIC_ASSETS.add("/images/ai-event-covers/mplus-design-ah.webp");
+// Serve only source-controlled, inventoried AI artwork.
+for (const asset of AVAILABLE_AI_COVERS) PUBLIC_ASSETS.add(asset);
 PUBLIC_ASSETS.add("/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg");
 PUBLIC_ASSETS.add("/images/official-event-covers/canto-mas-on-the-beach-2026.webp");
 const isPrefix = (p:string,prefix:string) => p===prefix || p.startsWith(prefix+"/");
@@ -25,7 +19,6 @@ export function publicFirstRoute(pathname:string,method:string): "allow"|"api-ho
  if(method!=="GET"&&method!=="HEAD")return "api-hold";
  // Public artwork is served from this dedicated non-private directory.
  // Explicitly reject non-WebP extensions, path traversal and arbitrary image locations.
- const publicAiCover = /^\/images\/ai-event-covers\/[a-z0-9][a-z0-9-]*\.webp$/.test(path);
- if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||publicAiCover||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";
+ if(PUBLIC_PAGES.has(path)||PUBLIC_ASSETS.has(path)||isPrefix(path,"/_next/static")||path==="/_next/image"||eventDetail.test(path))return "allow";
  return "page-hold";
 }
