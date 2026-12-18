@@ -22,7 +22,11 @@ for(const event of all.events){
  const ids=eventIdsByPath.get(event.cover_image_url)||[];
  ids.push(event.id);eventIdsByPath.set(event.cover_image_url,ids);
 }
-const paths=[...new Set([originalPoster,...currentCandidates.map(e=>e.cover),...eventIdsByPath.keys()])];
+const review=JSON.parse(await readFile("docs/relaunch-event-corrections-20261219.json","utf8"));
+const reviewCovers=review.corrections.filter(e=>e.cover_candidate && e.expected.end_date>=today).map(e=>e.cover_candidate);
+assert.equal(new Set(reviewCovers.map(e=>e.path)).size,reviewCovers.length);
+for (const e of reviewCovers) { assert.equal(e.review,"private_pending"); assert.equal(e.required_label_tc,"AI示意圖"); assert.equal(e.required_label_en,"AI illustration"); }
+const paths=[...new Set([originalPoster,...currentCandidates.map(e=>e.cover),...reviewCovers.map(e=>e.path),...eventIdsByPath.keys()])];
 const failures=[];
 const recordFailure=(path,kind,error)=>{
  const failure={path,kind,eventIds:eventIdsByPath.get(path)||[],message:error instanceof Error?error.message:String(error)};
@@ -49,6 +53,8 @@ for(const path of paths){
  assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
+ const candidateReview=reviewCovers.find(e=>e.path===path);
+ if(candidateReview){assert.equal(createHash("sha256").update(buf).digest("hex"),candidateReview.sha256,path+" AI candidate provenance");assert.equal(m.width,candidateReview.width);assert.equal(m.height,candidateReview.height);assert.equal(m.format,"webp");}
  if(path===originalPoster) assert.deepEqual(buf,await readFile("public"+new URL(path).pathname),"Original organizer poster bytes");
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}

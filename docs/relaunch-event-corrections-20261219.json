@@ -39,8 +39,20 @@
         "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
       ],
       "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
-      "cover_status": "placeholder; not launch eligible",
-      "publication": "awaiting review"
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/heavenly-horses-ai-20261219.webp",
+        "sha256": "067d6a0a47dabd3ee591fcd230bb3cb2d63b2257b65b6f8ba7a1fbaa09eb0306",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
     },
     {
       "id": "0374ac68-eed7-4660-b097-6edf9a231c7f",
@@ -76,8 +88,20 @@
         "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
       ],
       "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
-      "cover_status": "placeholder; not launch eligible",
-      "publication": "awaiting review"
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/city-through-time-ai-20261219.webp",
+        "sha256": "91eb71e459fb7ff056349794408d915d5b0d48c0cd0f553888b79f5e25bc0fa8",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
     },
     {
       "id": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
@@ -115,8 +139,20 @@
         "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
       ],
       "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
-      "cover_status": "placeholder; not launch eligible",
-      "publication": "awaiting review"
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/imperial-workshops-ai-20261219.webp",
+        "sha256": "994c047ce1c5d4184ac64f35f2b8e8fba98fa3c509f6903e73fb904ffb4f49d3",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
     },
     {
       "id": "6dda77b0-8064-4083-9196-ce0ef74255d4",
@@ -154,8 +190,20 @@
         "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
       ],
       "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
-      "cover_status": "placeholder; not launch eligible",
-      "publication": "awaiting review"
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/qing-court-seasons-ai-20261219.webp",
+        "sha256": "58ec73ce33647c33b8bf9d9a8e0e19cf9de006487411274292b98dbdcd77e82b",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
     },
     {
       "id": "d359802f-0133-4b43-b908-6299b2b366aa",
@@ -180,8 +228,20 @@
         "https://www.hkpl.gov.hk/mobile/tc/locations/kowloon-city/library/kowloon/detail.html"
       ],
       "editorial_note": "Dec 24 and 31 close 17:00; Dec 25–26 closed.",
-      "cover_status": "placeholder; not launch eligible",
-      "publication": "awaiting review"
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/picture-book-joy-ai-20261219.webp",
+        "sha256": "b40d3eb582fad02076e59143f0ff4c654e8a6766b4d0a56cd13552bde9a99a79",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
     },
     {
       "id": "3db9a11b-e9fb-42d8-880a-1ec6bc9724ab",
