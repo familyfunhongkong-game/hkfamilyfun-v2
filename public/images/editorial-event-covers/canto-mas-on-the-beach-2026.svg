@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc">
+<title id="title">CANTO-mas on the Beach — HK Family Fun editorial illustration</title>
+<desc id="desc">Original editorial illustration of a festive concert on a Hong Kong beach. Not an official event poster or event photograph.</desc>
+<defs>
+  <linearGradient id="sky" x1="0" x2="0.2" y1="0" y2="1"><stop stop-color="#142756"/><stop offset=".58" stop-color="#684eaa"/><stop offset="1" stop-color="#e39b9e"/></linearGradient>
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0f859e"/><stop offset="1" stop-color="#073a65"/></linearGradient>
+  <linearGradient id="sand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f6d6ac"/><stop offset="1" stop-color="#efb68f"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="960" height="600" fill="url(#sky)"/>
+<circle cx="784" cy="165" r="104" fill="#ffd9a7" opacity=".34" filter="url(#soft)"/>
+<circle cx="787" cy="165" r="58" fill="#ffe4b9" opacity=".86"/>
+<path d="M0 382 Q130 367 247 390 T480 388 T730 382 T960 395 L960 520 L0 520Z" fill="url(#sea)"/>
+<path d="M0 490 Q170 463 330 492 T680 481 T960 485 L960 600 L0 600Z" fill="url(#sand)"/>
+<path d="M0 411 Q80 403 158 414 T310 411 T475 420 T656 409 T844 417 T960 411" stroke="#ffffff" stroke-width="5" fill="none" opacity=".45"/>
+<path d="M655 383 v-123 l81-44 83 44 v123 M649 383 h177" stroke="#111f3c" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M673 359 v-92 l62-34 62 34 v92Z" fill="#14274e" opacity=".9"/>
+<path d="M687 353 l46-68 50 68" fill="#fdb969" opacity=".5"/>
+<path d="M673 252 L706 225 M798 251 L768 225" stroke="#ffdca0" stroke-width="5"/>
+<g fill="#ffd58d">
+<circle cx="120" cy="96" r="3"/><circle cx="181" cy="177" r="2.5"/><circle cx="554" cy="105" r="2"/><circle cx="899" cy="83" r="3"/><circle cx="608" cy="188" r="2.5"/>
+</g>
+<g fill="#fff4db" font-family="Arial, sans-serif" font-weight="800">
+ <text x="62" y="86" font-size="24" letter-spacing="5">HK FAMILY FUN</text>
+ <text x="62" y="191" font-size="77" letter-spacing="-3">CANTO-mas</text>
+ <text x="62" y="259" font-size="48" letter-spacing="1">ON THE BEACH</text>
+</g>
+<text x="65" y="320" font-size="28" fill="#fff2dc" font-family="Noto Sans CJK HK, sans-serif" font-weight="700">廣東歌聖誕沙灘歷奇</text>
+<rect x="62" y="342" width="340" height="55" rx="27" fill="#ffe6bd"/>
+<text x="87" y="379" font-size="25" fill="#233c63" font-family="Noto Sans CJK HK, sans-serif" font-weight="800">12月19–20日・愉景灣</text>
+<g fill="#fdf1dd" opacity=".9"><path d="M518 146 v32 q-17-11-22 6 q-1 21 18 13 q7-3 7-16 v-23 l28-9 v21 q-16-9-20 6 q-3 17 14 12 q8-3 8-16 v-37Z"/></g>
+<rect x="0" y="550" width="960" height="50" fill="#101f3b" opacity=".93"/>
+<text x="44" y="581" fill="#ffffff" font-size="18" font-family="Noto Sans CJK HK, sans-serif">HK Family Fun 編輯插畫｜非官方活動海報｜活動詳情以主辦方公布為準</text>
+</svg>

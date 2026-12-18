@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {AVAILABLE_AI_COVERS} from "../lib/events/available-ai-covers.ts";
 import {publicFirstRoute} from "../lib/public-first-release.ts";
 for(const path of ["/","/today","/calendar","/events","/events/map","/favorites","/events/0679e771-67e3-4104-878d-a85efcd4d47b","/featured/0679e771-67e3-4104-878d-a85efcd4d47b","/privacy","/api/health","/api/locale","/images/verified-event-placeholder.svg","/admin/login","/api/admin/dashboard"])assert.equal(publicFirstRoute(path,"GET"),"allow",path);
 for(const path of ["/merchant","/merchant/account","/merchant-join","/merchant-pricing","/tips","/planner","/login","/events/not-a-uuid","/administer","/unknown"])assert.equal(publicFirstRoute(path,"GET"),"page-hold",path);
@@ -17,3 +18,7 @@ assert.ok(sql.includes("updated_at="));
 assert.ok(sql.includes("hidden_pending_confirmation"));
 assert.ok((await readFile("public/images/verified-event-placeholder.svg","utf8")).includes("Not an official event photo"));
 console.log("PASS: Public First route/method allowlist, 15 revision-pinned rows, generic cover");
+
+for(const path of AVAILABLE_AI_COVERS){assert.equal(publicFirstRoute(path,"GET"),"allow",path);assert.equal(publicFirstRoute(path,"HEAD"),"allow",path);assert.equal(publicFirstRoute(path,"POST"),"api-hold",path);}
+assert.equal(publicFirstRoute("/images/ai-event-covers/not-in-inventory.webp","GET"),"page-hold");
+console.log("PASS exact artwork inventory and method restrictions");

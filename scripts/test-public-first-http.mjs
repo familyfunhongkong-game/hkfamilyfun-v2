@@ -11,6 +11,28 @@ assert.equal(health?.status,200,"health unavailable");
 const data=JSON.parse(health.text);assert.equal(data.ok,true);assert.equal(data.releaseMode,"public-first");assert.ok(data.publicEventCount>0,"revision gate");
 const sample=data.samplePublicEventId;assert.ok(sample);
 console.log("Health count:",data.publicEventCount);
+// Security invariant: anonymous visitors cannot retrieve the Admin dashboard
+// even if the client-side application never hydrates.
+const anonymousAdmin=await response("/admin");
+assert.equal(anonymousAdmin.status,307,"anonymous /admin must redirect");
+assert.match(anonymousAdmin.headers.get("location")||"",/\/admin\/login$/);
+assert.match(anonymousAdmin.headers.get("cache-control")||"",/no-store/);
+assert.doesNotMatch(anonymousAdmin.text,/今日營運總覽|商戶審批中心/);
+const withoutOrigin=await response("/api/admin/session",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+assert.equal(withoutOrigin.status,403,"Admin session origin check");
+const withoutToken=await response("/api/admin/session",{
+  method:"POST",
+  headers:{"content-type":"application/json","origin":base},
+  body:"{}",
+});
+assert.equal(withoutToken.status,401,"Same-host Admin session with no token must reach token verification");
+const forgedOrigin=await response("/api/admin/session",{method:"POST",headers:{"origin":"https://attacker.example","content-type":"application/json"},body:"{}"});
+assert.equal(forgedOrigin.status,403,"Cross-origin Admin session requests must be blocked");
+assert.ok(!forgedOrigin.headers.get("set-cookie"),"Cross-origin requests must never issue Admin cookies");
+assert.ok(!withoutToken.headers.get("set-cookie"),"unauthorized Admin session must not issue cookie");
+const adminApi=await response("/api/admin/dashboard");
+assert.equal(adminApi.status,401,"anonymous Admin dashboard API must be denied");
+console.log("PASS: server-gated anonymous Admin HTML, no-cache, session origin, API token");
 const search=async(q="")=>{const r=await response("/api/public/events/search"+q);assert.equal(r.status,200,q);return JSON.parse(r.text)};
 const first=await search("?limit=1");assert.equal(first.events.length,1);assert.ok(first.total>0);assert.equal(first.nextOffset,first.total>1?1:null);
 const all=await readPublicSearchPages(search);assert.equal(all.total,data.publicEventCount);assert.ok(all.events.every(e=>e.status==="published"&&!Object.hasOwn(e,"merchant_id")));assert.ok(all.events.every(e=>typeof e.cover_image_url==="string"&&e.cover_image_url.length>0&&!/placeholder|fallback|generic/i.test(e.cover_image_url)),"public catalogue contains invalid covers");
@@ -20,6 +42,23 @@ assert.equal((await response("/api/public/events/search?date=2026-02-30")).statu
 assert.equal((await response("/api/public/events/search",{method:"POST"})).status,503);
 const title=first.events[0].title_tc||first.events[0].title_en;assert.ok(title);const localized=await search("?q="+encodeURIComponent(title.slice(0,50)));assert.ok(localized.events.some(e=>e.id===first.events[0].id));
 console.log("PASS: anonymous search, pagination, validation and multilingual query");
+
+const seriesGroups=new Map();
+for(const event of all.events){if(!event.series_id)continue;const group=seriesGroups.get(event.series_id)||[];group.push(event);seriesGroups.set(event.series_id,group);}
+let multiDistrict=0;
+for(const [seriesId,group] of seriesGroups){
+ const districts=[...new Set(group.map(e=>e.district||e.area).filter(Boolean))];
+ if(districts.length<2)continue;
+ multiDistrict++;
+ for(const district of districts){
+  const filtered=await readPublicSearchPages(q=>search(q+(q?"&":"?")+"district="+encodeURIComponent(district)));
+  const expected=group.filter(e=>(e.district||e.area)===district);
+  for(const event of expected)assert.ok(filtered.events.some(e=>e.id===event.id&&e.series_id===seriesId),"Missing cross-district session "+event.id);
+ }
+}
+assert.ok(multiDistrict>0,"Expected verified cross-district series in current catalogue");
+console.log("PASS: district search retains verified series membership for "+multiDistrict+" multi-district programmes");
+
 for(const path of ["/","/today","/calendar","/events","/events/map","/favorites","/privacy","/terms","/contact","/api/health","/api/locale"]){const r=await response(path);assert.equal(r.status,200,path);assert.ok(!r.text.includes("Application error: a client-side exception"),path)}
 for(const path of ["/merchant/account","/merchant-join","/tips","/planner","/login"]){const r=await response(path);assert.equal(r.status,503,path);assert.ok(r.text.includes("更多功能即將開放"),path);assert.match(r.headers.get("x-robots-tag")||"",/noindex/,path)}
 for(const path of ["/api/tips/submit","/api/merchant/legal-acceptance","/api/import-event","/api/google-calendar/connect","/api/promotion-events"]){const r=await response(path,{method:"POST",headers:{"content-type":"application/json"},body:"{}"});assert.equal(r.status,503,path);assert.equal(JSON.parse(r.text).error,"feature_not_available",path)}

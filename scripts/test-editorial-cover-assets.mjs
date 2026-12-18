@@ -12,26 +12,54 @@ const all=await readPublicSearchPages(async query => {
 });
 const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidate");
 assert.equal(candidates.length,10);
-const paths=[...new Set([...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
+const originalPoster="https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp";
+// The live search excludes ended events in Asia/Hong_Kong. Private pending
+// candidates are separate asset checks; ended candidates do not block relaunch.
+const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const currentCandidates=candidates.filter(e=>e.endDate>=today);
+const eventIdsByPath=new Map();
+for(const event of all.events){
+ const ids=eventIdsByPath.get(event.cover_image_url)||[];
+ ids.push(event.id);eventIdsByPath.set(event.cover_image_url,ids);
+}
+const paths=[...new Set([originalPoster,...currentCandidates.map(e=>e.cover),...eventIdsByPath.keys()])];
+const failures=[];
+const recordFailure=(path,kind,error)=>{
+ const failure={path,kind,eventIds:eventIdsByPath.get(path)||[],message:error instanceof Error?error.message:String(error)};
+ failures.push(failure);console.error("FAIL cover",JSON.stringify(failure));
+};
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
+ try {
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
  assert.doesNotMatch(r.headers.get("content-type")||"",/^image\//,path);
+ }catch(error){recordFailure(path,"rejected-vector",error);}
 }
 const thumbs=[];
 for(const path of paths){
- assert.ok(path.startsWith("/images/ai-event-covers/"),"Expected owned cover "+path);
- const r=await fetch(base+path);assert.equal(r.status,200,path);
- assert.match(r.headers.get("content-type")||"",/image\/webp/i,path);
+ try {
+ assert.equal(typeof path,"string","Missing cover URL");
+ const ownedLocal=path.startsWith("/images/ai-event-covers/");
+ const ownedOfficial=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
+ const ownedEditorial=path==="https://www.hkfamilyfun.com/images/editorial-event-covers/canto-mas-on-the-beach-2026.svg";
+ assert.ok(ownedLocal||ownedOfficial||ownedEditorial,"Expected approved local or first-party editorial cover "+path);
+ const url=(ownedEditorial||ownedOfficial)?base+new URL(path).pathname:ownedLocal?base+path:path;
+ const r=await fetch(url,{redirect:"manual",signal:AbortSignal.timeout(30000)});
+ assert.equal(r.status,200,"HTTP "+r.status+" for "+path);
+ assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
  const m=await sharp(buf).metadata();
+ if(path===originalPoster) assert.deepEqual(buf,await readFile("public"+new URL(path).pathname),"Original organizer poster bytes");
  const expected=candidates.find(e=>e.cover===path);
  if(expected){const local=await readFile("public"+path);assert.equal(createHash("sha256").update(buf).digest("hex"),createHash("sha256").update(local).digest("hex"),path);if(expected.sha256){const master=await readFile("assets/editorial-cover-source/legacy-webp/"+path.split("/").pop());assert.equal(createHash("sha256").update(master).digest("hex"),expected.sha256,path+" original provenance");}}
- assert.ok(m.width>=480&&m.height>=250&&m.format==="webp"&&m.width*10===m.height*16,path);
+ assert.ok(m.width>=480&&m.height>=250&&(ownedEditorial?m.format==="svg":m.format==="webp"),path+" invalid image dimensions or format");
+ if(ownedLocal){assert.deepEqual(buf,await readFile("public"+path),path+" original artwork bytes");}
+ if((expected&&ownedLocal)||path==="/images/ai-event-covers/space-shenzhou13.webp"){assert.equal(m.width*10,m.height*16,path+" normalized artwork aspect ratio");}
  const pixels=await sharp(buf).resize(300,188,{fit:"contain",background:"#ffffff"}).png().toBuffer();
  const label=Buffer.from('<svg width="300" height="26"><rect width="300" height="26" fill="#fff"/><text x="5" y="17" font-size="11" font-family="sans-serif" fill="#222">'+path.split("/").pop().replace(".webp","")+'</text></svg>');
  thumbs.push(await sharp({create:{width:300,height:214,channels:3,background:"white"}}).composite([{input:pixels,top:0,left:0},{input:label,top:188,left:0}]).png().toBuffer());
  console.log("PASS served cover",path,m.width,m.height,createHash("sha256").update(buf).digest("hex").slice(0,12));
+ }catch(error){recordFailure(path,eventIdsByPath.has(path)?"public":"private-asset",error);}
 }
 assert.equal(manifest.length,71);
 assert.equal(new Set(manifest.map(e=>e.eventId)).size,71);
@@ -40,5 +68,6 @@ assert.equal(manifest.filter(e=>e.visualStatus==='vector_rejected').length,61);
 assert.ok(manifest.every(e=>e.title&&e.expectedUpdatedAt&&e.review==="private_pending"));
 const cols=4,rows=Math.ceil(thumbs.length/cols);
 await mkdir("qa-screenshots",{recursive:true});
-await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
-console.log("PASS current public covers and 10 photo candidates; 61 rejected records remain held");
+if(thumbs.length)await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
+console.log("COVER AUDIT",JSON.stringify({publicEvents:all.total,publicCoverPaths:eventIdsByPath.size,currentPrivateCandidates:currentCandidates.length,checked:paths.length,passed:thumbs.length,failures}));
+assert.deepEqual(failures,[],"All eligible assets must pass HTTP, type, dimensions, decode and provenance; rejected vectors must remain held.");

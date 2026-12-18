@@ -111,4 +111,21 @@ try {
  await cmd("Input.dispatchMouseEvent",{type:"mouseReleased",x:point.x,y:point.y,button:"left",clickCount:1});
  await ready("location.pathname.startsWith('/events/') && !!document.querySelector('[data-event-detail]')");
  console.log("PASS clickable result image and detail navigation");
+ // Deliberately fail only the reviewed event cover in the disposable browser.
+ // This does not mutate Supabase, change review status or suppress real HTTP QA.
+ await cmd("Network.enable");
+ await cmd("Network.setCacheDisabled",{cacheDisabled:true});
+ try {
+   const detailPath="/events/"+example.id;
+   await cmd("Network.setBlockedURLs",{urls:[base+example.cover_image_url,base+example.cover_image_url+"?*"]});
+   await cmd("Page.navigate",{url:base+detailPath});
+   await ready("location.pathname==="+JSON.stringify(detailPath)+" && document.readyState==='complete' && !!document.querySelector('[data-event-detail]') && !!document.querySelector('[data-detail-actions]')");
+   await ready("Array.from(document.querySelectorAll('[role=status]')).some(el=>/活動圖片暫時未能載入|活动图片暂时未能载入|The event image could not be loaded/.test(el.textContent||''))");
+   const failureShot=await cmd("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+   await writeFile("qa-screenshots/detail-cover-failure-390.png",Buffer.from(failureShot.data,"base64"));
+   console.log("PASS approved event details and actions remain accessible when cover fails");
+ }finally{
+   await cmd("Network.setBlockedURLs",{urls:[]});
+   await cmd("Network.setCacheDisabled",{cacheDisabled:false});
+ }
 }finally{socket?.close();proc.kill();await sleep(300);await rm(profile,{recursive:true,force:true}).catch(()=>{});}

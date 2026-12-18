@@ -19,3 +19,14 @@ for(const signal of ["toggleFavorite","addToCalendar","event.officialLink","even
  assert.ok(card.includes(signal),"Existing event card feature lost: "+signal);
 }
 console.log("[home-card-readability] PASS: responsive card dimensions, featured metadata, editorial navigation and retained event features");
+
+const discovery = readFileSync("components/home/DiscoveryHome.tsx","utf8");
+const search = readFileSync("components/events/PublicEventsSearchClient.tsx","utf8");
+const detail = readFileSync("app/events/[id]/page.tsx","utf8");
+assert.match(discovery,/groupMatched\(rawEligible,rawEligible,members\)/);
+assert.match(discovery,/seriesDistricts:\[\.\.\.new Set/);
+assert.ok(discovery.includes("data-home-series-count") && discovery.includes("#event-sessions"));
+assert.ok(search.includes("data-series-districts") && search.includes("#event-sessions"));
+assert.ok(detail.includes("data-series-sessions") && detail.includes("getPrimaryActionUrl(row)") && detail.includes("formatPrice(row,locale)"));
+assert.ok(detail.includes("row.is_full!==true&&sessionUrl"),"Full sessions must not offer registration");
+console.log("[programme-cards] PASS: grouped district labels, venue selector and per-session actions");

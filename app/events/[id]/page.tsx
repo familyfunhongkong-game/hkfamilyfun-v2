@@ -1,4 +1,10 @@
 ﻿"use client";
+import { loadSeriesMembership } from "@/lib/events/series-membership";
+import { preferTraditionalChineseOfficialUrl } from "@/lib/events/prefer-tc-official-url";
+import { seriesIds } from "@/lib/events/verified-series";
+import OrganizerLinks from "@/components/events/OrganizerLinks";
+import EventRichText from "@/components/events/EventRichText";
+import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { publicFirstRelease } from "@/lib/public-first-release";
 import PublicCoverGate from "@/components/events/PublicCoverGate";
@@ -45,6 +51,12 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 type EventRecord = {
+  organizer_facebook_url?: string | null;
+  organizer_instagram_url?: string | null;
+  organizer_youtube_url?: string | null;
+  organizer_public_email?: string | null;
+  organizer_public_whatsapp?: string | null;
+  organizer_public_phone?: string | null;
   id: string;
 
   title?: string | null;
@@ -136,6 +148,7 @@ type EventRecord = {
   is_indoor?: boolean | null;
   is_sen_friendly?: boolean | null;
 
+  is_full?: boolean | null;
   registration_required?: boolean | null;
   registration_url?: string | null;
   booking_url?: string | null;
@@ -458,49 +471,7 @@ function formatTimeRange(event: EventRecord, locale: AppLocale): string {
 }
 
 function formatPrice(event: EventRecord, locale: AppLocale): string {
-  const priceMode = safeText(
-    event.price_display_mode || event.price_type,
-  ).toLowerCase();
-  const priceLabel = safeText(event.price_label || event.price_text);
-  const minPrice = safeText(event.min_price);
-  const maxPrice = safeText(event.max_price);
-  const offerPrice = safeText(event.offer_price);
-  const originalPrice = safeText(event.original_price);
-  const quotaLabel = safeText(event.quota_label);
-
-  if (priceLabel) return priceLabel;
-
-  if (priceMode === "hidden") return uiText(locale, "不顯示價錢", "不显示价格", "Price hidden");
-  if (priceMode === "free") return uiText(locale, "免費", "免费", "Free");
-  if (priceMode === "quota") return quotaLabel || uiText(locale, "名額有限", "名额有限", "Limited places");
-
-  if (priceMode === "early_bird") {
-    if (offerPrice && originalPrice) {
-      return uiText(locale, `早鳥優惠 HK$${offerPrice}（原價 HK$${originalPrice}）`, `早鸟优惠 HK$${offerPrice}（原价 HK$${originalPrice}）`, `Early bird HK$${offerPrice} (regular HK$${originalPrice})`);
-    }
-    if (offerPrice) return uiText(locale, `早鳥優惠 HK$${offerPrice}`, `早鸟优惠 HK$${offerPrice}`, `Early bird HK$${offerPrice}`);
-    return uiText(locale, "早鳥優惠待確認", "早鸟优惠待确认", "Early-bird price TBC");
-  }
-
-  if (priceMode === "range") {
-    if (minPrice && maxPrice && minPrice !== maxPrice) {
-      return `HK$${minPrice}–HK$${maxPrice}`;
-    }
-    if (minPrice) return locale === "en" ? `From HK$${minPrice}` : `HK$${minPrice} 起`;
-    return uiText(locale, "價錢範圍待確認", "价格范围待确认", "Price range TBC");
-  }
-
-  if (priceMode === "fixed") {
-    if (minPrice) return `HK$${minPrice}`;
-    return uiText(locale, "固定收費待確認", "固定收费待确认", "Fixed price TBC");
-  }
-
-  if (priceMode === "from" || priceMode === "paid") {
-    if (minPrice) return locale === "en" ? `From HK$${minPrice}` : `HK$${minPrice} 起`;
-    return uiText(locale, "收費活動", "收费活动", "Paid event");
-  }
-
-  return uiText(locale, "收費待確認", "收费待确认", "Price TBC");
+  return formatSharedEventPrice(event, locale);
 }
 
 function formatAgeRange(event: EventRecord, locale: AppLocale): string {
@@ -547,6 +518,7 @@ function getTagArray(value: unknown): string[] {
   return normalizeEventTags(value, 8);
 }
 function getRegistrationUrl(event: EventRecord): string | null {
+  if (event.is_full === true) return null;
   if (isHttpUrl(event.registration_url)) return String(event.registration_url).trim();
   if (isHttpUrl(event.booking_url)) return String(event.booking_url).trim();
 
@@ -568,6 +540,9 @@ function getPrimaryActionUrl(event: EventRecord): string | null {
 }
 
 function getPrimaryActionLabel(event: EventRecord, locale: AppLocale): string {
+  if (event.is_full === true) {
+    return uiText(locale, "報名已滿", "报名已满", "Registration full");
+  }
   const custom = safeText(event.cta_label || event.cta_text);
   const registrationUrl = getRegistrationUrl(event);
   const officialUrl = getOfficialWebsiteUrl(event);
@@ -808,6 +783,7 @@ export default function PublicEventDetailPage() {
 
   const [locale, setLocale] = useState<AppLocale>("zh-Hant");
   const [event, setEvent] = useState<EventRecord | null>(null);
+  const [seriesSessions,setSeriesSessions]=useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorText, setErrorText] = useState("");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -892,6 +868,14 @@ export default function PublicEventDetailPage() {
 
       const loadedEvent = data as EventRecord;
 
+      const membership=await loadSeriesMembership();
+      if(ignore)return;
+      const ids=seriesIds(loadedEvent.id,membership);
+      if(ids.length>1){
+        const result=await supabase.from("public_events_i18n").select("*").in("id",ids).order("start_date",{ascending:true});
+        if(ignore)return;
+        setSeriesSessions(((result.data||[]) as EventRecord[]).filter(row=>isCoverCandidate(row.cover_image_url)));
+      }else setSeriesSessions([]);
       setEvent(loadedEvent);
       setSelectedImageIndex(0);
       setLoading(false);
@@ -1136,11 +1120,6 @@ export default function PublicEventDetailPage() {
         ...getCoverFilter(event),
       };
 
-  const selectedImageStyle: CSSProperties =
-    selectedImage?.isCover && selectedImage?.url !== FALLBACK_IMAGE
-      ? coverStyle
-      : {};
-
   const mapUrl = getGoogleMapSearchUrl(event);
   const mapEmbedUrl = getGoogleMapEmbedUrl(event);
   const locationText = buildLocationText(event);
@@ -1167,7 +1146,7 @@ export default function PublicEventDetailPage() {
 
           <div className="mt-5 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,.75fr)]">
             <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-              <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-purple-50 via-white to-amber-50 sm:aspect-[16/9]">
+              <div className="bg-white">
                 <ResilientEventImage
                   src={
                     selectedImage?.url === FALLBACK_IMAGE
@@ -1178,13 +1157,13 @@ export default function PublicEventDetailPage() {
                   loading="eager"
                   fetchPriority="high"
                   compactFallback
-                  className="h-full w-full object-cover"
-                  style={selectedImageStyle}
+                  fullImage
+                  className="h-auto w-full object-contain"
                 />
 
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/55 to-transparent" />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 p-3">
 
-                <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Badge tone="purple">{categoryLabel}</Badge>
                   {isSenFriendly ? (
                     <span className="rounded-full bg-fuchsia-100/95 px-3 py-1 text-xs font-black text-fuchsia-800 shadow-sm backdrop-blur">
@@ -1196,9 +1175,14 @@ export default function PublicEventDetailPage() {
                       {uiText(locale, "室內", "室内", "Indoor")}
                     </span>
                   ) : null}
+                  {selectedImage && selectedImage.url !== FALLBACK_IMAGE && (
+                  <a href={selectedImage.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2 text-sm font-bold text-purple-700">
+                    <ExternalLink size={16} />{uiText(locale, "查看完整原圖", "查看完整原图", "View original image")}
+                  </a>
+                )}
                 </div>
 
-                <div className="absolute right-4 top-4 flex gap-2">
+                <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={toggleFavorite}
@@ -1223,11 +1207,12 @@ export default function PublicEventDetailPage() {
                   </button>
                 </div>
 
-                <div className="absolute bottom-4 left-4 rounded-full bg-amber-100/95 px-4 py-2 text-sm font-black text-amber-950 shadow-sm backdrop-blur">
+                <div className="rounded-full bg-amber-100/95 px-4 py-2 text-sm font-black text-amber-950 shadow-sm backdrop-blur">
                   {priceDisplay}
                 </div>
-                <div className="absolute bottom-4 right-4 rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur">
+                <div className="rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-black text-white backdrop-blur">
                   {safeSelectedImageIndex + 1}/{images.length}
+                </div>
                 </div>
               </div>
 
@@ -1330,7 +1315,7 @@ export default function PublicEventDetailPage() {
 
               {actionUrl ? (
                 <a
-                  href={actionUrl}
+                  href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-700 px-5 py-4 text-sm font-black text-white shadow-sm transition hover:bg-purple-800"
@@ -1410,7 +1395,7 @@ export default function PublicEventDetailPage() {
 
               {officialUrl && officialUrl !== actionUrl ? (
                 <a
-                  href={officialUrl}
+                  href={preferTraditionalChineseOfficialUrl(officialUrl,locale) || officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-slate-500 transition hover:text-purple-700"
@@ -1439,10 +1424,29 @@ export default function PublicEventDetailPage() {
 
       <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="space-y-4 sm:space-y-6">
-          <SectionCard title={m.details} icon="✨">
-            <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-              {description}
+          {seriesSessions.length>1&&<SectionCard title={uiText(locale,"所有場地及場次","所有场地及场次","All venues and sessions")} icon="📅">
+            <div id="event-sessions" className="scroll-mt-24 space-y-3" data-series-sessions>
+              {seriesSessions.map(row=>{
+                const sessionUrl=getPrimaryActionUrl(row);
+                return <div key={row.id} className="rounded-xl border border-slate-200 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold">{localizedText(locale,{tc:row.venue_name_tc||row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en,fallback:row.district||""})}</p>
+                    {row.district&&<span className="rounded-full bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-800">{row.district}</span>}
+                  </div>
+                  <p className="mt-1 text-sm">{formatDateRange(row,locale)} · {formatTimeRange(row,locale)}</p>
+                  <p className="mt-1 text-sm text-slate-600">{localizedText(locale,{tc:row.address_tc||row.address,sc:row.address_sc,en:row.address_en})}</p>
+                  <p className="mt-2 text-sm font-bold text-slate-900">{formatPrice(row,locale)}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link href={"/events/"+row.id} className="inline-flex min-h-11 items-center rounded-lg border border-violet-200 px-3 text-sm font-bold text-purple-700">{uiText(locale,"查看此場次及交通","查看此场次及交通","Session details and directions")}</Link>
+                    {row.is_full!==true&&sessionUrl&&<a href={preferTraditionalChineseOfficialUrl(sessionUrl,locale) || sessionUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-violet-700 px-3 text-sm font-bold text-white">{getPrimaryActionLabel(row,locale)}</a>}
+                    {row.is_full===true&&<span className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-500">{uiText(locale,"報名已滿","报名已满","Registration full")}</span>}
+                  </div>
+                </div>;
+              })}
             </div>
+          </SectionCard>}
+          <SectionCard title={m.details} icon="✨">
+            <EventRichText value={description} />
           </SectionCard>
 
           {highlights ? (
@@ -1464,11 +1468,11 @@ export default function PublicEventDetailPage() {
 
           {terms ? (
             <SectionCard title={m.important} icon="⚠️">
-              <div className="whitespace-pre-wrap text-sm font-medium leading-8 text-slate-700">
-                {terms}
-              </div>
+              <EventRichText value={terms} />
             </SectionCard>
           ) : null}
+
+          <OrganizerLinks event={event} locale={locale} />
 
           <SectionCard title={m.transport} icon="📍">
             <div className="grid gap-3 md:grid-cols-2">
@@ -1638,7 +1642,7 @@ export default function PublicEventDetailPage() {
 
             {actionUrl ? (
               <a
-                href={actionUrl}
+                href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-purple-700 px-5 py-4 text-sm font-black text-white transition hover:bg-purple-800"
@@ -1713,7 +1717,7 @@ export default function PublicEventDetailPage() {
 
           {actionUrl ? (
             <a
-              href={actionUrl}
+              href={preferTraditionalChineseOfficialUrl(actionUrl,locale) || actionUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl bg-purple-700 px-4 py-3.5 text-sm font-black text-white shadow-sm"

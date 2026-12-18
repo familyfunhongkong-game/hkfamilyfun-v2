@@ -1,3 +1,4 @@
+import { loadSeriesMembership } from "@/lib/events/series-membership";
 import { isCoverCandidate } from "@/lib/events/cover-gate";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 
@@ -11,6 +12,9 @@ export type JsonValue =
 
 export type EventRecord = {
   id: string;
+  series_id?: string;
+  series_order?: number;
+  series_membership_loaded?: boolean;
 
   title?: string | null;
   title_tc?: string | null;
@@ -93,6 +97,7 @@ export type EventRecord = {
   is_indoor?: boolean | null;
   is_sen_friendly?: boolean | null;
 
+  is_full?: boolean | null;
   registration_required?: boolean | null;
   registration_url?: string | null;
   booking_url?: string | null;
@@ -129,5 +134,7 @@ export async function getPublicEventRecords(): Promise<EventRecord[]> {
     return [];
   }
 
-  return ((data || []) as EventRecord[]).filter(event=>isCoverCandidate(event.cover_image_url));
+  const membership=await loadSeriesMembership();
+  const byId=new Map((membership||[]).map(m=>[m.event_id,m]));
+  return ((data || []) as EventRecord[]).filter(event=>isCoverCandidate(event.cover_image_url)).map(event=>({...event,series_id:byId.get(event.id)?.series_id,series_order:byId.get(event.id)?.sort_order,series_membership_loaded:membership!==null}));
 }

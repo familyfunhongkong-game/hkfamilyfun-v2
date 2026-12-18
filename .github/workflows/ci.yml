@@ -116,7 +116,9 @@ jobs:
           node scripts/check-facebook-login-release-gate.mjs
 
       - name: Public First Release route and revision checks
-        run: node --experimental-strip-types scripts/check-public-first-release.mjs
+        run: |
+          node --experimental-strip-types scripts/check-public-first-release.mjs
+          node --experimental-strip-types scripts/check-available-ai-covers.mjs
 
       - name: Lint
         run: npm run lint
@@ -154,9 +156,15 @@ jobs:
           npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-public-first.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
-          node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
-          node scripts/test-editorial-cover-assets.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
-          node scripts/test-discovery-responsive.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+          failures=()
+          node scripts/test-public-first-http.mjs || failures+=(public-first-http)
+          node scripts/test-editorial-cover-assets.mjs || failures+=(editorial-cover-assets)
+          node scripts/test-discovery-responsive.mjs || failures+=(discovery-responsive)
+          if (( ${#failures[@]} )); then
+            printf 'QA failures: %s\\n' "${failures[@]}"
+            tail -n 80 /tmp/hkff-public-first.log
+            exit 1
+          fi
 
       - name: Save private QA screenshots
         if: always()

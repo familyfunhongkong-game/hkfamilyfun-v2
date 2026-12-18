@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: hkfamilyfun-merchant-auth-e2e
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   e2e:

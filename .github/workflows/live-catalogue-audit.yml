@@ -1,0 +1,39 @@
+name: Live Catalogue Launch Gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/audit-live-catalogue.mjs'
+      - 'scripts/read-public-search-pages.mjs'
+      - 'lib/events/normalize-programme-identity.ts'
+      - '.github/workflows/live-catalogue-audit.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '30 1 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: live-catalogue-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Audit public catalogue without database writes
+        run: |
+          set -o pipefail
+          mkdir -p qa-results
+          node scripts/audit-live-catalogue.mjs | tee qa-results/live-catalogue.json
+      - name: Preserve audit evidence even when launch gate fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-catalogue-audit
+          path: qa-results/
+          if-no-files-found: warn
+          retention-days: 14

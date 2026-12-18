@@ -10,7 +10,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   role-e2e:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207'
+    # Manual runs are allowed only from the trusted main revision. Both paths use the fixed staging database and isolated local app.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207' || github.event.pull_request.head.ref == 'fix/member-public-event-rls-20261212'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
