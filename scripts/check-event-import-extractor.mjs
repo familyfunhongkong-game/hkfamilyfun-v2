@@ -71,3 +71,20 @@ assert.equal(hkdPrice?.min_price, "520");
 assert.equal(hkdPrice?.max_price, "520");
 
 console.log("Event import extractor contract passed.");
+
+
+import { eventImageCandidate } from "../lib/events/cover-gate.ts";
+const source = "https://www.hkpl.gov.hk/en/events/detail";
+for (const rejected of [
+  "https://www.hkpl.gov.hk/common/images/fa-eye.svg",
+  "/images/logo.png", "/images/%66avicon.png", "/icons/menu.webp",
+  "/img/placeholder.jpg", "/img/tracking-pixel.png",
+  "data:image/png;base64,abc", "javascript:alert(1)",
+  "http://example.com/photo.jpg", "https://user:pass@example.com/photo.jpg",
+  "https://example.com:8443/poster.jpg", "", null, {},
+]) assert.equal(eventImageCandidate(rejected, source), "", String(rejected));
+assert.equal(eventImageCandidate("/photos/event-poster.jpg", source), "https://www.hkpl.gov.hk/photos/event-poster.jpg");
+assert.equal(eventImageCandidate({url:"https://example.com/event.webp"}, source), "https://example.com/event.webp");
+assert.equal(eventImageCandidate({contentUrl:"https://example.com/event.jpg"}, source), "https://example.com/event.jpg");
+assert.equal(eventImageCandidate("https://example.com/api/images/14465/width-1200|format-jpeg/", source), "https://example.com/api/images/14465/width-1200|format-jpeg/");
+console.log("Event image candidate regression passed.");

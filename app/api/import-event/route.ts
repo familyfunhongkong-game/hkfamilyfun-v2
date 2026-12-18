@@ -3,6 +3,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
 import { extractStructuredPageDetails, parseCurrencyPrice } from "@/lib/event-import-page-extractor";
+import { eventImageCandidate } from "@/lib/events/cover-gate";
 
 export const runtime = "nodejs";
 
@@ -335,7 +336,7 @@ function getImage(html: string, baseUrl: string) {
     "twitter:image:src",
   ]);
 
-  return image ? absoluteUrl(image, baseUrl) : "";
+  return eventImageCandidate(image, baseUrl);
 }
 
 function extractJsonLd(html: string) {
@@ -531,16 +532,15 @@ function applyJsonLd(
     : jsonLdEvent.offers;
   const offers = isJsonObject(offerCandidate) ? offerCandidate : {};
 
-  const imageValue = Array.isArray(jsonLdEvent.image)
-    ? jsonLdEvent.image[0]
-    : jsonLdEvent.image;
+  const imageValues = Array.isArray(jsonLdEvent.image) ? jsonLdEvent.image : [jsonLdEvent.image];
+  const imageValue = imageValues.map((value) => eventImageCandidate(value, url)).find(Boolean) || "";
 
   const addressValue = location.address;
   const addressObject = isJsonObject(addressValue) ? addressValue : null;
 
   const offerPrice = Number(offers.price);
   const offerCurrency = cleanText(offers.priceCurrency).toUpperCase();
-  const hasOfferPrice = Number.isFinite(offerPrice) && offerPrice >= 0;
+  const hasOfferPrice = (typeof offers.price === "number" || (typeof offers.price === "string" && offers.price.trim() !== "")) && Number.isFinite(offerPrice) && offerPrice >= 0;
 
   return {
     ...event,
@@ -566,7 +566,7 @@ function applyJsonLd(
               .filter(Boolean)
               .join(" ")
       ),
-    cover_image_url: event.cover_image_url || absoluteUrl(String(imageValue || ""), url),
+    cover_image_url: imageValue || event.cover_image_url,
     registration_url:
       event.registration_url || absoluteUrl(String(offers.url || jsonLdEvent.url || ""), url),
     booking_url:
@@ -1079,8 +1079,13 @@ export async function POST(request: NextRequest) {
       event.extraction_notes.push("未能穩定抽取活動日期，請商戶手動確認。");
     }
 
+    // Imported URLs are candidates, not evidence of reproduction permission.
+    event.cover_image_url = eventImageCandidate(event.cover_image_url, resolvedSourceUrl);
+    event.gallery_image_urls = [...new Set(event.gallery_image_urls.map((value) => eventImageCandidate(value, resolvedSourceUrl)).filter((value) => Boolean(value) && value !== event.cover_image_url))];
     if (!event.cover_image_url) {
-      event.extraction_notes.push("未能抽取 og:image，請商戶手動貼圖片 URL 或稍後上載圖片。");
+      event.extraction_notes.push("未找到合適宣傳圖片候選；請上載已獲授權圖片或清楚標示的原創示意圖。");
+    } else {
+      event.extraction_notes.push("圖片僅為匯入候選，尚未核實內容、實際載入及商業使用權；請審核後才發布。");
     }
 
     event.extraction_notes.push(
