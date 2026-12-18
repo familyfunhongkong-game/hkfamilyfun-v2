@@ -3,6 +3,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/staging-role-e2e.yml'
+      - 'scripts/test-staging-role-e2e.mjs'
 permissions:
   contents: read
 concurrency:
@@ -10,9 +15,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   role-e2e:
-    # Manual runs are allowed only from the trusted main revision. Both paths use the fixed staging database and isolated local app.
+    # Manual and targeted push runs are allowed only from the trusted main revision. Both paths use the fixed staging database and isolated local app.
     if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207')
     runs-on: ubuntu-latest
     timeout-minutes: 12
