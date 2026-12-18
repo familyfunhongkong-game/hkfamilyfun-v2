@@ -1,0 +1,212 @@
+{
+  "checked_hkt": "2026-12-19",
+  "state": "review_only_not_applied",
+  "scope": "Source-backed field-level corrections; not certification of event availability, images or a full catalogue.",
+  "corrections": [
+    {
+      "id": "b1686830-560f-4797-bd66-96ab4f06bcd7",
+      "expected": {
+        "title_tc": "Heavenly Horses: Masterpieces from the Palace Museum",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "status": "published",
+        "start_date": "2026-03-20",
+        "end_date": "2027-03-17",
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ]
+      },
+      "patch": {
+        "title_tc": "天馬凌雲──故宮博物院藏繪畫珍品",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    },
+    {
+      "id": "0374ac68-eed7-4660-b097-6edf9a231c7f",
+      "expected": {
+        "title_tc": "The Hong Kong Jockey Club Series: A Day in the City — An Experimental Study of Things Across Time",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "status": "published",
+        "start_date": "2026-07-31",
+        "end_date": "2027-02-22",
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ]
+      },
+      "patch": {
+        "title_tc": "香港賽馬會呈獻系列：城中一日──跨越時空的格物實驗",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    },
+    {
+      "id": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
+      "expected": {
+        "title_tc": "Design for the Forbidden City: Imperial Workshops of the Qing Court",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "status": "published",
+        "start_date": "2026-09-30",
+        "end_date": "2028-09-18",
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ]
+      },
+      "patch": {
+        "title_tc": "清宮製造與當代設計",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    },
+    {
+      "id": "6dda77b0-8064-4083-9196-ce0ef74255d4",
+      "expected": {
+        "title_tc": "Qing Court in Four Seasons: Life and Culture of the Imperial Household",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "status": "published",
+        "start_date": "2026-11-04",
+        "end_date": "2028-11-03",
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ]
+      },
+      "patch": {
+        "title_tc": "清宮四時──宮廷生活與文化",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    },
+    {
+      "id": "d359802f-0133-4b43-b908-6299b2b366aa",
+      "expected": {
+        "title_tc": "兒童書籍介紹：繪本樂",
+        "official_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "status": "published",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-31",
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": []
+      },
+      "patch": {
+        "recurrence_exclude_dates": [
+          "2026-12-25",
+          "2026-12-26"
+        ]
+      },
+      "sources": [
+        "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "https://www.hkpl.gov.hk/mobile/tc/locations/kowloon-city/library/kowloon/detail.html"
+      ],
+      "editorial_note": "Dec 24 and 31 close 17:00; Dec 25–26 closed.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    },
+    {
+      "id": "3db9a11b-e9fb-42d8-880a-1ec6bc9724ab",
+      "expected": {
+        "title_tc": "香港芭蕾舞團｜胡桃夾子",
+        "official_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/",
+        "source_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/",
+        "status": "published",
+        "start_date": "2026-12-11",
+        "end_date": "2026-12-27",
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [
+          "2026-12-14",
+          "2026-12-21"
+        ]
+      },
+      "patch": {
+        "title_tc": "胡桃夾子：香港聖誕之旅"
+      },
+      "sources": [
+        "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/"
+      ],
+      "editorial_note": "Official show dates and HK$180–1280 checked; Dec 21 no performance. Exact session times still need structured entry.",
+      "cover_status": "placeholder; not launch eligible",
+      "publication": "awaiting review"
+    }
+  ]
+}

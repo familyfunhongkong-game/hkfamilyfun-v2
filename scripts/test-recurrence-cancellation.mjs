@@ -48,3 +48,32 @@ assert.ok(
   "Admin and Merchant must be able to set closures in non-weekly mode",
 );
 console.log("[recurrence-cancellation] PASS: closed days beat inclusions; weekend and special dates are accurate");
+
+// Source-controlled editorial corrections: exercise the real occurrence engine without publishing records.
+const review = JSON.parse(readFileSync("docs/relaunch-event-corrections-20261219.json", "utf8"));
+assert.equal(review.state, "review_only_not_applied");
+assert.equal(new Set(review.corrections.map((row) => row.id)).size, 6);
+for (const row of review.corrections) {
+  assert.ok(row.sources.every((url) => new URL(url).protocol === "https:"));
+  assert.equal(row.publication, "awaiting review");
+  const updated = { ...row.expected, ...row.patch };
+  const museum = row.sources.some((url) => url.includes("hkpm.org.hk/tc/visit/plan-your-visit"));
+  const event = { startDate: updated.start_date, endDate: updated.end_date,
+    recurrenceType: museum ? "weekly" : "none", recurrenceWeekdays: museum ? [0, 1, 3, 4, 5, 6] : [],
+    recurrenceIncludeDates: updated.recurrence_include_dates, recurrenceExcludeDates: updated.recurrence_exclude_dates };
+  if (museum) {
+    assert.equal(eventOccursOn(event, "2027-02-06"), false);
+    assert.equal(eventOccursOn(event, "2027-02-07"), false);
+    assert.equal(eventOccursOn(event, "2027-02-09"), true);
+    assert.equal(eventOccursOn(event, "2027-02-16"), false);
+    assert.equal(eventOccursOn(event, "2026-12-24"), true);
+  } else if (row.id.startsWith("d359802f")) {
+    assert.equal(eventOccursOn(event, "2026-12-25"), false);
+    assert.equal(eventOccursOn(event, "2026-12-26"), false);
+    assert.equal(eventOccursOn(event, "2026-12-27"), true);
+  } else {
+    assert.equal(eventOccursOn(event, "2026-12-21"), false);
+    assert.equal(eventOccursOn(event, "2026-12-22"), true);
+  }
+}
+console.log("[editorial-correction] PASS: six review-only source-backed records and holiday exception fixtures");
