@@ -18,7 +18,7 @@ jobs:
     # Manual and targeted push runs are allowed only from the trusted main revision. Both paths use the fixed staging database and isolated local app.
     if: >-
       ((github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207')
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.head.ref == 'design/mobile-first-discovery-20261207' || github.event.pull_request.head.ref == 'fix/member-public-event-rls-20261212'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -53,4 +53,5 @@ jobs:
           env -u HKFF_STAGING_SERVICE_KEY npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/stage.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
+          env -u HKFF_STAGING_SERVICE_KEY node --experimental-strip-types scripts/test-staging-catalogue.mjs
           node scripts/test-staging-role-e2e.mjs

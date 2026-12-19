@@ -96,6 +96,7 @@ jobs:
           npm run check:migration-drift-lock
           npm run check:calendar-persona
           npm run check:merchant-preview
+          node scripts/test-merchant-promotional-copy.mjs
           npm run check:approval-workflow
           npm run check:event-mobile-content
           npm run check:event-import
@@ -157,9 +158,15 @@ jobs:
           npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/hkff-public-first.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
-          node scripts/test-public-first-http.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
-          node scripts/test-editorial-cover-assets.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
-          node scripts/test-discovery-responsive.mjs || { tail -n 80 /tmp/hkff-public-first.log; exit 1; }
+          failures=()
+          node scripts/test-public-first-http.mjs || failures+=(public-first-http)
+          node scripts/test-editorial-cover-assets.mjs || failures+=(editorial-cover-assets)
+          node scripts/test-discovery-responsive.mjs || failures+=(discovery-responsive)
+          if (( ${#failures[@]} )); then
+            printf 'QA failures: %s\\n' "${failures[@]}"
+            tail -n 80 /tmp/hkff-public-first.log
+            exit 1
+          fi
 
       - name: Save private QA screenshots
         if: always()
@@ -169,4 +176,5 @@ jobs:
           path: qa-screenshots/*.png
           if-no-files-found: ignore
           retention-days: 7
+
 

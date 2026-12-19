@@ -63,3 +63,16 @@ for(const [name,gitSha] of Object.entries(sources)){
  console.log("BUILT AI cover candidate",name,outWidth,outHeight,createHash("sha256").update(output).digest("hex"));
 }
 console.log("HOLD 61 rejected-vector event mappings; no vector artwork compiled");
+
+// This existing AI illustration is not the rejected shenzhou-space-travel vector.
+// Preserve its exact original bytes and all visible disclosures; letterbox instead of cropping.
+const shenzhouName="space-shenzhou13.webp";
+const shenzhouMaster=await readFile(originalDir+shenzhouName);
+const shenzhouHash=createHash("sha1").update(Buffer.from("blob "+shenzhouMaster.length+"\0")).update(shenzhouMaster).digest("hex");
+assert.equal(shenzhouHash,"7245a89f92e6b46c623ef70ad4bc205d19455e18","Shenzhou original asset integrity");
+const shenzhouMeta=await sharp(shenzhouMaster).metadata();
+assert.equal(shenzhouMeta.format,"webp");
+assert.ok(shenzhouMeta.width>=480&&shenzhouMeta.height>=250);
+const shenzhouOutput=await sharp(shenzhouMaster).resize(688,430,{fit:"contain",background:"#101827"}).webp({quality:90}).toBuffer();
+await writeFile(publicDir+shenzhouName,shenzhouOutput);
+console.log("BUILT AI cover candidate",shenzhouName,688,430);
