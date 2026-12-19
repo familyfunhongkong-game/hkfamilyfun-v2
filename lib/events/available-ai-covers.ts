@@ -87,4 +87,8 @@ export const AVAILABLE_AI_COVERS = new Set<string>([
   "/images/ai-event-covers/hkaf-organ.webp",
   "/images/ai-event-covers/ice-dance.webp",
   "/images/ai-event-covers/library-biographies.webp",
+  "/images/ai-event-covers/tai-kwun-joy-2026.webp",
+  "/images/ai-event-covers/hkac-pottery-2026.webp",
+  "/images/ai-event-covers/mcp-magic-2026.webp",
+  "/images/ai-event-covers/festive-park-2026.webp",
 ]);

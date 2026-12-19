@@ -14,9 +14,15 @@ const candidates=manifest.filter(e=>e.visualStatus==="photorealistic_ai_candidat
 assert.equal(candidates.length,10);
 const originalPoster="https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp";
 // Historical vector URLs can only return the exact reviewed replacement bytes.
-const replacements=JSON.parse(await readFile("assets/editorial-cover-source/december-18-2026.json","utf8"));
+const replacements=[];
+for (const [file,count] of [["december-18-2026",8],["hkpm-december-2026",4],["hkaf-ice-library-2026",9],["festive-december-2026",4]]) {
+ const batch=JSON.parse(await readFile("assets/editorial-cover-source/"+file+".json","utf8"));
+ assert.equal(batch.length,count,file);
+ for (const entry of batch) assert.match(entry.sha256,/^[0-9a-f]{64}$/);
+ replacements.push(...batch);
+}
 const approved=new Map(replacements.map(e=>[e.cover,e.sha256]));
-assert.equal(approved.size,8);
+assert.equal(approved.size,replacements.length);
 const paths=[...new Set([originalPoster,...approved.keys(),...candidates.map(e=>e.cover),...all.events.map(e=>e.cover_image_url)])];
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
  if(approved.has(path)) continue; // Checked by digest and required HTTP 200 below.
@@ -58,4 +64,4 @@ assert.ok(manifest.every(e=>e.title&&e.expectedUpdatedAt&&e.review==="private_pe
 const cols=4,rows=Math.ceil(thumbs.length/cols);
 await mkdir("qa-screenshots",{recursive:true});
 await sharp({create:{width:cols*300,height:rows*214,channels:3,background:"#f5f5f5"}}).composite(thumbs.map((input,i)=>({input,top:Math.floor(i/cols)*214,left:i%cols*300}))).png().toFile("qa-screenshots/cover-assets-contact-sheet.png");
-console.log("PASS current public covers and 10 photo candidates; historical vectors blocked and eight reviewed replacement digests verified");
+console.log("PASS current public covers and 10 photo candidates; historical vectors blocked and 25 reviewed replacement digests verified");
