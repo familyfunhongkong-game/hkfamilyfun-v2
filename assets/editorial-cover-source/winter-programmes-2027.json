@@ -1,0 +1,210 @@
+[
+  {
+    "eventId": "92604e02-f667-45ab-8cd9-774e7a7612fa",
+    "cover": "/images/ai-event-covers/hk27-straw.webp",
+    "sha": "b6c807c6ed6fb30b5abde7245238fa1c73fae864",
+    "sha256": "f0c08657984a12dc513d0e81e19ecc993d916f4a3c6a6c3be3b0b79486dbcf23",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.lcsd.gov.hk/tc/parks/kp/oa/arts_and_crafts.html"
+  },
+  {
+    "eventId": "ad49cb4b-5398-4c95-a049-ccb785bf1f89",
+    "cover": "/images/ai-event-covers/hk27-cinema.webp",
+    "sha": "2a8d608140fd03faaf061eb464cd33e748695b8e",
+    "sha256": "f231b2fc2fad2bf30740b609813c12b162ccd8865cdecb9ebf331b18e8695cde",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.filmarchive.gov.hk/tc/web/hkfa/2026/25a-hm/pe-event-2026-25a-hm.html"
+  },
+  {
+    "eventId": "77eedeaa-f7c9-44f6-8608-9ac11966fed9",
+    "cover": "/images/ai-event-covers/hk27-ocean.webp",
+    "sha": "ad6fb5b90407ebb1147a4cb3fbbd6dda599284f8",
+    "sha256": "ec7df12facd22cf88d2b9355d501feaea064b885b3baf8872595f1fdf1b0463c",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://hk.science.museum/en/web/scm/event/esg_workshop.html"
+  },
+  {
+    "eventId": "22379ce5-75ca-44ec-9cba-5ee973087b0a",
+    "cover": "/images/ai-event-covers/hk27-stream.webp",
+    "sha": "c4bab87fd946800a8c438b1adeb77e08f4679422",
+    "sha256": "b7e65b34432a4eaf64966134f531d7708fa3d8dc4eba3359e94f174cd3973432",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://hk.science.museum/en/web/scm/event/bg_workshop.html"
+  },
+  {
+    "eventId": "0490d56c-9af1-482d-832c-90fda277c89d",
+    "cover": "/images/ai-event-covers/hk27-biography.webp",
+    "sha": "3c8ee2153d9fc1ebf4b23928fde9a87850fc81f1",
+    "sha256": "a4c6879bd057a763efb1752718ec785f2e9af235788d413a5e70ed84b27c9df9",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307832/children-s-book-display-famous-people"
+  },
+  {
+    "eventId": "d4114af4-5d3b-449a-85ed-c75f40de539b",
+    "cover": "/images/ai-event-covers/hk27-science.webp",
+    "sha": "f7e6138ae7296a1d8cb4324cd1d46c50eec7129b",
+    "sha256": "733a7b344b3e138aedbc7de3e1d8deda48ee01de3295b1cb246ae67359290c87",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307851/children-s-book-display-science-discovery"
+  },
+  {
+    "eventId": "65cba325-a6c7-4914-88ed-3e05828f2813",
+    "cover": "/images/ai-event-covers/hk27-festivals.webp",
+    "sha": "360275ccea9f62259da4a2a8bc74e044cc223bb0",
+    "sha256": "6d5bb50c556a8a840fcdf14f195b2ca2ab79f1aef99146c7d80b96262a46131a",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307814/children-s-book-display-fantastic-festivals"
+  },
+  {
+    "eventId": "5f735063-ed61-4c64-9e89-ef312586e82f",
+    "cover": "/images/ai-event-covers/hk27-tales.webp",
+    "sha": "a8d241bb3018356f36309ace8673b9a7d7872ccb",
+    "sha256": "f15ab57ca2b3f2033c7ff06b9602abc26423815b8ad6fc4c4b3b914e683b6b79",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307761/children-s-book-display-fairy-tales"
+  },
+  {
+    "eventId": "bfa3f6eb-dbae-454b-9486-24751180152b",
+    "cover": "/images/ai-event-covers/hk27-dreams.webp",
+    "sha": "0f897d4b41d78a28e71008106fd7aebc4157f834",
+    "sha256": "3a66b473838a715fc76c5d046b0cc190b64d6a9210649c5c0bfe96dc304bccff",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307958/children-s-book-display-journey-of-dreams"
+  },
+  {
+    "eventId": "3adcf4f1-3912-47ef-bf96-cb4d18ec367a",
+    "cover": "/images/ai-event-covers/hk27-pinwheel.webp",
+    "sha": "13a26dc30ec34d6e1fbe17d21c2a0f45105f2f24",
+    "sha256": "37cb5ef84ab6b3ae55e2a09117bb0772c2a14e78d1fb65df8cac9910abd946ba",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309107/parent-child-storytelling-workshop-unveiling-sha-tin"
+  },
+  {
+    "eventId": "7fc6882e-ebb2-4185-be75-076d3fae89e4",
+    "cover": "/images/ai-event-covers/hk27-opera.webp",
+    "sha": "b5fae226dd6361a80619cde3ac09e2a963506809",
+    "sha256": "31887633abe6ee66c96e856085b28460cd1eb0ff44f0f4c562a7300bd0e75131",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309034/memory-of-yau-tsim-mong-district-cantonese-opera-revitalize-cantonese-opera-workshop-parent-child-workshop"
+  },
+  {
+    "eventId": "c4c237ce-705f-4432-9b3d-c8db96488e55",
+    "cover": "/images/ai-event-covers/hk27-newyear.webp",
+    "sha": "9eaa0c9e116744f25a2080a6969a14dcf5023415",
+    "sha256": "e120a05542c252ae6fe9598522cb52d090b17cce6c6efd9a76a7b841ccc7fd0d",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/en/kids/activities/event-detail/308588"
+  },
+  {
+    "eventId": "bd603151-8ae7-4ff9-b928-4334feab21eb",
+    "cover": "/images/ai-event-covers/hk27-detective.webp",
+    "sha": "c2faf2ee77967a71317171daf8fe2cea48a59e3d",
+    "sha256": "85b8242fb13d7d654326d318a7aa3ccd1a8a795ae3457737900c63eb8c00cdf3",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308245/monthly-meeting-of-joyful-reading-of-reading-programme-for-children-and-youth-little-detectives-senior-primary"
+  },
+  {
+    "eventId": "a6f25d58-7ca5-46b1-a8e5-8cd032c5a9f0",
+    "cover": "/images/ai-event-covers/hk27-begonia.webp",
+    "sha": "7bcfa354341bec044bfda1ea9e1d811f02ceda18",
+    "sha256": "b542c089c9c7adb4106833f0cec344a825f688b43b85116557b1f77783033192",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://hkp.lcsd.gov.hk/tc/activities/hkp-begonia-exhibition"
+  },
+  {
+    "eventId": "d2f39abd-2ec6-41cd-9fca-ea4866d53fb2",
+    "cover": "/images/ai-event-covers/hk27-trex.webp",
+    "sha": "24bdb836531d54efe3062dafecff64579a337d32",
+    "sha256": "2827617a332aefa53ddbc0527b26116b0dd60195a0c16aa76472c17b383f3668",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307763/storytelling-for-children-cantonese"
+  },
+  {
+    "eventId": "03e42ece-a6d7-4048-917c-211d5ab0f692",
+    "cover": "/images/ai-event-covers/hk27-pocket.webp",
+    "sha": "b96e524e178d751f71d1f494c1d1118d9b1a12a6",
+    "sha256": "ee9065d546402071c3e338eb3ddb5572623e39937b67818b27c3de467b88f3df",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/en/kids/activities/event-detail/308366"
+  },
+  {
+    "eventId": "6e923921-cee7-485a-a180-86f4dc82258b",
+    "cover": "/images/ai-event-covers/hk27-art.webp",
+    "sha": "6a6b6ecfd2880fcf89fe44ccfc91d542554e4f51",
+    "sha256": "86683d06a1bc52ff1b10a0338eabb10887a108491ca7d4ce0304faa1ac5f9fd3",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://artcentralhongkong.com/zh/visit/"
+  },
+  {
+    "eventId": "351a7750-1b9a-41d0-808c-3d152e73f1b0",
+    "cover": "/images/ai-event-covers/hk27-lanterns.webp",
+    "sha": "257afef0483cc183e8b9f797ab23ad17ea1e2ecb",
+    "sha256": "372d0a548ca726954d3bcf6e660adacc9a4998e9e84e1fe1721ffbc55158dae8",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.discoverhongkong.com/tc/events/event.id92022.tsim-sha-tsui-east-festive-illuminations-2026.html"
+  },
+  {
+    "eventId": "976bb9cd-0068-4a49-a3f3-a22565aa97e4",
+    "cover": "/images/ai-event-covers/hk27-music.webp",
+    "sha": "9738d644275a9745227050034083b27571b9ad2a",
+    "sha256": "3d84d6c06f68c52f9c450b01516b8716a03df7befdabf655d0fc8914164eb9e6",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308262/children-s-book-display-the-magic-of-music"
+  },
+  {
+    "eventId": "dbbf8375-0093-443d-bf05-e83972471336",
+    "cover": "/images/ai-event-covers/hk27-body.webp",
+    "sha": "dbb2e9e8cc631ae566af513928d7d2e90f3bf97a",
+    "sha256": "a68b5546a40bb893259fa91b4cb502eed227ba4f50df81e227a0c5ad9c2f3fe0",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309383/book-display-for-children-amazing-human-body"
+  },
+  {
+    "eventId": "92acc236-682d-4741-b3b9-f0ec0c555ffc",
+    "cover": "/images/ai-event-covers/hk27-dinosaurs.webp",
+    "sha": "2d72c0520f0d11388add75a742e46e1eb6f00c65",
+    "sha256": "9b63dac2d6b011140a91ff45282e74dd517e5121cc1d455f9980bfe4fcb23194",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308709/children-s-book-display-dinosaurs-on-the-way"
+  },
+  {
+    "eventId": "d3545ce3-3139-4b42-aff5-de17c69c1398",
+    "cover": "/images/ai-event-covers/hk27-puzzles.webp",
+    "sha": "ec9080f79caf9cd578b839113c039d19b44030bc",
+    "sha256": "200e1d71901ae72ce97d2da3dca3609a48563445f26de6c8367c0fc3ca1d1103",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309155/children-s-book-display-brain-drill"
+  },
+  {
+    "eventId": "a663c24b-4ff7-46b7-a9ce-1153f59c9add",
+    "cover": "/images/ai-event-covers/hk27-myths.webp",
+    "sha": "cb06b5bc94df023dd3542e86fd645067e348921d",
+    "sha256": "d3123d8469c2f7a3d77a8c5329cad2b37edfe0296875f5fc6afdcf2099866410",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308660/children-s-book-display-myths-legends"
+  },
+  {
+    "eventId": "306f2e10-57db-4da7-9658-c4b3f8339386",
+    "cover": "/images/ai-event-covers/hk27-nature.webp",
+    "sha": "a5f05ede959c83f4016cbc69a49906cceb92f72b",
+    "sha256": "d44d52bb45c06d5c00d9688f29c27879a71f98c154cf110bbef6d075c4579334",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307976/children-s-book-display-exploring-the-nature"
+  },
+  {
+    "eventId": "885d57f0-44a9-448c-aea9-737619e4302c",
+    "cover": "/images/ai-event-covers/hk27-festivalbook.webp",
+    "sha": "535f618bed77e31f3746bc0b0feb591413af5428",
+    "sha256": "37dd8a334c5cfc4e4b561e72aca254ca88123c19c985c5b22983c6694467c8da",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307591/children-s-book-display-festival-story"
+  },
+  {
+    "eventId": "80548543-f597-498e-a484-ae5d69313a3c",
+    "cover": "/images/ai-event-covers/hk27-festivalboat.webp",
+    "sha": "116888a9db59e307901eb990010b81cea2c938c2",
+    "sha256": "ae828acf8f9d832f4e917e68e765f11de34d8fd226fb2cd08846fce5a117326e",
+    "source": "HK Family Fun AI illustration, not official photography",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307731/children-s-book-display-tales-behind-festivals"
+  }
+]
