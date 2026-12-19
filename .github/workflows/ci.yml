@@ -119,6 +119,7 @@ jobs:
         run: |
           node --experimental-strip-types scripts/check-public-first-release.mjs
           node --experimental-strip-types scripts/check-available-ai-covers.mjs
+          node --experimental-strip-types scripts/test-district-search.mjs
 
       - name: Lint
         run: npm run lint

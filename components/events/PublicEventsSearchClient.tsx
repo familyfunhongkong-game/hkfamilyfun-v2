@@ -1,5 +1,6 @@
 "use client";
 
+import { districtKey, districtLabel, matchesDistrict, matchesEventQuery } from "@/lib/events/district-search";
 import { groupMatched } from "@/lib/events/verified-series";
 import { preferTraditionalChineseOfficialUrl } from "@/lib/events/prefer-tc-official-url";
 import { formatSharedEventPrice } from "@/lib/events/shared-price-display";
@@ -577,7 +578,7 @@ function getDistrictOptions(events: EventRecord[]): string[] {
   return Array.from(
     new Set(
       events
-        .map((event) => safeText(event.district || event.area))
+        .map((event) => districtKey(safeText(event.district || event.area)))
         .filter(Boolean),
     ),
   ).sort();
@@ -724,8 +725,8 @@ function EventCard({
       locale === "en" ? "Location TBC" : "地點待定",
     ),
   });
-  const district = safeText(event.district || event.area);
-  const seriesDistricts = [...new Set(sessions.map(row => safeText(row.district || row.area)).filter(Boolean))];
+  const district = districtLabel(safeText(event.district || event.area), locale);
+  const seriesDistricts = [...new Set(sessions.map(row => districtLabel(safeText(row.district || row.area), locale)).filter(Boolean))];
   const mtr = safeText(event.mtr_station);
   const price = formatPrice(event, locale);
   const category = getCategoryLabel(event, locale);
@@ -871,7 +872,7 @@ function EventCard({
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap gap-2">
           {district ? (
             <span className="rounded-full bg-slate-950/75 px-3 py-1 text-xs font-bold text-white backdrop-blur">
-              📍 {sessions.length>1?uiText(locale,`${seriesDistricts.length} 區 · ${sessions.length} 場次`,`${seriesDistricts.length} 区 · ${sessions.length} 场次`,`${seriesDistricts.length} districts · ${sessions.length} sessions`):district}
+              📍 {sessions.length>1?uiText(locale,`${seriesDistricts.length} 區 · ${sessions.length} 場次`,`${seriesDistricts.length} 区 · ${sessions.length} 场次`,`${seriesDistricts.length} ${seriesDistricts.length === 1 ? "district" : "districts"} · ${sessions.length} sessions`):district}
             </span>
           ) : null}
 
@@ -950,8 +951,8 @@ function EventCard({
             <p className="font-bold text-slate-400">{m.venue} · {m.district}</p>
             <p className="mt-0.5 line-clamp-2 font-extrabold leading-4 text-slate-800">
               {sessions.length>1?[...new Set(sessions.map(row=>localizedText(locale,{tc:row.venue_name,sc:row.venue_name_sc,en:row.venue_name_en,fallback:row.district||""})))].join(" · "):venue}{sessions.length===1&&district && venue !== district ? ` · ${district}` : ""}
-              {sessions.length>1&&seriesDistricts.length>0?<span data-series-districts className="mt-1 block text-xs font-semibold text-violet-700">{seriesDistricts.join(" · ")}</span>:null}
             </p>
+              {sessions.length>1&&seriesDistricts.length>0?<span data-series-districts className="mt-1 block break-words text-xs font-semibold text-violet-700">{seriesDistricts.join(" · ")}</span>:null}
           </div>
           <div className="min-w-0 border-t border-slate-200/80 pt-2">
             <p className="font-bold text-slate-400">{uiText(locale, "適合年齡", "适合年龄", "Age")}</p>
@@ -1134,7 +1135,7 @@ export default function PublicEventsSearchClient({
       params.get("is_sen_friendly") === "true";
 
     setKeyword(queryKeyword);
-    setDistrictFilter(queryDistrict || "all");
+    setDistrictFilter(districtKey(queryDistrict || "all"));
 
     if (queryCategory === "weekend") {
       setDateFilter("weekend");
@@ -1222,11 +1223,9 @@ export default function PublicEventsSearchClient({
           event.activity_type,
           event.tags,
         ]
-          .map((item) => safeText(item))
-          .join(" ")
-          .toLowerCase();
+          .map((item) => safeText(item));
 
-        return haystack.includes(text);
+        return matchesEventQuery(text, safeText(event.district || event.area), haystack);
       });
     }
 
@@ -1253,7 +1252,7 @@ export default function PublicEventsSearchClient({
 
     if (districtFilter !== "all") {
       next = next.filter(
-        (event) => safeText(event.district || event.area) === districtFilter,
+        (event) => matchesDistrict(safeText(event.district || event.area), districtFilter),
       );
     }
 
@@ -1479,7 +1478,7 @@ export default function PublicEventsSearchClient({
               <option value="all">{m.allDistricts}</option>
               {districtOptions.map((district) => (
                 <option key={district} value={district}>
-                  {district}
+                  {districtLabel(district, locale)}
                 </option>
               ))}
             </select>
