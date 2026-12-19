@@ -1,0 +1,34 @@
+[
+  {
+    "eventId": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
+    "cover": "/images/ai-event-covers/hkpm-workshops.webp",
+    "sha": "39b36aece565c1d69c6313c66e6f0133d7cac442",
+    "sha256": "43b9a4cec3e6184c28f39d50232e93403a9d6aecae72b3dfbdd5098cf2d02aac",
+    "source": "OpenAI generated illustration for HK Family Fun, not a photograph of the exhibit",
+    "official": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court"
+  },
+  {
+    "eventId": "b1686830-560f-4797-bd66-96ab4f06bcd7",
+    "cover": "/images/ai-event-covers/hkpm-horses.webp",
+    "sha": "a548bd22c78848a33705e67070db2ff458105166",
+    "sha256": "da1ef5cc45e40bfed0330fe949d7c7c4fe1c4d6e1fa55d5b0686da5b442459c6",
+    "source": "OpenAI generated illustration for HK Family Fun, not a photograph of the exhibit",
+    "official": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum"
+  },
+  {
+    "eventId": "6dda77b0-8064-4083-9196-ce0ef74255d4",
+    "cover": "/images/ai-event-covers/hkpm-seasons.webp",
+    "sha": "bb5897b68265f2c5271e7413b5ee45a197281224",
+    "sha256": "c1c4091a2021ddfd88fac22090056c1ea78a809c8a3b89762b9e9ee4ec89265e",
+    "source": "OpenAI generated illustration for HK Family Fun, not a photograph of the exhibit",
+    "official": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household"
+  },
+  {
+    "eventId": "0374ac68-eed7-4660-b097-6edf9a231c7f",
+    "cover": "/images/ai-event-covers/hkpm-city.webp",
+    "sha": "bdb44c127b27305a218a007daf376965638cbd5e",
+    "sha256": "82eef3f3289491b8c8c08a58883f273da45f425683e3046c617b692438b3cf59",
+    "source": "OpenAI generated illustration for HK Family Fun, not a photograph of the exhibit",
+    "official": "https://www.hkpm.org.hk/tc/exhibition/the-hong-kong-jockey-club-series-a-day-in-the-city-an-experimental-study-of-things-across-time"
+  }
+]
