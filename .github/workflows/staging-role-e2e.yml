@@ -53,4 +53,5 @@ jobs:
           env -u HKFF_STAGING_SERVICE_KEY npm run start -- --hostname 127.0.0.1 -p 3001 >/tmp/stage.log 2>&1 &
           PID=$!
           trap 'kill "$PID" 2>/dev/null || true' EXIT
+          env -u HKFF_STAGING_SERVICE_KEY node --experimental-strip-types scripts/test-staging-catalogue.mjs
           node scripts/test-staging-role-e2e.mjs

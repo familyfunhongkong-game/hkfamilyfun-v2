@@ -46,10 +46,25 @@ try{
  if(blocked.data?.length)eventId=blocked.data[0].id;
  assert.ok(blocked.error,"pending merchant draft blocked");pass("pending merchant cannot create event");
  const bin=spawnSync("bash",["-lc","command -v google-chrome || command -v chromium || command -v google-chrome-stable"],{encoding:"utf8"}).stdout.trim();assert.ok(bin);
- profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
- chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
- let port;for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port);const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+ // Chrome startup is infrastructure, not a product assertion. Allow a bounded retry with diagnostics.
+ let port, diagnostics="";
+ for(let attempt=1;attempt<=2&&!port;attempt++){
+  profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
+  chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:["ignore","ignore","pipe"]});
+  chrome.stderr.on("data",chunk=>{diagnostics=(diagnostics+chunk.toString()).slice(-2000);});
+  chrome.on("error",error=>{diagnostics=(diagnostics+" "+error.message).slice(-2000);});
+  for(let i=0;i<200;i++){
+   if(chrome.exitCode!==null||chrome.signalCode!==null)break;
+   try{
+    const candidate=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];
+    if(/^\d+$/.test(candidate)){const response=await fetch("http://127.0.0.1:"+candidate+"/json/list",{signal:AbortSignal.timeout(2000)});if(response.ok&&(await response.json()).some(x=>x.type==="page")){port=candidate;break;}}
+   }catch{}
+   await sleep(150);
+  }
+  if(!port){chrome.kill();await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});profile=undefined;console.warn("Chrome startup attempt "+attempt+" failed; "+diagnostics);}
+ }
+ assert.ok(port,"Chrome did not reach DevTools after two bounded attempts: "+diagnostics);
+ const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
  socket=new WebSocket(tabs.find(x=>x.type==="page").webSocketDebuggerUrl);
  await new Promise((res,rej)=>{socket.addEventListener("open",res,{once:true});socket.addEventListener("error",rej,{once:true});});
  let seq=0;const pending=new Map();

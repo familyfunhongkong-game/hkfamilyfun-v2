@@ -1,0 +1,698 @@
+{
+  "state": "staging_candidate_only_not_approved",
+  "project": "gwoiocllrgdwuxzibcuu",
+  "source_project": "uiyrbqqvgnfhfdhedmav",
+  "compiled_at": "2026-12-19",
+  "base_commit": "c16b4bd65de08d09c39027f9a0ea7ac083c90a0a",
+  "rows": [
+    {
+      "id": "65be2d38-eeea-4151-ae9a-a706e655a2e1",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-creative-arts-crafts.webp",
+      "title_tc": "兒童書籍展覽：創意藝術與手工藝",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306563/children-s-book-display-creative-arts-and-crafts"
+    },
+    {
+      "id": "d445b252-8819-495f-b703-d5b89b1a3e9d",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-astronaut-log.webp",
+      "title_tc": "逐夢太空──航天員的天宮日誌",
+      "start_date": "2026-11-25",
+      "end_date": "2027-07-19",
+      "source_url": "https://hk.space.museum/tc/web/spm/exhibitions/special-exhibitions/alat.html"
+    },
+    {
+      "id": "0437150d-21af-454e-aa25-040b13f2ac4e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-dinosaur-books.webp",
+      "title_tc": "兒童書籍展覽：恐龍世界",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306089/children-s-book-display-the-world-of-dinosaurs"
+    },
+    {
+      "id": "51ed27dd-52d8-4c16-9671-c8289fbbab48",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-explore-3d.webp",
+      "title_tc": "尋星探宇3D",
+      "start_date": "2026-10-15",
+      "end_date": "2027-07-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/3d-show/explore-3d.html"
+    },
+    {
+      "id": "896f8acd-2a40-4720-9580-36cfaa064e79",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-wild-asia.webp",
+      "title_tc": "極境亞洲之生命奇跡",
+      "start_date": "2026-09-16",
+      "end_date": "2027-06-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/dome-show/wild-asia.html"
+    },
+    {
+      "id": "29b3a219-093b-47eb-92c7-47cb4452c96d",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/ngong-ping-milk-tea.webp",
+      "title_tc": "昂坪360 x BLACK & WHITE® A Nostalgic Christmas with a Taste of Hong Kong",
+      "start_date": "2026-11-03",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.np360.com.hk/en/featured-event/ngong-ping-360-x-black-white"
+    },
+    {
+      "id": "3624417a-1b7a-4c47-ac63-ebcfe0d32487",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/santas-happiness-lab.webp",
+      "title_tc": "黃金海岸商場｜Santa’s Happiness Lab 聖誕快樂研究所",
+      "start_date": "2026-11-06",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/"
+    },
+    {
+      "id": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-workshops.webp",
+      "title_tc": "清宮製造與當代設計",
+      "start_date": "2026-09-30",
+      "end_date": "2028-09-18",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court"
+    },
+    {
+      "id": "0374ac68-eed7-4660-b097-6edf9a231c7f",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-city.webp",
+      "title_tc": "香港賽馬會呈獻系列：城中一日──跨越時空的格物實驗",
+      "start_date": "2026-07-31",
+      "end_date": "2027-02-22",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/the-hong-kong-jockey-club-series-a-day-in-the-city-an-experimental-study-of-things-across-time"
+    },
+    {
+      "id": "6dda77b0-8064-4083-9196-ce0ef74255d4",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-seasons.webp",
+      "title_tc": "清宮四時──宮廷生活與文化",
+      "start_date": "2026-11-04",
+      "end_date": "2028-11-03",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household"
+    },
+    {
+      "id": "b1686830-560f-4797-bd66-96ab4f06bcd7",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-horses.webp",
+      "title_tc": "天馬凌雲──故宮博物院藏繪畫珍品",
+      "start_date": "2026-03-20",
+      "end_date": "2027-03-17",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum"
+    },
+    {
+      "id": "f473a36e-8835-42b6-986c-57a29f1f3f4f",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-shenzhou13.webp",
+      "title_tc": "窗外是藍星之太空旅行",
+      "start_date": "2026-05-15",
+      "end_date": "2027-02-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/sky-show/shenzhou-13.html"
+    },
+    {
+      "id": "a83abe28-3608-4a39-872c-c32296630c48",
+      "source_revision": "2026-12-16 15:31:41.806816+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hong-kong-jelly.webp",
+      "title_tc": "AIRSIDE《香港啫喱物語》",
+      "start_date": "2026-12-11",
+      "end_date": "2027-03-03",
+      "source_url": "https://www.airside.com.hk/zh-hk/event/Hong-Kong-Jelly-Tales-Early-Bird-Package"
+    },
+    {
+      "id": "6f4404d6-7a6e-4018-9e84-c36660dab7c0",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/chinese-writing-history.webp",
+      "title_tc": "《漢字的奧秘》巡迴展覽",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.lcsd.gov.hk/tc/tpcc/programmes/glimpseandexhibition/chinesewriting.html"
+    },
+    {
+      "id": "7eb3c36f-b1a6-463e-b9fc-71c07a03d1c1",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/oi-art-garden.webp",
+      "title_tc": "油街實現「園來無限」",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.apo.hk/tc/web/apo/oi_garden_of_possibilities.html"
+    },
+    {
+      "id": "635375b1-4f99-4393-9abb-737fadefc757",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-winter-stories.webp",
+      "title_tc": "兒童書籍展覽：冬日故事",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307231/children-s-book-display-winter-stories"
+    },
+    {
+      "id": "3db9a11b-e9fb-42d8-880a-1ec6bc9724ab",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/nutcracker-ballet.webp",
+      "title_tc": "香港芭蕾舞團｜胡桃夾子",
+      "start_date": "2026-12-11",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/"
+    },
+    {
+      "id": "b6525a50-eea3-4cf7-bb15-02b4d2b458c3",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-natural-science.webp",
+      "title_tc": "兒童書籍展覽：探索自然科學",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-30",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/305528/children-s-book-display-exploring-the-natural-science"
+    },
+    {
+      "id": "d359802f-0133-4b43-b908-6299b2b366aa",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/picture-book-display.webp",
+      "title_tc": "兒童書籍介紹：繪本樂",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books"
+    },
+    {
+      "id": "77815425-8c26-48dc-a2c5-fb2f90c29b92",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/winter-gala.webp",
+      "title_tc": "海洋公園｜Wondrous Winter Gala 冬日盛典",
+      "start_date": "2026-12-12",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.discoverhongkong.com/eng/events/event.id91542.%E7%8E%A9%E8%BD%89%E5%86%AC%E6%97%A5%E5%9C%92.html"
+    },
+    {
+      "id": "37bced52-44f2-4c1c-86fa-eedcf4835ab7",
+      "source_revision": "2026-12-08 12:55:38.930076+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/lcsd-fantasy-space.webp",
+      "title_tc": "冬日開懷集｜SSAK創意劇團《幻想空間》",
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2010.html"
+    },
+    {
+      "id": "ef678194-4882-419f-be81-bd1ffee5d438",
+      "source_revision": "2026-12-07 16:46:48.183898+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/winter-farm.webp",
+      "title_tc": "嘉道理農場「小小冬日探險家2026」",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-04",
+      "source_url": "https://www.kfbg.org/tc/events/little-winter-explorers-2026"
+    },
+    {
+      "id": "6ab5086b-2022-4cbe-8d8e-fc1c2c84baf5",
+      "source_revision": "2026-12-10 02:51:58.488877+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/conversing-colours.webp",
+      "title_tc": "物色對話",
+      "start_date": "2026-12-01",
+      "end_date": "2027-04-05",
+      "source_url": "https://hk.art.museum/tc/web/ma/exhibitions-and-events/conversing_colours.html"
+    },
+    {
+      "id": "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/west-kowloon-christmas.webp",
+      "title_tc": "西九聖誕2026「願望啟航」",
+      "start_date": "2026-12-04",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.discoverhongkong.com/tc/events/event.id92482.%E8%A5%BF%E4%B9%9D%E8%81%96%E8%AA%95-2026.html"
+    },
+    {
+      "id": "3c1af29a-b029-4261-9934-6f73d9cf0129",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-starry-night-window.webp",
+      "title_tc": "聖誕藝術營｜手繪星夜玫瑰窗",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_window_painting_art_camp_english"
+    },
+    {
+      "id": "4da2fead-cbd0-49d3-a589-3239025860e7",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/bounce-fest.webp",
+      "title_tc": "Hong Kong Bounce Fest｜香港地巨型充氣嘉年華",
+      "start_date": "2026-12-18",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.discoverhongkong.com/eng/events/event.id91522.hong-kong-bounce-fest.html"
+    },
+    {
+      "id": "25fffd3e-f146-4d32-81b3-8af1ee182e5e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-young-painter.webp",
+      "title_tc": "聖誕藝術營｜小小畫家藝術工作室",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_ballpointpen_drawing_oil_painting_chinese_ink_art_camp"
+    },
+    {
+      "id": "ca8e532b-7442-4e37-9116-794baef0f572",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/cambrian-party.webp",
+      "title_tc": "怪誕寒武紀",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html"
+    },
+    {
+      "id": "7b7bf3c8-2fae-49cf-952f-bddecdc1372a",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/everyday-wonders.webp",
+      "title_tc": "M+｜親子隨玩現場：日常的奇妙時刻",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-story-time-with-everyday-wonders/"
+    },
+    {
+      "id": "f2f484bf-3b1e-455e-b624-8b9a9b0daf69",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/prehistoric-life.webp",
+      "title_tc": "溯古尋龍",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html"
+    },
+    {
+      "id": "ecdb8f39-f11c-43cb-9fd7-5765097d5ae3",
+      "source_revision": "2026-12-17 03:12:13.352547+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp",
+      "title_tc": "廣東歌聖誕沙灘歷奇｜CANTO-mas on the Beach",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.hk-good-times.com/programme"
+    },
+    {
+      "id": "9cd4879e-f062-45ae-ae10-bdd487449ee9",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "聖誕故事及禮物手工（粵語）｜沙田公共圖書館",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308906/storytelling-for-children"
+    },
+    {
+      "id": "fa3bfeab-30af-42e2-874c-e43ef007e8d4",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/unusual-drawing.webp",
+      "title_tc": "M+｜親子隨玩現場：畫畫不尋常",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-unusual-drawing/"
+    },
+    {
+      "id": "3b0693b7-3698-4a8e-8caa-cae84496fcbb",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-nature-atelier.webp",
+      "title_tc": "聖誕藝術營｜大自然藝術工作室",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_horticultural_ceramics_photography_art_camp"
+    },
+    {
+      "id": "3d0a8009-dd4e-4bb3-ba7e-475edaa70487",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "親子教養故事及情節繪畫（粵語）｜尖沙咀公共圖書館",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307234/storytelling-for-children-cantonese"
+    },
+    {
+      "id": "f8c6498c-17f7-473e-9ab2-97dffbcef59c",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-renaissance-art.webp",
+      "title_tc": "聖誕藝術營｜探索文藝復興藝術",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_renaissance_painting_art_camp"
+    },
+    {
+      "id": "702e7dd1-92a6-4645-86f4-93825c1dcec9",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-landscape-oil.webp",
+      "title_tc": "聖誕藝術營｜油畫風景再想像",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_oil_painting_art_camp"
+    },
+    {
+      "id": "0679e771-67e3-4104-878d-a85efcd4d47b",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/unusual-drawing.webp",
+      "title_tc": "M+｜親子隨玩現場：畫畫不尋常",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-unusual-drawing/"
+    },
+    {
+      "id": "c6e0ae68-ffa0-4c33-ac19-84f43091b9be",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/everyday-wonders.webp",
+      "title_tc": "M+｜親子隨玩現場：日常的奇妙時刻",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-story-time-with-everyday-wonders/"
+    },
+    {
+      "id": "0f0acf45-8bdc-4993-aef9-626b5e92bc32",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/harbour-carnival.webp",
+      "title_tc": "友邦嘉年華 2026–2027",
+      "start_date": "2026-12-22",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.aiacarnival.com/zh-hant-hk/carnival-tickets"
+    },
+    {
+      "id": "847d32ae-fcc5-4fd9-921f-2fd6d82cb58c",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-ink-calligraphy.webp",
+      "title_tc": "聖誕藝術營｜中國水墨與書法之旅",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_chinese_ink_calligraphy_english_art_camp"
+    },
+    {
+      "id": "adb477ef-ef26-424f-b9ed-27501f21a89b",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/nature-palette.webp",
+      "title_tc": "自然調色盤",
+      "start_date": "2026-12-23",
+      "end_date": "2026-12-23",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html"
+    },
+    {
+      "id": "87d88eec-3974-438e-895c-af9cc7b81756",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-christmas-picture-book.webp",
+      "title_tc": "聖誕藝術營｜繪本創作：我的聖誕樹",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_picture_book_creation_art_camp"
+    },
+    {
+      "id": "2702e06b-c403-46df-bf88-aea768adb7f0",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/black-kites.webp",
+      "title_tc": "翱翔天際：與麻鷹飛",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html"
+    },
+    {
+      "id": "f7f59f6c-a084-4bf4-bf14-52072c096429",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "親子故事及黏土食物手工（粵語）｜將軍澳公共圖書館",
+      "start_date": "2027-01-17",
+      "end_date": "2027-01-17",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306721/storytelling-for-children-cantonese"
+    },
+    {
+      "id": "244758d1-5e41-413f-94dd-9d68fbaf89ba",
+      "source_revision": "2026-12-08 12:55:38.930076+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/lcsd-four-days.webp",
+      "title_tc": "冬日開懷集｜鬼馬劇團《搗蛋四人組》",
+      "start_date": "2027-01-08",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html"
+    },
+    {
+      "id": "ddfa5f8b-7895-403e-9d8e-aad0487663fd",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-01-24",
+      "end_date": "2027-01-24",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "88f5f2b9-6707-42ae-8daf-fb4d894bc922",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-02-21",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "6689bc14-c90b-4377-af65-ff302b43f041",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hong-kong-flower-show-2027.webp",
+      "title_tc": "香港花卉展覽2027",
+      "start_date": "2027-03-12",
+      "end_date": "2027-03-21",
+      "source_url": "https://www.lcsd.gov.hk/tc/hkfs/2027/index.html"
+    },
+    {
+      "id": "490a06c5-b56f-455a-9da6-ff48c1feffab",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "0c7f2c60-0ca5-42fb-9e42-a641080ee853",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-02-21",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "f2e718fc-695f-4014-901a-f57bcf7b6c01",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-01-24",
+      "end_date": "2027-01-24",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "8335d32f-f176-4bd0-a61c-f311615661e6",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-01-31",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "c06c4fc4-8713-4260-b669-8298fa4aa235",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "b9ff09b5-8498-43b0-a7bc-602a9bc2ce2e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-01-31",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "581bb912-ef4f-4984-a35e-e624869db922",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "d089551c-8871-44d0-aea5-f75b90b57521",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-23",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-23",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-26",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "42c09e74-8f87-4d57-841a-978a104fa222",
+      "source_revision": "2026-12-12 16:24:25.002481+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/legendary-people-books-ai-20261219.webp",
+      "title_tc": "兒童書籍介紹：名人傳奇故事",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies"
+    },
+    {
+      "id": "a2b46df5-74ef-435e-ab4d-1cc143ecebc4",
+      "source_revision": "2026-12-08 16:42:44.363751+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/disney-christmas-ai-20261219.webp",
+      "title_tc": "香港迪士尼樂園｜奇妙聖誕 A Disney Christmas",
+      "start_date": "2026-11-17",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/"
+    },
+    {
+      "id": "c6d4d874-59b4-4535-9d16-109a22b98d44",
+      "source_revision": "2026-12-09 01:57:49.314993+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/tai-kwun-joy-ai-20261219.webp",
+      "title_tc": "馬會 x 大館 — 小心意 • 大眾樂2026",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853"
+    }
+  ],
+  "hidden_aliases": [
+    {
+      "id": "041884ff-12e6-49f9-b9fb-e21aa6a9cb6b",
+      "canonical_id": "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "cdf36535-b628-471f-99e0-205733aeb6a2",
+      "canonical_id": "581bb912-ef4f-4984-a35e-e624869db922",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "e2780674-6939-4c14-a17b-9105f0e23336",
+      "canonical_id": "d089551c-8871-44d0-aea5-f75b90b57521",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "42179dc4-d4b0-49a1-9300-6f5939d9efb2",
+      "canonical_id": "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "4e0230e8-1f9c-47d0-bd7e-5961d2b5c60f",
+      "canonical_id": "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "f7c8da0d-f6ee-4c88-bdc9-239bd8526a88",
+      "canonical_id": "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    }
+  ],
+  "notes": [
+    "64 inserts verified by staging SQL; six exact older unowned aliases hidden; 15 pre-existing drafts untouched. Cover-format row count is not qualified event-card count.",
+    "No production changes made by this operation. Stage table event_series_members is missing; fallback groups only canonical reviewed IDs. Stage preview protected HTTP access returned 403."
+  ],
+  "rollback_rehearsal": "PASS: atomic staging archive/restore was executed inside a deliberately reverted subtransaction; all 64 inserted and six hidden rows verified unchanged afterwards."
+}

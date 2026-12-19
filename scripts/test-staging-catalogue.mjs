@@ -1,0 +1,37 @@
+// Read-only catalogue QA against the disposable app and actual isolated staging DB.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import sharp from "sharp";
+import { readPublicSearchPages } from "./read-public-search-pages.mjs";
+import { groupMatched } from "../lib/events/verified-series.ts";
+assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,"https://gwoiocllrgdwuxzibcuu.supabase.co","STAGING ONLY");
+assert.ok(!process.env.HKFF_STAGING_SERVICE_KEY,"Catalogue audit must not access service-role key");
+const base="http://127.0.0.1:3001";
+const manifest=JSON.parse(await readFile("docs/relaunch-v4-staging-catalogue.json","utf8"));
+const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+let ready=false;
+for(let i=0;i<120;i++){try{const r=await fetch(base+"/api/public/events/search?limit=1");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
+assert.ok(ready,"Staging catalogue API unavailable");
+const {events,total}=await readPublicSearchPages(async q=>{const r=await fetch(base+"/api/public/events/search"+q,{signal:AbortSignal.timeout(30000)});assert.equal(r.status,200);return r.json();});
+const byId=new Map(events.map(e=>[e.id,e]));
+const active=manifest.rows.filter(e=>e.end_date>=today);
+const failures=[];
+for(const row of active){const event=byId.get(row.id);if(!event||event.cover_image_url!==row.cover||event.start_date!==row.start_date||event.end_date!==row.end_date||event.title_tc!==row.title_tc)failures.push({id:row.id,error:"Candidate missing or changed"});}
+for(const alias of manifest.hidden_aliases){if(byId.has(alias.id))failures.push({id:alias.id,error:"Hidden duplicate visible"});}
+const eligible=events.filter(e=>!e.is_full && e.start_date && (e.end_date||e.start_date)>=today);
+const covers=new Map();
+for(const event of eligible){const ids=covers.get(event.cover_image_url)||[];ids.push(event.id);covers.set(event.cover_image_url,ids);}
+const paths=[...covers.keys()];
+let decoded=0;
+for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async path=>{try{
+ const local=/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(path);
+ const firstParty=/^https:\/\/www\.hkfamilyfun\.com\/images\/official-event-covers\/[a-z0-9-]+\.webp$/.test(path);
+ assert.ok(local||firstParty,"Unreviewed external/placeholder cover");
+ const res=await fetch(base+(local?path:new URL(path).pathname),{signal:AbortSignal.timeout(20000),redirect:"manual"});
+ assert.equal(res.status,200);assert.match(res.headers.get("content-type")||"",/image\/webp/i);
+ const bytes=Buffer.from(await res.arrayBuffer());const m=await sharp(bytes).metadata();assert.ok(m.width>=480&&m.height>=250);await sharp(bytes).raw().toBuffer();decoded++;
+ }catch(e){failures.push({path,ids:covers.get(path),error:e.message});}}));}
+const members=eligible.every(e=>e.series_membership_loaded)?eligible.filter(e=>e.series_id).map(e=>({event_id:e.id,series_id:e.series_id,sort_order:e.series_order||0})):null;
+const grouped=groupMatched(eligible,eligible,members);
+console.log("STAGING CATALOGUE AUDIT",JSON.stringify({apiRecords:total,activeCandidateRows:active.length,matchedCandidates:active.filter(e=>byId.has(e.id)).length,eligibleRows:eligible.length,groupedCards:grouped.length,distinctCoverPaths:paths.length,decodedCoverPaths:decoded,seriesMembershipLoaded:members!==null,failures,launchQualified:false,reason:"Count is technical readiness only; official facts, rights and complete browser card verification still required"}));
+assert.deepEqual(failures,[],"Staging technical catalogue checks failed");
