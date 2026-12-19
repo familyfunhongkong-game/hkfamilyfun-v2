@@ -18,12 +18,15 @@ const originalPoster="https://www.hkfamilyfun.com/images/official-event-covers/c
 const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const currentCandidates=candidates.filter(e=>e.endDate>=today);
 // Reused historical vector paths are permitted only for the exact reviewed raster bytes.
-const replacements=JSON.parse(await readFile("assets/editorial-cover-source/december-18-2026.json","utf8"));
-const museumReplacements=JSON.parse(await readFile("assets/editorial-cover-source/hkpm-december-2026.json","utf8"));
-assert.equal(replacements.length,8);
-assert.equal(museumReplacements.length,4);
-const approved=new Map([...replacements,...museumReplacements].map(e=>[e.cover,e.sha256]));
-assert.equal(approved.size,12);
+const replacements=[];
+for (const [file,count] of [["december-18-2026",8],["hkpm-december-2026",4],["hkaf-ice-library-2026",9],["festive-december-2026",4],["winter-programmes-2027",26]]) {
+ const batch=JSON.parse(await readFile("assets/editorial-cover-source/"+file+".json","utf8"));
+ assert.equal(batch.length,count,file);
+ for (const entry of batch) assert.match(entry.sha256,/^[0-9a-f]{64}$/);
+ replacements.push(...batch);
+}
+const approved=new Map(replacements.map(e=>[e.cover,e.sha256]));
+assert.equal(approved.size,51);
 const eventIdsByPath=new Map();
 for(const event of all.events){
  const ids=eventIdsByPath.get(event.cover_image_url)||[];

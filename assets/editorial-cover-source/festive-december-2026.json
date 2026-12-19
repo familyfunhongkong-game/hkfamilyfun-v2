@@ -1,0 +1,34 @@
+[
+  {
+    "eventId": "c6d4d874-59b4-4535-9d16-109a22b98d44",
+    "cover": "/images/ai-event-covers/tai-kwun-joy-2026.webp",
+    "sha": "ea3c99a3879d896b21b88ca9bae286a71f20262d",
+    "sha256": "9b7a6fc23ee1d334ad5875391a7ce59abddc086b9ae159b9ce984e822ec600b2",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853"
+  },
+  {
+    "eventId": "5b3d3173-cc3a-4cae-8600-c4d16884496b",
+    "cover": "/images/ai-event-covers/hkac-pottery-2026.webp",
+    "sha": "1a0e79b9723b4a2c57ba6582f447d7fd30793bd0",
+    "sha256": "c4421bb1841eff1940d0d35a9b65cfc52d034a3b817089e31e81423fac1fafc2",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_ceramics_art_camp_2026"
+  },
+  {
+    "eventId": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+    "cover": "/images/ai-event-covers/mcp-magic-2026.webp",
+    "sha": "6662ff3bdd48f999764fb59441a838b81804b853",
+    "sha256": "de12b46c6f5575985b332d4925a558901014f92e3e647667c10f780387053559",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.metrocityplaza.com/tc/central/events-promotions/promotions/2540"
+  },
+  {
+    "eventId": "a2b46df5-74ef-435e-ab4d-1cc143ecebc4",
+    "cover": "/images/ai-event-covers/festive-park-2026.webp",
+    "sha": "5e076e461a9c67d7e6e6967e3494a56560d92880",
+    "sha256": "c57b60d986a4cb7d0efb45a4b5802ac0d883aaecc94e7bca72c3569e00f72b78",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/"
+  }
+]

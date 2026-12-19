@@ -18,10 +18,14 @@ const active=manifest.rows.filter(e=>e.end_date>=today);
 const failures=[];
 for(const row of active){const event=byId.get(row.id);if(!event||event.cover_image_url!==row.cover||event.start_date!==row.start_date||event.end_date!==row.end_date||event.title_tc!==row.title_tc)failures.push({id:row.id,error:"Candidate missing or changed"});}
 for(const alias of manifest.hidden_aliases){if(byId.has(alias.id))failures.push({id:alias.id,error:"Hidden duplicate visible"});}
+for(const row of manifest.pending_candidates||[]){if(byId.has(row.id))failures.push({id:row.id,error:"Unapproved candidate visible"});}
+for(const row of manifest.corrected_hidden_drafts||[]){if(byId.has(row.id))failures.push({id:row.id,error:"Unapproved corrected draft visible"});}
 const eligible=events.filter(e=>!e.is_full && e.start_date && (e.end_date||e.start_date)>=today);
 const covers=new Map();
 for(const event of eligible){const ids=covers.get(event.cover_image_url)||[];ids.push(event.id);covers.set(event.cover_image_url,ids);}
-const paths=[...covers.keys()];
+const publicPaths=[...covers.keys()];
+const pendingPaths=(manifest.pending_candidates||[]).filter(e=>e.end_date>=today).map(e=>e.cover);
+const paths=[...new Set([...publicPaths,...pendingPaths])];
 let decoded=0;
 for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async path=>{try{
  const local=/^\/images\/ai-event-covers\/[a-z0-9-]+\.webp$/.test(path);
@@ -33,5 +37,5 @@ for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async 
  }catch(e){failures.push({path,ids:covers.get(path),error:e.message});}}));}
 const members=eligible.every(e=>e.series_membership_loaded)?eligible.filter(e=>e.series_id).map(e=>({event_id:e.id,series_id:e.series_id,sort_order:e.series_order||0})):null;
 const grouped=groupMatched(eligible,eligible,members);
-console.log("STAGING CATALOGUE AUDIT",JSON.stringify({apiRecords:total,activeCandidateRows:active.length,matchedCandidates:active.filter(e=>byId.has(e.id)).length,eligibleRows:eligible.length,groupedCards:grouped.length,distinctCoverPaths:paths.length,decodedCoverPaths:decoded,seriesMembershipLoaded:members!==null,failures,launchQualified:false,reason:"Count is technical readiness only; official facts, rights and complete browser card verification still required"}));
+console.log("STAGING CATALOGUE AUDIT",JSON.stringify({apiRecords:total,activeCandidateRows:active.length,matchedCandidates:active.filter(e=>byId.has(e.id)).length,eligibleRows:eligible.length,groupedCards:grouped.length,distinctCoverPaths:publicPaths.length,privateCandidateCoverPaths:pendingPaths.length,totalDecodedCoverPaths:decoded,seriesMembershipLoaded:members!==null,failures,launchQualified:false,reason:"Count is technical readiness only; official facts, rights and complete browser card verification still required"}));
 assert.deepEqual(failures,[],"Staging technical catalogue checks failed");

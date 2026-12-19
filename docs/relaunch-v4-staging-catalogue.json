@@ -644,6 +644,16 @@
       "start_date": "2026-12-01",
       "end_date": "2027-01-03",
       "source_url": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853"
+    },
+    {
+      "id": "5b3d3173-cc3a-4cae-8600-c4d16884496b",
+      "source_revision": "2026-12-19 20:00:12.324212+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover": "/images/ai-event-covers/hkac-pottery-2026.webp",
+      "title_tc": "Jingle Joy 聖誕奇藝營：沿陶藝術遊",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_ceramics_art_camp_2026"
     }
   ],
   "hidden_aliases": [
@@ -692,7 +702,344 @@
   ],
   "notes": [
     "64 inserts verified by staging SQL; six exact older unowned aliases hidden; 15 pre-existing drafts untouched. Cover-format row count is not qualified event-card count.",
-    "No production changes made by this operation. Stage table event_series_members is missing; fallback groups only canonical reviewed IDs. Stage preview protected HTTP access returned 403."
+    "No production changes made by this operation. Stage table event_series_members is missing; fallback groups only canonical reviewed IDs. Stage preview protected HTTP access returned 403.",
+    "2026-12-19 follow-up: eight unowned production projections, one pottery candidate visible in isolated staging only; seven arts candidates hidden pending exact schedule/price/availability. Nine hidden science drafts corrected to traditional Chinese official pages; four now have explicit repeated dates. No personal data copied. Pottery source confirmed dates, hours, age and price but current availability remains unverified, not launch-qualified."
   ],
-  "rollback_rehearsal": "PASS: atomic staging archive/restore was executed inside a deliberately reverted subtransaction; all 64 inserted and six hidden rows verified unchanged afterwards."
+  "rollback_rehearsal": "PASS: atomic staging archive/restore was executed inside a deliberately reverted subtransaction; all 64 inserted and six hidden rows verified unchanged afterwards.",
+  "pending_candidates": [
+    {
+      "id": "e3498f2a-702f-4e30-af40-de71ffce8c6a",
+      "title_tc": "深空同遊：《島與群島》",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-islands.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Island-and-Islands-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "f31b18158d3af5fe79c856de9573dbbcc2e27b797da7c8813f2fc4483eb821d7",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "60415e1d-2bd7-4d41-ab2e-ec1072f837e9",
+      "title_tc": "曾韻 × 韋子健——圓號與鋼琴的童話歷險記",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "cover": "/images/ai-event-covers/hkaf-horn-piano.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Horn-and-Piano-Fairytale-Adventure",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "bb01339e3fa268a481a95a73cdd8136506e8fb7c9b372962b9d9b61dc1c9602f",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "4a15e1b6-776e-46a8-b816-4faa17166b89",
+      "title_tc": "深空同遊：《世外》",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-knot.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Another-World-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "d8d9844b0e537bf67f769a17ca8f7e19b2d9ae10144e5ed9bfc91d547e7e33f7",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "baa7259f-00da-4584-b189-d90a851675b3",
+      "title_tc": "深空同遊：全民遊樂場",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-game.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Game-On-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "63357938050418685c4eb41ddeb5dd4600a38478249d69f90183a5e2bb11dc81",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "27c2111a-026e-4d7c-8ccd-25bf8cff54ad",
+      "title_tc": "深空同遊：文明深觀",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-monuments.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Masterpieces-and-Monuments-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "0faffc8d596c88d0f2b544a90a0f68d0e4cb708c56463b7954080178c335acfd",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "754b6548-cd6f-4efc-a496-ff8522091659",
+      "title_tc": "深空同遊：自然之境",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-nature.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Wonders-of-Natural-Science-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "f7e374268a92771576f8d8fc2fc1805321f84762fe93e632a70c49c916e9f06e",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "5b0071ee-896b-451b-9dca-e15114a34f85",
+      "title_tc": "陳瑋亮與林芍彬管風琴演奏會",
+      "start_date": "2027-03-20",
+      "end_date": "2027-03-20",
+      "cover": "/images/ai-event-covers/hkaf-organ.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Ryan-Chan-and-Anne-Lam-Organ-Recital",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "797b78631f1a1214c5644e01aa5f28e687d43bf944dbd9be4cc51e5385208b7d",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    }
+  ],
+  "corrected_hidden_drafts": [
+    {
+      "id": "bcb23e87-2c11-4e64-910e-3c655d8931b0",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "bcb23e87-2c11-4e64-910e-3c655d8931b0",
+        "revision": "2026-12-10 14:26:01.990806+00",
+        "end_date": "2027-01-06",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-24",
+        "recurrence_type": "weekly",
+        "recurrence_include_dates": [
+          "2027-01-06",
+          "2027-01-24"
+        ],
+        "recurrence_note": "指定日期：2027-01-06、2027-01-24；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "d15dbead-d9d7-4b00-bb9b-fc715224f9bd",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "d15dbead-d9d7-4b00-bb9b-fc715224f9bd",
+        "revision": "2026-12-10 14:26:01.990806+00",
+        "end_date": "2027-01-09",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-09",
+        "recurrence_type": "none",
+        "recurrence_include_dates": [],
+        "recurrence_note": null
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "2a887f95-52f7-4553-bf90-e4b871439762",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "2a887f95-52f7-4553-bf90-e4b871439762",
+        "revision": "2026-12-10 14:26:01.990806+00",
+        "end_date": "2027-01-16",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-27",
+        "recurrence_type": "weekly",
+        "recurrence_include_dates": [
+          "2027-01-16",
+          "2027-01-27"
+        ],
+        "recurrence_note": "指定日期：2027-01-16、2027-01-27；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "ebdb44a0-bab2-434a-9c26-c14d4001c385",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+      "previous": {
+        "id": "ebdb44a0-bab2-434a-9c26-c14d4001c385",
+        "revision": "2026-12-10 14:26:01.990806+00",
+        "end_date": "2027-01-20",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-20",
+        "recurrence_type": "none",
+        "recurrence_include_dates": [],
+        "recurrence_note": null
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
+        "revision": "2026-12-10 14:51:16.996524+00",
+        "end_date": "2027-01-13",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-30",
+        "recurrence_type": "weekly",
+        "recurrence_include_dates": [
+          "2027-01-13",
+          "2027-01-30"
+        ],
+        "recurrence_note": "指定日期：2027-01-13、2027-01-30；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef",
+        "revision": "2026-12-10 14:51:16.996524+00",
+        "end_date": "2027-01-20",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-20",
+        "recurrence_type": "none",
+        "recurrence_include_dates": [],
+        "recurrence_note": null
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "c14d02e4-c7e2-452b-94ea-7371af6bd429",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "previous": {
+        "id": "c14d02e4-c7e2-452b-94ea-7371af6bd429",
+        "revision": "2026-12-10 14:56:50.580939+00",
+        "end_date": "2027-02-20",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/pg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/pg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-02-20",
+        "recurrence_type": "none",
+        "recurrence_include_dates": [],
+        "recurrence_note": null
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5",
+        "revision": "2026-12-10 13:39:53.485538+00",
+        "end_date": "2027-01-03",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-23",
+        "recurrence_type": "weekly",
+        "recurrence_include_dates": [
+          "2027-01-03",
+          "2027-01-23"
+        ],
+        "recurrence_note": "指定日期：2027-01-03、2027-01-23；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    },
+    {
+      "id": "917f4732-1852-4316-ae8c-8f7323d68932",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "previous": {
+        "id": "917f4732-1852-4316-ae8c-8f7323d68932",
+        "revision": "2026-12-10 14:51:16.996524+00",
+        "end_date": "2027-01-17",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "recurrence_note": null,
+        "event_url": null,
+        "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+        "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+      },
+      "corrected": {
+        "end_date": "2027-01-17",
+        "recurrence_type": "none",
+        "recurrence_include_dates": [],
+        "recurrence_note": null
+      },
+      "hold": "Existing cover provenance not established; remains hidden pending review."
+    }
+  ],
+  "followup_rollback_rehearsal": "PASS: restored nine draft fields and archived eight candidates within a deliberately reverted subtransaction; all 17 revisions unchanged.",
+  "followup_main": "c0cce921393ad4b87cccfa569181a516a11a99f3"
 }
