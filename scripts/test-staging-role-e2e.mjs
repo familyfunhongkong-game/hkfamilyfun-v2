@@ -65,6 +65,36 @@ try{
   await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",password]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
   await sleep(400);await ev("document.querySelector('form').requestSubmit()");
  };
+ // Only the public provider listing is simulated. Never follow an external OAuth redirect.
+ for (const enabled of [true, false]) {
+  const source = `{
+   const original = window.fetch.bind(window);
+   window.fetch = (request, options) => {
+    if (new URL(request.url || request, location.href).pathname !== "/auth/v1/settings") return original(request, options);
+    document.documentElement.dataset.providerProbe = "done";
+    return Promise.resolve(Response.json({external:{google:true,facebook:true}}, {status:${enabled ? 200 : 503}}));
+   };
+  }`;
+  const {identifier}=await cmd("Page.addScriptToEvaluateOnNewDocument",{source});
+  try {
+   for(const register of [false,true]){
+    await go("/merchant/account?mode="+(register?"register":"login"));
+    await wait("location.search === '?mode="+(register?"register":"login")+"' && document.documentElement.dataset.providerProbe === 'done' && !!document.querySelector('input[type=email]')");
+    const google="Array.from(document.querySelectorAll('button')).find(b=>b.innerText.includes('Google'))";
+    if(enabled) await wait("!!("+google+")");
+    assert.equal(await ev("document.querySelector('main').innerText.includes('Facebook')"),false,"unreleased Facebook must not be advertised");
+    assert.equal(await ev("!!("+google+")"),enabled);
+    if(register){
+     assert.equal(await ev("document.querySelector('button[type=submit]').disabled"),true);
+     if(enabled) assert.equal(await ev("("+google+").disabled"),true);
+     await ev("document.querySelector('input[type=checkbox][required]').click()");
+     await wait("!document.querySelector('button[type=submit]').disabled");
+     if(enabled) assert.equal(await ev("("+google+").disabled"),false);
+    }
+   }
+  } finally { await cmd("Page.removeScriptToEvaluateOnNewDocument",{identifier}); }
+ }
+ pass("merchant login and registration provider visibility, consent and email fallback with simulated settings");
  await login("/admin/login",member);await wait("document.body.innerText.includes('沒有 HK Family Fun Admin 權限')");pass("member denied Admin via actual browser");
  await login("/admin/login",admin);await wait("location.pathname==='/admin'");pass("Admin browser login");
  await go("/admin/merchants?merchant_id="+merchantId);

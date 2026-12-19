@@ -35,13 +35,14 @@ export default function MerchantLoginPanel() {
 
 
   const signInWithSocial = async (provider: "google" | "facebook") => {
-    if (socialLoading) return;
+    if (socialLoading || isSubmitting) return;
     const label = provider === "google" ? "Google" : "Facebook";
     setErrorMessage("");
     setSocialLoading(provider);
     try {
       const availability = await socialSignInAvailability(provider);
       if ((provider === "facebook" && !facebookLive) || availability !== "enabled") {
+        setAvailableSocial(current => ({ ...current, [provider]: false }));
         setErrorMessage(`暫時未能使用 ${label} 登入，請改用電郵登入。`);
         return;
       }
@@ -54,7 +55,7 @@ export default function MerchantLoginPanel() {
         options: { redirectTo: `${window.location.origin}/merchant/dashboard` },
       });
       if (error) {
-        setErrorMessage(`${label} 登入未能啟動。請檢查登入設定或使用電郵及密碼登入。`);
+        setErrorMessage(`${label} 登入未能啟動。請稍後再試或使用電郵及密碼登入。`);
       }
     } catch {
       setErrorMessage(`${label} 登入暫時未能使用，請稍後重試或使用電郵登入。`);
@@ -65,6 +66,7 @@ export default function MerchantLoginPanel() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting || socialLoading) return;
     setErrorMessage("");
 
     const client = supabase;
@@ -75,25 +77,29 @@ export default function MerchantLoginPanel() {
     }
 
     setIsSubmitting(true);
+    try {
 
-    const { error } = await client.auth.signInWithPassword({
-      email,
-      password,
-    });
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    setIsSubmitting(false);
+      if (error) {
+        if (error.message.toLowerCase().includes("email not confirmed")) {
+          setErrorMessage("請先到電郵信箱確認帳戶，再重新登入。");
+          return;
+        }
 
-    if (error) {
-      if (error.message.toLowerCase().includes("email not confirmed")) {
-        setErrorMessage("請先到電郵信箱確認帳戶，再重新登入。");
+        setErrorMessage("電郵或密碼不正確。");
         return;
       }
 
-      setErrorMessage("電郵或密碼不正確。");
-      return;
+      router.replace("/merchant/dashboard");
+    } catch {
+      setErrorMessage("暫時無法連接帳戶服務，請稍後再試。");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    router.replace("/merchant/dashboard");
   };
 
   return (
@@ -119,20 +125,20 @@ export default function MerchantLoginPanel() {
           {(availableSocial.google || availableSocial.facebook) && (
           <>
           <div className="mt-6 grid gap-3">
-            {availableSocial.google && <button type="button" disabled={socialLoading !== null}
+            {availableSocial.google && <button type="button" disabled={socialLoading !== null || isSubmitting}
               onClick={() => void signInWithSocial("google")}
               className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-950 hover:bg-slate-50 disabled:opacity-60">
               <span aria-hidden="true" className="font-black text-blue-600">G</span>
               {socialLoading === "google" ? "正在連接 Google…" : "使用 Google 登入"}
             </button>}
-            {availableSocial.facebook && <button type="button" disabled={socialLoading !== null}
+            {availableSocial.facebook && <button type="button" disabled={socialLoading !== null || isSubmitting}
               onClick={() => void signInWithSocial("facebook")}
               className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-bold text-white hover:bg-[#166FE5] disabled:opacity-60">
               <span aria-hidden="true" className="text-lg font-black">f</span>
               {socialLoading === "facebook" ? "正在連接 Facebook…" : "使用 Facebook 登入"}
             </button>}
           </div>
-          <p className="mt-3 text-center text-xs text-slate-500">首次使用 Google 或 Facebook 登入，請登入後完成商戶登記。</p>
+          <p className="mt-3 text-center text-xs text-slate-500">首次使用社交帳戶登入，請登入後完成商戶登記。</p>
           <div className="mt-5 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />或使用電郵及密碼<span className="h-px flex-1 bg-slate-200" /></div>
           </>
           )}
@@ -180,7 +186,7 @@ export default function MerchantLoginPanel() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || socialLoading !== null}
               className="w-full rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? "登入中…" : "登入 Merchant Portal"}
