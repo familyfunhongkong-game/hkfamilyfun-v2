@@ -66,4 +66,12 @@ export const AVAILABLE_AI_COVERS = new Set<string>([
   "/images/ai-event-covers/west-kowloon-christmas.webp",
   "/images/ai-event-covers/wetland-discovery.webp",
   "/images/ai-event-covers/winter-farm.webp",
+  "/images/ai-event-covers/nutcracker-ballet.webp",
+  "/images/ai-event-covers/harbour-carnival.webp",
+  "/images/ai-event-covers/bounce-fest.webp",
+  "/images/ai-event-covers/picture-book-display.webp",
+  "/images/ai-event-covers/ngong-ping-milk-tea.webp",
+  "/images/ai-event-covers/victoria-park-expo.webp",
+  "/images/ai-event-covers/santas-happiness-lab.webp",
+  "/images/ai-event-covers/winter-gala.webp",
 ]);
