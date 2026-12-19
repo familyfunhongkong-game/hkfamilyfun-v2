@@ -17,6 +17,13 @@ const originalPoster="https://www.hkfamilyfun.com/images/official-event-covers/c
 // candidates are separate asset checks; ended candidates do not block relaunch.
 const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const currentCandidates=candidates.filter(e=>e.endDate>=today);
+// Reused historical vector paths are permitted only for the exact reviewed raster bytes.
+const replacements=JSON.parse(await readFile("assets/editorial-cover-source/december-18-2026.json","utf8"));
+const museumReplacements=JSON.parse(await readFile("assets/editorial-cover-source/hkpm-december-2026.json","utf8"));
+assert.equal(replacements.length,8);
+assert.equal(museumReplacements.length,4);
+const approved=new Map([...replacements,...museumReplacements].map(e=>[e.cover,e.sha256]));
+assert.equal(approved.size,12);
 const eventIdsByPath=new Map();
 for(const event of all.events){
  const ids=eventIdsByPath.get(event.cover_image_url)||[];
@@ -26,13 +33,14 @@ const review=JSON.parse(await readFile("docs/relaunch-event-corrections-20261219
 const reviewCovers=review.corrections.filter(e=>e.cover_candidate && e.expected.end_date>=today).map(e=>e.cover_candidate);
 assert.equal(new Set(reviewCovers.map(e=>e.path)).size,reviewCovers.length);
 for (const e of reviewCovers) { assert.equal(e.review,"private_pending"); assert.equal(e.required_label_tc,"AI示意圖"); assert.equal(e.required_label_en,"AI illustration"); }
-const paths=[...new Set([originalPoster,...currentCandidates.map(e=>e.cover),...reviewCovers.map(e=>e.path),...eventIdsByPath.keys()])];
+const paths=[...new Set([originalPoster,...approved.keys(),...currentCandidates.map(e=>e.cover),...reviewCovers.map(e=>e.path),...eventIdsByPath.keys()])];
 const failures=[];
 const recordFailure=(path,kind,error)=>{
  const failure={path,kind,eventIds:eventIdsByPath.get(path)||[],message:error instanceof Error?error.message:String(error)};
  failures.push(failure);console.error("FAIL cover",JSON.stringify(failure));
 };
 for(const path of [...new Set(manifest.filter(e=>e.visualStatus==="vector_rejected").map(e=>e.cover))]){
+ if(approved.has(path)) continue;
  try {
  const r=await fetch(base+path,{redirect:"manual",signal:AbortSignal.timeout(30000)});
  assert.ok([404,503].includes(r.status),path+" rejected vector unexpectedly served");
@@ -52,6 +60,7 @@ for(const path of paths){
  assert.equal(r.status,200,"HTTP "+r.status+" for "+path);
  assert.match(r.headers.get("content-type")||"",ownedEditorial?/image\/svg\+xml/i:/image\/webp/i,path);
  const buf=Buffer.from(await r.arrayBuffer());
+ if(approved.has(path)) assert.equal(createHash("sha256").update(buf).digest("hex"),approved.get(path),path+" reviewed replacement digest");
  const m=await sharp(buf).metadata();
  const candidateReview=reviewCovers.find(e=>e.path===path);
  if(candidateReview){assert.equal(createHash("sha256").update(buf).digest("hex"),candidateReview.sha256,path+" AI candidate provenance");assert.equal(m.width,candidateReview.width);assert.equal(m.height,candidateReview.height);assert.equal(m.format,"webp");}
