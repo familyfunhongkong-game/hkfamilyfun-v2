@@ -1,0 +1,74 @@
+[
+  {
+    "eventId": "4a15e1b6-776e-46a8-b816-4faa17166b89",
+    "cover": "/images/ai-event-covers/deep-space-knot.webp",
+    "sha": "6818326dc4b3506c34ae3d1c1086473a164dbc06",
+    "sha256": "d8d9844b0e537bf67f769a17ca8f7e19b2d9ae10144e5ed9bfc91d547e7e33f7",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Another-World-at-Deep-Space"
+  },
+  {
+    "eventId": "baa7259f-00da-4584-b189-d90a851675b3",
+    "cover": "/images/ai-event-covers/deep-space-game.webp",
+    "sha": "d33adda4e9b10337b9ada68369036fcaa0a9c176",
+    "sha256": "63357938050418685c4eb41ddeb5dd4600a38478249d69f90183a5e2bb11dc81",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Game-On-at-Deep-Space"
+  },
+  {
+    "eventId": "e3498f2a-702f-4e30-af40-de71ffce8c6a",
+    "cover": "/images/ai-event-covers/deep-space-islands.webp",
+    "sha": "acfdf92dc1189af221e42c8403ad0298c0b40d97",
+    "sha256": "f31b18158d3af5fe79c856de9573dbbcc2e27b797da7c8813f2fc4483eb821d7",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Island-and-Islands-at-Deep-Space"
+  },
+  {
+    "eventId": "27c2111a-026e-4d7c-8ccd-25bf8cff54ad",
+    "cover": "/images/ai-event-covers/deep-space-monuments.webp",
+    "sha": "76ea6fa7ff46f85222abf18b40cd71241a68a28f",
+    "sha256": "0faffc8d596c88d0f2b544a90a0f68d0e4cb708c56463b7954080178c335acfd",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Masterpieces-and-Monuments-at-Deep-Space"
+  },
+  {
+    "eventId": "754b6548-cd6f-4efc-a496-ff8522091659",
+    "cover": "/images/ai-event-covers/deep-space-nature.webp",
+    "sha": "bc7ab4ec08863a54f9e9261d2d5a30ffcdd047fd",
+    "sha256": "f7e374268a92771576f8d8fc2fc1805321f84762fe93e632a70c49c916e9f06e",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Wonders-of-Natural-Science-at-Deep-Space"
+  },
+  {
+    "eventId": "60415e1d-2bd7-4d41-ab2e-ec1072f837e9",
+    "cover": "/images/ai-event-covers/hkaf-horn-piano.webp",
+    "sha": "9c4084c9c102db4303ac8d0ee7830104001cb72a",
+    "sha256": "bb01339e3fa268a481a95a73cdd8136506e8fb7c9b372962b9d9b61dc1c9602f",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Horn-and-Piano-Fairytale-Adventure"
+  },
+  {
+    "eventId": "5b0071ee-896b-451b-9dca-e15114a34f85",
+    "cover": "/images/ai-event-covers/hkaf-organ.webp",
+    "sha": "7a1fb117241b5bb3afa5e2aed4cd14ab2463f3f8",
+    "sha256": "797b78631f1a1214c5644e01aa5f28e687d43bf944dbd9be4cc51e5385208b7d",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hk.artsfestival.org/tc/programme/Ryan-Chan-and-Anne-Lam-Organ-Recital"
+  },
+  {
+    "eventId": "c804fa39-05d5-4199-8bfa-c55c708baa11",
+    "cover": "/images/ai-event-covers/ice-dance.webp",
+    "sha": "74ec8ea3dbd6368a2a0b10f3084ec25575c33cda",
+    "sha256": "91fa4f7fec3bec85ee31dd4548b75adc88d3941f8451f77e41c1c5c57d729465",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.disneyonice.com/zh-hk/"
+  },
+  {
+    "eventId": "42c09e74-8f87-4d57-841a-978a104fa222",
+    "cover": "/images/ai-event-covers/library-biographies.webp",
+    "sha": "0d1f1c9677f1911263ae51284b6647a901b97ae8",
+    "sha256": "025cf88bc713d19c196b5e9016ca3a705990ef5e0a6d2d181dd9df6be300f53a",
+    "source": "HK Family Fun OpenAI illustration, not an official event image",
+    "official": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies"
+  }
+]

@@ -78,4 +78,13 @@ export const AVAILABLE_AI_COVERS = new Set<string>([
   "/images/ai-event-covers/hkpm-horses.webp",
   "/images/ai-event-covers/hkpm-seasons.webp",
   "/images/ai-event-covers/hkpm-city.webp",
+  "/images/ai-event-covers/deep-space-knot.webp",
+  "/images/ai-event-covers/deep-space-game.webp",
+  "/images/ai-event-covers/deep-space-islands.webp",
+  "/images/ai-event-covers/deep-space-monuments.webp",
+  "/images/ai-event-covers/deep-space-nature.webp",
+  "/images/ai-event-covers/hkaf-horn-piano.webp",
+  "/images/ai-event-covers/hkaf-organ.webp",
+  "/images/ai-event-covers/ice-dance.webp",
+  "/images/ai-event-covers/library-biographies.webp",
 ]);
