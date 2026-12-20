@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
 
 type FormState = {
@@ -67,10 +67,33 @@ function formatDateTime(value?: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("zh-HK", {
+    timeZone: "Asia/Hong_Kong",
     year: "numeric",
     month: "short",
     day: "numeric",
   }).format(date);
+}
+
+// Keep only an opaque, user-scoped lookup key and request UUID in this tab.
+// Re-entering identical data after a lost response must reuse the same order.
+async function retryKey(payload: string) {
+  if (!crypto.subtle) return null;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  return "hkff:ad-retry:" + Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function resolveRequestId(key: string | null) {
+  const id = crypto.randomUUID();
+  if (key) {
+    try {
+      const cached = sessionStorage.getItem(key);
+      if (cached && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(cached)) return cached;
+      sessionStorage.setItem(key, id);
+    } catch {
+      // Private browsing may block storage. Keep same-page retries in memory.
+    }
+  }
+  return id;
 }
 
 const initialState: FormState = {
@@ -85,6 +108,9 @@ const initialState: FormState = {
 
 export default function MerchantAdvertisingEnquiryForm() {
   const [form, setForm] = useState<FormState>(initialState);
+  const pending = useRef<{ payload: string; id: string } | null>(null);
+  const submitting = useRef(false);
+  const [historyError, setHistoryError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [errorText, setErrorText] = useState("");
@@ -105,26 +131,32 @@ export default function MerchantAdvertisingEnquiryForm() {
       return;
     }
 
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session) {
+    setHistoryError(false);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        setHistory([]);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("merchant_advertising_orders")
+        .select(
+          "id,request_id,promotion_type,campaign_name,preferred_start,status,payment_status,quoted_amount,currency,starts_at,ends_at,created_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(12);
+
+      if (error) throw error;
+      if (data) {
+        setHistory(data as AdvertisingOrder[]);
+      }
+    } catch {
       setHistory([]);
+      setHistoryError(true);
+    } finally {
       setHistoryLoading(false);
-      return;
     }
-
-    const { data, error } = await supabase
-      .from("merchant_advertising_orders")
-      .select(
-        "id,request_id,promotion_type,campaign_name,preferred_start,status,payment_status,quoted_amount,currency,starts_at,ends_at,created_at",
-      )
-      .order("created_at", { ascending: false })
-      .limit(12);
-
-    if (!error && data) {
-      setHistory(data as AdvertisingOrder[]);
-    }
-
-    setHistoryLoading(false);
   }, []);
 
   useEffect(() => {
@@ -147,23 +179,25 @@ export default function MerchantAdvertisingEnquiryForm() {
       return;
     }
 
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
-
-    const { data: sessionData, error: sessionError } =
-      await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
-
-    if (sessionError || !token) {
-      setBusy(false);
-      setErrorText("請先登入已批准的商戶帳戶再提交廣告查詢。");
-      return;
-    }
-
-    const id = crypto.randomUUID();
-
     try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (sessionError || !token) {
+        setErrorText("請先登入已批准的商戶帳戶再提交廣告查詢。");
+        return;
+      }
+      const payload = JSON.stringify([sessionData.session?.user.id, form]);
+      const key = await retryKey(payload);
+      if (pending.current?.payload !== payload) {
+        pending.current = { payload, id: resolveRequestId(key) };
+      }
+      const id = pending.current.id;
       const response = await fetch("/api/merchant-advertising-enquiry", {
         method: "POST",
+        signal: AbortSignal.timeout(30000),
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -187,6 +221,10 @@ export default function MerchantAdvertisingEnquiryForm() {
         throw new Error(result.error || result.reason || "提交失敗。");
       }
 
+      if (key) {
+        try { sessionStorage.removeItem(key); } catch { /* Storage disabled. */ }
+      }
+      pending.current = null;
       setRequestId(result.request_id || id);
       setOrderId(result.order_id || "");
       setNotificationWarning(result.notification_warning || "");
@@ -197,11 +235,12 @@ export default function MerchantAdvertisingEnquiryForm() {
       await loadHistory();
     } catch (error) {
       setErrorText(
-        error instanceof Error
+        error instanceof Error && error.name === "Error"
           ? error.message
-          : "暫時未能提交廣告查詢，請稍後再試。",
+          : "未能確認提交結果，請先查看查詢紀錄。可在本頁以相同資料重試。",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -227,7 +266,7 @@ export default function MerchantAdvertisingEnquiryForm() {
       </div>
 
       {message ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-900">
+        <div role="status" className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-900">
           {message}
           {requestId ? (
             <span className="mt-1 block text-xs font-semibold text-emerald-700">
@@ -248,7 +287,7 @@ export default function MerchantAdvertisingEnquiryForm() {
       ) : null}
 
       {errorText ? (
-        <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">
+        <div role="alert" className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">
           {errorText}
           {errorText.includes("登入") ? (
             <Link
@@ -261,7 +300,8 @@ export default function MerchantAdvertisingEnquiryForm() {
         </div>
       ) : null}
 
-      <form onSubmit={submit} className="mt-6 grid gap-4">
+      <form data-testid="ad-enquiry" onSubmit={submit} className="mt-6">
+        <fieldset disabled={busy} className="grid min-w-0 gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs font-black text-slate-600">
             廣告類型 *
@@ -298,6 +338,7 @@ export default function MerchantAdvertisingEnquiryForm() {
           官方 / 活動連結
           <input
             type="url"
+            maxLength={500}
             value={form.official_url}
             onChange={(event) =>
               setForm({ ...form, official_url: event.target.value })
@@ -378,6 +419,7 @@ export default function MerchantAdvertisingEnquiryForm() {
         >
           {busy ? "提交中…" : "提交付費廣告查詢"}
         </button>
+        </fieldset>
       </form>
       </section>
 
@@ -401,7 +443,7 @@ export default function MerchantAdvertisingEnquiryForm() {
           </button>
         </div>
 
-        {historyLoading ? (
+        {historyError ? <button type="button" onClick={() => void loadHistory()}>未能讀取紀錄，按此重試</button> : historyLoading ? (
           <p className="mt-5 text-sm font-bold text-slate-400">讀取查詢紀錄…</p>
         ) : history.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm font-bold text-slate-500">

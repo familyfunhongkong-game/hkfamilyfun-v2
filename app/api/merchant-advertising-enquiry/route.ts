@@ -32,6 +32,12 @@ function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status });
 }
 
+function validCalendarDate(value: string) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function validUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value,
@@ -64,30 +70,36 @@ async function sendMail(input: {
     return { sent: false, reason: "RESEND_API_KEY not configured" };
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": input.idempotencyKey,
-    },
-    body: JSON.stringify({
-      from: "HK Family Fun <no-reply@hkfamilyfun.com>",
-      to: [input.to],
-      reply_to: input.replyTo,
-      subject: input.subject,
-      text: input.text,
-    }),
-  });
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": input.idempotencyKey,
+      },
+      body: JSON.stringify({
+        from: "HK Family Fun <no-reply@hkfamilyfun.com>",
+        to: [input.to],
+        reply_to: input.replyTo,
+        subject: input.subject,
+        text: input.text,
+      }),
+    });
 
-  if (!response.ok) {
-    return {
-      sent: false,
-      reason: `Resend HTTP ${response.status}: ${await response.text()}`,
-    };
+    if (!response.ok) {
+      return {
+        sent: false,
+        reason: `Resend HTTP ${response.status}`,
+      };
+    }
+
+    return { sent: true };
+  } catch {
+    // The order is already durable. Never turn notification failure into a failed order.
+    return { sent: false, reason: "Notification transport failed or timed out" };
   }
-
-  return { sent: true };
 }
 
 function promotionLabel(value: string) {
@@ -182,6 +194,9 @@ export async function POST(request: NextRequest) {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "Invalid request body." }, 400);
+  }
   const requestId = safeText(body.request_id, 64);
   const promotionType = safeText(body.promotion_type, 40);
   const campaignName = safeText(body.campaign_name, 120);
@@ -216,7 +231,7 @@ export async function POST(request: NextRequest) {
     return json({ error: "Merchant contact email is unavailable." }, 400);
   }
 
-  if (preferredStart && !/^\d{4}-\d{2}-\d{2}$/.test(preferredStart)) {
+  if (preferredStart && !validCalendarDate(preferredStart)) {
     return json({ error: "Preferred start date is invalid." }, 400);
   }
 
@@ -256,7 +271,7 @@ export async function POST(request: NextRequest) {
     if (insertResult.error.code === "23505") {
       const existingResult = await client
         .from("merchant_advertising_orders")
-        .select("id,request_id,status,payment_status,created_at")
+        .select("id,request_id,status,payment_status,created_at,promotion_type,campaign_name,official_url,preferred_start,duration_key,budget_range,notes")
         .eq("request_id", requestId)
         .eq("merchant_id", merchant.id)
         .maybeSingle();
@@ -270,7 +285,17 @@ export async function POST(request: NextRequest) {
         return json({ error: "Unable to confirm saved advertising enquiry." }, 500);
       }
 
-      advertisingOrder = existingResult.data;
+      const saved = existingResult.data;
+      const fields = ["promotion_type", "campaign_name", "official_url", "preferred_start", "duration_key", "budget_range", "notes"] as const;
+      if (fields.some(field => saved[field] !== orderPayload[field])) {
+        return json({ error: "此查詢編號已用於另一組資料，請先核對查詢紀錄。" }, 409);
+      }
+      // Do not send another notification when replaying a saved request.
+      return json({
+        submitted: true, saved: true, order_id: saved.id, request_id: saved.request_id,
+        status: saved.status, payment_status: saved.payment_status, replayed: true,
+        notification_warning: "已核對原有查詢，毋須再次提交。電郵狀態請以收件箱為準。",
+      });
     } else {
       console.error("advertising-enquiry persistence failed", {
         merchantId: merchant.id,
@@ -373,7 +398,7 @@ export async function POST(request: NextRequest) {
     admin_notification_sent: adminResult.sent,
     merchant_confirmation_sent: merchantResult.sent,
     notification_warning: adminResult.sent
-      ? null
+      ? merchantResult.sent ? null : "查詢已儲存，但確認電郵未能送出。請保留查詢編號，毋須重新提交。"
       : "查詢已安全儲存，但通知 Email 暫時未能送出。Admin Portal 仍可見此查詢。",
   });
 }

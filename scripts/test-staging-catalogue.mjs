@@ -17,6 +17,14 @@ const byId=new Map(events.map(e=>[e.id,e]));
 const active=manifest.rows.filter(e=>e.end_date>=today);
 const failures=[];
 for(const row of active){const event=byId.get(row.id);if(!event||event.cover_image_url!==row.cover||event.start_date!==row.start_date||event.end_date!==row.end_date||event.title_tc!==row.title_tc)failures.push({id:row.id,error:"Candidate missing or changed"});}
+// Compare exact weekly recurrence fields for the new source-reconciled batch.
+const normalizeDays = v => [...(v || [])].map(String).sort();
+for (const row of active.filter(e => e.official_review)) {
+ const event = byId.get(row.id);
+ if (!event) continue;
+ if ((event.recurrence_type || "none") !== (row.recurrence_type || "none") ||
+     ["recurrence_weekdays","recurrence_include_dates","recurrence_exclude_dates"].some(k => JSON.stringify(normalizeDays(event[k])) !== JSON.stringify(normalizeDays(row[k])))) failures.push({id:row.id,error:"Recurrence rule differs from verified candidate"});
+}
 for(const alias of manifest.hidden_aliases){if(byId.has(alias.id))failures.push({id:alias.id,error:"Hidden duplicate visible"});}
 for(const row of manifest.pending_candidates||[]){if(byId.has(row.id))failures.push({id:row.id,error:"Unapproved candidate visible"});}
 for(const row of manifest.corrected_hidden_drafts||[]){if(byId.has(row.id))failures.push({id:row.id,error:"Unapproved corrected draft visible"});}
@@ -37,5 +45,11 @@ for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async 
  }catch(e){failures.push({path,ids:covers.get(path),error:e.message});}}));}
 const members=eligible.every(e=>e.series_membership_loaded)?eligible.filter(e=>e.series_id).map(e=>({event_id:e.id,series_id:e.series_id,sort_order:e.series_order||0})):null;
 const grouped=groupMatched(eligible,eligible,members);
+if (members === null) failures.push({error:"Staging public series membership not loaded"});
+const festivalIds=["885d57f0-44a9-448c-aea9-737619e4302c","80548543-f597-498e-a484-ae5d69313a3c"];
+if (festivalIds.every(id=>eligible.some(e=>e.id===id))) {
+ const cards=grouped.filter(g=>festivalIds.includes(g.event.id));
+ if(cards.length!==1 || !festivalIds.every(id=>cards[0]?.sessions.some(s=>s.id===id))) failures.push({ids:festivalIds,error:"Festival series must have one card and both real branches"});
+}
 console.log("STAGING CATALOGUE AUDIT",JSON.stringify({apiRecords:total,activeCandidateRows:active.length,matchedCandidates:active.filter(e=>byId.has(e.id)).length,eligibleRows:eligible.length,groupedCards:grouped.length,distinctCoverPaths:publicPaths.length,privateCandidateCoverPaths:pendingPaths.length,totalDecodedCoverPaths:decoded,seriesMembershipLoaded:members!==null,failures,launchQualified:false,reason:"Count is technical readiness only; official facts, rights and complete browser card verification still required"}));
 assert.deepEqual(failures,[],"Staging technical catalogue checks failed");

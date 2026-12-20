@@ -22,24 +22,29 @@ export default function MerchantForgotPasswordPage() {
       return;
     }
 
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    try {
+      const redirectTo = `${window.location.origin}/merchant/update-password`;
 
-    const redirectTo = `${window.location.origin}/merchant/update-password`;
+      const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo,
+      });
 
-    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo,
-    });
 
-    setIsSubmitting(false);
+      if (error) {
+        setErrorMessage("暫時未能發送重設密碼電郵，請稍後再試。");
+        return;
+      }
 
-    if (error) {
-      setErrorMessage("暫時未能發送重設密碼電郵，請稍後再試。");
-      return;
+      setSuccessMessage(
+        "如帳戶存在，我們已發送重設密碼連結到你的電郵。請檢查收件箱及垃圾郵件。",
+      );
+    } catch {
+      setErrorMessage("暫時無法連接帳戶服務，請稍後再試。");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setSuccessMessage(
-      "如帳戶存在，我們已發送重設密碼連結到你的電郵。請檢查收件箱及垃圾郵件。",
-    );
   };
 
   return (

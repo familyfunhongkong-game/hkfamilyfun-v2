@@ -1,5 +1,6 @@
 "use strict";
 
+import { eventImageCandidate, importedOfferPrice } from "../lib/event-import-candidates.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
@@ -780,6 +781,7 @@ async function extractEvent(url, sourceName) {
       ) || startDate;
   }
 
+  if (/EventCancelled|EventPostponed/i.test(String(jsonLd?.eventStatus || ""))) return { event: null, reason: "cancelled_or_postponed" };
   if (!startDate) return { event: null, reason: "missing_date" };
   if (endDate && endDate < hkToday()) {
     return { event: null, reason: "expired" };
@@ -801,22 +803,9 @@ async function extractEvent(url, sourceName) {
     ? jsonLd.offers[0]
     : jsonLd?.offers || {};
 
-  const imageValue = Array.isArray(jsonLd?.image)
-    ? jsonLd.image[0]
-    : jsonLd?.image;
-
-  const rawImageValue =
-    typeof imageValue === "string"
-      ? imageValue
-      : imageValue && typeof imageValue === "object"
-        ? imageValue.url || imageValue.contentUrl || ""
-        : "";
-
-  const imageCandidates = [
-    absoluteUrl(String(rawImageValue || ""), url),
-    ...extractImageCandidates(html, url),
-  ].filter(Boolean);
-
+  const values = Array.isArray(jsonLd?.image) ? jsonLd.image : [jsonLd?.image];
+  const imageCandidates = [...values, ...extractImageCandidates(html, url)]
+    .map(value => eventImageCandidate(value, url)).filter(Boolean);
   let image = "";
   for (const candidate of [...new Set(imageCandidates)]) {
     if (
@@ -831,11 +820,9 @@ async function extractEvent(url, sourceName) {
     if (image) break;
   }
 
-  const offerPrice = Number(offers?.price);
-  const isFree =
-    /免費|\bfree\b/i.test(
-      String(offers?.price || "") + " " + title + " " + description,
-    ) || offerPrice === 0;
+  const offerPrice = importedOfferPrice(offers?.price);
+  const isFree = offerPrice === 0 || (Number.isNaN(offerPrice) &&
+    /^(?:免費(?:入場|參加)?|free(?: admission| entry)?)$/i.test(String(offers?.price ?? "").trim()));
 
   const organizerName = cleanText(
     hkplOrganizer || jsonLd?.organizer?.name || sourceName,
@@ -912,7 +899,7 @@ async function extractEvent(url, sourceName) {
     address: cleanedAddress,
     organizer_name: organizerName,
     cover_image_url: image,
-    gallery_image_urls: image ? [image] : [],
+    gallery_image_urls: [],
     price_display_mode: isFree
       ? "free"
       : offerPrice > 0

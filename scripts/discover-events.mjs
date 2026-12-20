@@ -1,3 +1,4 @@
+import { eventImageCandidate } from "../lib/event-import-candidates.mjs";
 import fs from "node:fs/promises";
 import crypto from "node:crypto";
 import * as cheerio from "cheerio";
@@ -154,11 +155,9 @@ async function enrichCandidate(candidate) {
       ""
     );
 
-    const imageValue = structured.image;
-    const image =
-      firstText(imageValue) ||
-      normalizeText($('meta[property="og:image"]').attr("content") || "");
-
+    const values = Array.isArray(structured.image) ? structured.image : [structured.image];
+    const image = [...values, $('meta[property="og:image"]').attr("content")]
+      .map(value => eventImageCandidate(value, response.url || candidate.url)).find(Boolean) || "";
     const start = isoCalendarParts(structured.startDate);
     const end = isoCalendarParts(structured.endDate);
 

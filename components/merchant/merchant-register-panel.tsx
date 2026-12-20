@@ -23,13 +23,14 @@ export default function MerchantRegisterPanel() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socialLoading, setSocialLoading] = useState<"google" | "facebook" | null>(null);
+  const facebookLive = process.env.NEXT_PUBLIC_FACEBOOK_LOGIN_LIVE === "true";
   const [availableSocial, setAvailableSocial] = useState({ google: false, facebook: false });
 
   useEffect(() => {
     let active = true;
     void Promise.all([
       socialSignInAvailability("google"),
-      socialSignInAvailability("facebook"),
+      facebookLive ? socialSignInAvailability("facebook") : Promise.resolve("disabled" as const),
     ]).then(([google, facebook]) => {
       if (active) setAvailableSocial({ google: google === "enabled", facebook: facebook === "enabled" });
     }).catch(() => {
@@ -40,13 +41,18 @@ export default function MerchantRegisterPanel() {
 
 
   const signInWithSocial = async (provider: "google" | "facebook") => {
-    if (socialLoading) return;
+    if (socialLoading || isSubmitting) return;
+    if (!acceptedTerms) {
+      setErrorMessage("請先閱讀並同意商戶條款及私隱政策。");
+      return;
+    }
     const label = provider === "google" ? "Google" : "Facebook";
     setErrorMessage("");
     setSocialLoading(provider);
     try {
       const availability = await socialSignInAvailability(provider);
-      if (availability !== "enabled") {
+      if ((provider === "facebook" && !facebookLive) || availability !== "enabled") {
+        setAvailableSocial(current => ({ ...current, [provider]: false }));
         setErrorMessage(`暫時未能使用 ${label} 登入，請改用電郵登入。`);
         return;
       }
@@ -59,7 +65,7 @@ export default function MerchantRegisterPanel() {
         options: { redirectTo: `${window.location.origin}/merchant/dashboard` },
       });
       if (error) {
-        setErrorMessage(`${label} 登入未能啟動。請檢查登入設定或使用電郵及密碼登入。`);
+        setErrorMessage(`${label} 登入未能啟動。請稍後再試或使用電郵及密碼登入。`);
       }
     } catch {
       setErrorMessage(`${label} 登入暫時未能使用，請稍後重試或使用電郵登入。`);
@@ -70,6 +76,7 @@ export default function MerchantRegisterPanel() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting || socialLoading) return;
     setMessage("");
     setErrorMessage("");
 
@@ -94,59 +101,63 @@ export default function MerchantRegisterPanel() {
     }
 
     setIsSubmitting(true);
+    try {
 
-    const acceptedAt = new Date().toISOString();
+      const acceptedAt = new Date().toISOString();
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/merchant/login`,
-        data: {
-          account_type: "merchant",
-          display_name: contactName,
-          business_name: businessName,
-          contact_name: contactName,
-          contact_phone: contactPhone,
-          website_url: websiteUrl,
-          terms_accepted: true,
-          terms_accepted_at: acceptedAt,
-          terms_version: CURRENT_MERCHANT_TERMS_VERSION,
-          privacy_accepted: true,
-          privacy_accepted_at: acceptedAt,
-          privacy_version: CURRENT_PRIVACY_VERSION,
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/merchant/login`,
+          data: {
+            account_type: "merchant",
+            display_name: contactName,
+            business_name: businessName,
+            contact_name: contactName,
+            contact_phone: contactPhone,
+            website_url: websiteUrl,
+            terms_accepted: true,
+            terms_accepted_at: acceptedAt,
+            terms_version: CURRENT_MERCHANT_TERMS_VERSION,
+            privacy_accepted: true,
+            privacy_accepted_at: acceptedAt,
+            privacy_version: CURRENT_PRIVACY_VERSION,
+          },
         },
-      },
-    });
+      });
 
-    setIsSubmitting(false);
+      if (error) {
+        const detail = error.message?.toLowerCase() || "";
+        setErrorMessage(
+          detail.includes("password") && (detail.includes("short") || detail.includes("length"))
+            ? "密碼未符合帳戶安全要求，請使用至少 8 個字元，並嘗試混合英文字母及數字。"
+            : detail.includes("rate") || detail.includes("email rate")
+              ? "系統暫時限制發送驗證電郵，請稍後再試。"
+              : detail.includes("already registered") || detail.includes("already exists")
+                ? "此電郵可能已有帳戶，請直接登入或重設密碼。"
+                : "未能完成登記，請稍後重試；如已有帳戶，請使用下方登入或忘記密碼連結。"
+        );
+        return;
+      }
 
-    if (error) {
-      const detail = error.message?.toLowerCase() || "";
-      setErrorMessage(
-        detail.includes("password") && (detail.includes("short") || detail.includes("length"))
-          ? "密碼未符合帳戶安全要求，請使用至少 8 個字元，並嘗試混合英文字母及數字。"
-          : detail.includes("rate") || detail.includes("email rate")
-            ? "系統暫時限制發送驗證電郵，請稍後再試。"
-            : detail.includes("already registered") || detail.includes("already exists")
-              ? "此電郵可能已有帳戶，請直接登入或重設密碼。"
-              : "未能完成登記，請稍後重試；如已有帳戶，請使用下方登入或忘記密碼連結。"
-      );
-      return;
-    }
+      // Supabase may return 200 with a masked/fake user on an existing email.
+      // That is intentionally not a successful merchant registration.
+      if (!data.user || data.user.identities?.length === 0) {
+        setMessage(
+          "如果此電郵已經註冊，系統不會另外建立帳戶或再寄出確認信。請使用原有帳戶登入；如忘記密碼，可使用重設密碼功能。"
+        );
+        return;
+      }
 
-    // Supabase may return 200 with a masked/fake user on an existing email.
-    // That is intentionally not a successful merchant registration.
-    if (!data.user || data.user.identities?.length === 0) {
       setMessage(
-        "如果此電郵已經註冊，系統不會另外建立帳戶或再寄出確認信。請使用原有帳戶登入；如忘記密碼，可使用重設密碼功能。"
+        "登記申請已送出。如果這是全新帳戶，請檢查電郵並完成驗證，然後登入 Merchant Portal。帳戶通過審批前不會公開活動。"
       );
-      return;
+    } catch {
+      setErrorMessage("暫時無法連接帳戶服務，請稍後再試。");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setMessage(
-      "登記申請已送出。如果這是全新帳戶，請檢查電郵並完成驗證，然後登入 Merchant Portal。帳戶通過審批前不會公開活動。"
-    );
   };
 
   return (
@@ -177,28 +188,58 @@ export default function MerchantRegisterPanel() {
             </div>
           ) : null}
 
+            <label className="mt-5 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <input
+                required
+                form="merchant-registration"
+                disabled={isSubmitting || socialLoading !== null}
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(event) => setAcceptedTerms(event.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-slate-300"
+              />
+              <span className="text-sm leading-6 text-slate-600">
+                我已閱讀並同意{" "}
+                <Link
+                  href="/merchant-terms"
+                  target="_blank"
+                  className="font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  商戶條款及活動提交政策
+                </Link>
+                {" "}及{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  私隱政策
+                </Link>
+                。
+              </span>
+            </label>
           {(availableSocial.google || availableSocial.facebook) && (
           <>
           <div className="mt-6 grid gap-3">
-            {availableSocial.google && <button type="button" disabled={socialLoading !== null}
+            {availableSocial.google && <button type="button" disabled={socialLoading !== null || isSubmitting || !acceptedTerms}
               onClick={() => void signInWithSocial("google")}
               className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-950 hover:bg-slate-50 disabled:opacity-60">
               <span aria-hidden="true" className="font-black text-blue-600">G</span>
               {socialLoading === "google" ? "正在連接 Google…" : "使用 Google 登入"}
             </button>}
-            {availableSocial.facebook && <button type="button" disabled={socialLoading !== null}
+            {availableSocial.facebook && <button type="button" disabled={socialLoading !== null || isSubmitting || !acceptedTerms}
               onClick={() => void signInWithSocial("facebook")}
               className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#1877F2] px-4 py-3 text-sm font-bold text-white hover:bg-[#166FE5] disabled:opacity-60">
               <span aria-hidden="true" className="text-lg font-black">f</span>
               {socialLoading === "facebook" ? "正在連接 Facebook…" : "使用 Facebook 登入"}
             </button>}
           </div>
-          <p className="mt-3 text-center text-xs text-slate-500">首次使用 Google 或 Facebook 登入，請登入後完成商戶資料及審批申請。</p>
+          <p className="mt-3 text-center text-xs text-slate-500">首次使用社交帳戶登入，請登入後完成商戶資料及審批申請。</p>
           <div className="my-5 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-slate-200" />或使用電郵建立帳戶<span className="h-px flex-1 bg-slate-200" /></div>
           </>
           )}
           <div className="mt-5"><MerchantCollectionNotice /></div>
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <form id="merchant-registration" onSubmit={handleSubmit} className="mt-6 space-y-5">
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-700">
                 商戶／機構名稱 *
@@ -294,38 +335,9 @@ export default function MerchantRegisterPanel() {
               />
             </label>
 
-            <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <input
-                required
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={(event) => setAcceptedTerms(event.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300"
-              />
-              <span className="text-sm leading-6 text-slate-600">
-                我已閱讀並同意{" "}
-                <Link
-                  href="/merchant-terms"
-                  target="_blank"
-                  className="font-semibold text-primary-600 hover:text-primary-700"
-                >
-                  商戶條款及活動提交政策
-                </Link>
-                {" "}及{" "}
-                <Link
-                  href="/privacy"
-                  target="_blank"
-                  className="font-semibold text-primary-600 hover:text-primary-700"
-                >
-                  私隱政策
-                </Link>
-                。
-              </span>
-            </label>
-
             <button
               type="submit"
-              disabled={isSubmitting || !acceptedTerms}
+              disabled={isSubmitting || !acceptedTerms || socialLoading !== null}
               className="w-full rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? "正在建立帳戶…" : "建立商戶帳戶"}
