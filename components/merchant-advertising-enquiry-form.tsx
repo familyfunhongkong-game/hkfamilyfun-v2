@@ -67,10 +67,33 @@ function formatDateTime(value?: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("zh-HK", {
+    timeZone: "Asia/Hong_Kong",
     year: "numeric",
     month: "short",
     day: "numeric",
   }).format(date);
+}
+
+// Keep only an opaque, user-scoped lookup key and request UUID in this tab.
+// Re-entering identical data after a lost response must reuse the same order.
+async function retryKey(payload: string) {
+  if (!crypto.subtle) return null;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  return "hkff:ad-retry:" + Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function resolveRequestId(key: string | null) {
+  const id = crypto.randomUUID();
+  if (key) {
+    try {
+      const cached = sessionStorage.getItem(key);
+      if (cached && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(cached)) return cached;
+      sessionStorage.setItem(key, id);
+    } catch {
+      // Private browsing may block storage. Keep same-page retries in memory.
+    }
+  }
+  return id;
 }
 
 const initialState: FormState = {
@@ -167,12 +190,14 @@ export default function MerchantAdvertisingEnquiryForm() {
         return;
       }
       const payload = JSON.stringify([sessionData.session?.user.id, form]);
+      const key = await retryKey(payload);
       if (pending.current?.payload !== payload) {
-        pending.current = { payload, id: crypto.randomUUID() };
+        pending.current = { payload, id: resolveRequestId(key) };
       }
       const id = pending.current.id;
       const response = await fetch("/api/merchant-advertising-enquiry", {
         method: "POST",
+        signal: AbortSignal.timeout(30000),
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -196,6 +221,9 @@ export default function MerchantAdvertisingEnquiryForm() {
         throw new Error(result.error || result.reason || "提交失敗。");
       }
 
+      if (key) {
+        try { sessionStorage.removeItem(key); } catch { /* Storage disabled. */ }
+      }
       pending.current = null;
       setRequestId(result.request_id || id);
       setOrderId(result.order_id || "");
@@ -238,7 +266,7 @@ export default function MerchantAdvertisingEnquiryForm() {
       </div>
 
       {message ? (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-900">
+        <div role="status" className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-900">
           {message}
           {requestId ? (
             <span className="mt-1 block text-xs font-semibold text-emerald-700">
@@ -259,7 +287,7 @@ export default function MerchantAdvertisingEnquiryForm() {
       ) : null}
 
       {errorText ? (
-        <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">
+        <div role="alert" className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-900">
           {errorText}
           {errorText.includes("登入") ? (
             <Link
@@ -272,7 +300,7 @@ export default function MerchantAdvertisingEnquiryForm() {
         </div>
       ) : null}
 
-      <form onSubmit={submit} className="mt-6">
+      <form data-testid="ad-enquiry" onSubmit={submit} className="mt-6">
         <fieldset disabled={busy} className="grid min-w-0 gap-4">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-xs font-black text-slate-600">
@@ -310,6 +338,7 @@ export default function MerchantAdvertisingEnquiryForm() {
           官方 / 活動連結
           <input
             type="url"
+            maxLength={500}
             value={form.official_url}
             onChange={(event) =>
               setForm({ ...form, official_url: event.target.value })

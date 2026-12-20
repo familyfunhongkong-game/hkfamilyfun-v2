@@ -32,6 +32,12 @@ function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status });
 }
 
+function validCalendarDate(value: string) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function validUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     value,
@@ -188,6 +194,9 @@ export async function POST(request: NextRequest) {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "Invalid request body." }, 400);
+  }
   const requestId = safeText(body.request_id, 64);
   const promotionType = safeText(body.promotion_type, 40);
   const campaignName = safeText(body.campaign_name, 120);
@@ -222,7 +231,7 @@ export async function POST(request: NextRequest) {
     return json({ error: "Merchant contact email is unavailable." }, 400);
   }
 
-  if (preferredStart && !/^\d{4}-\d{2}-\d{2}$/.test(preferredStart)) {
+  if (preferredStart && !validCalendarDate(preferredStart)) {
     return json({ error: "Preferred start date is invalid." }, 400);
   }
 

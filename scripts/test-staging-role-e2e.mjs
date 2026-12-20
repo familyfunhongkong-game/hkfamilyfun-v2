@@ -103,6 +103,26 @@ try{
  for(let i=0;i<60;i++){const r=ok(await seed.from("merchants").select("status").eq("id",merchantId).single(),"approval");if(r.status==="approved")break;await sleep(300);}
  assert.equal(ok(await seed.from("merchants").select("status").eq("id",merchantId).single(),"approval final").status,"approved");pass("Admin browser merchant approval");
  await login("/merchant/login",merchant);await wait("location.pathname.startsWith('/merchant/') && !location.pathname.includes('login') && !location.pathname.includes('account')");pass("approved merchant browser login");
+ // Drop the first response only after a real staging write, then reload the tab.
+ const retryCampaign=tag+" reload";
+ const submitBrowserAd=async()=>{
+  await wait("!!document.querySelector('[data-testid=ad-enquiry] input[required]')");
+  await ev(`(()=>{const input=document.querySelector('[data-testid=ad-enquiry] input[required]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(retryCampaign)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await wait("!!document.querySelector('[data-testid=ad-enquiry] button[type=submit]:enabled')");
+  await ev("document.querySelector('[data-testid=ad-enquiry] button[type=submit]').click()");
+ };
+ await go("/merchant/advertising");
+ await ev(`(()=>{const real=window.fetch.bind(window);window.fetch=async(...args)=>{const response=await real(...args);if(args[0]==='/api/merchant-advertising-enquiry' && response.ok){window.lostAdResponse=await response.json();throw new TypeError('offline');}return response;};})()`);
+ await submitBrowserAd();
+ await wait("!!window.lostAdResponse?.order_id && document.body.innerText.includes('未能確認提交結果')");
+ const savedId=await ev("window.lostAdResponse.order_id");
+ await cmd("Page.reload");
+ await wait("!window.lostAdResponse && document.readyState==='complete'");
+ await submitBrowserAd();
+ await wait("document.body.innerText.includes('已收到廣告查詢並安全儲存') && document.body.innerText.includes("+JSON.stringify(savedId)+")");
+ const persisted=ok(await seed.from("merchant_advertising_orders").select("id").eq("merchant_id",merchantId).eq("campaign_name",retryCampaign),"reload retry");
+ assert.deepEqual(persisted,[{id:savedId}]);
+ pass("merchant browser lost response and reload preserve one saved order");
  const title=tag+" Event";
  const draft=ok(await merchant.c.from("events").insert({merchant_id:merchantId,title_tc:title,title_sc:title,title_en:title,title,short_description_tc:"Synthetic private staging test",status:"draft",start_date:"2030-01-15",end_date:"2030-01-15",venue_name:"Test Venue",district:"中西區",gallery_image_urls:[],price_display_mode:"free",price_label:"免費",is_free:true,cta_type:"none",registration_required:false}).select("id").single(),"draft");
  eventId=draft.id;
@@ -160,6 +180,11 @@ try{
  ok(await merchant.c.from("community_tip_likes").delete().eq("post_id",communityId).eq("user_id",merchant.id),"unlike");
  pass("approved reply and like/unlike lifecycle");
  
+ for (const invalid of [null,{request_id:randomUUID(),promotion_type:"home_banner",campaign_name:tag,preferred_start:"2027-02-30"}]) {
+  const rejected=await fetch(base+"/api/merchant-advertising-enquiry",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+merchant.token},body:JSON.stringify(invalid)});
+  assert.equal(rejected.status,400);
+ }
+ pass("invalid advertising date and null payload return 400");
  const request_id=randomUUID();const submitEnquiry=campaign_name=>fetch(base+"/api/merchant-advertising-enquiry",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+merchant.token},body:JSON.stringify({request_id,promotion_type:"home_banner",campaign_name})});
  const response=await submitEnquiry(tag);
  assert.ok(response.ok,"advertising enquiry HTTP "+response.status);
