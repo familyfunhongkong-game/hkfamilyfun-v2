@@ -103,26 +103,34 @@ export default function MerchantUpdatePasswordPage() {
       return;
     }
 
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    try {
+      const { error } = await client.auth.updateUser({
+        password: newPassword,
+      });
 
-    const { error } = await client.auth.updateUser({
-      password: newPassword,
-    });
+      if (error) {
+        setErrorMessage("未能更新密碼。請重新申請重設密碼連結後再試。");
+        return;
+      }
 
-    if (error) {
+      setSuccessMessage("密碼已成功更新。");
+      setNewPassword("");
+      setConfirmPassword("");
+
+      setHasRecoverySession(false);
+      try {
+        const result = await client.auth.signOut();
+        if (result.error) throw result.error;
+      } catch {
+        setErrorMessage("密碼已更新，但未能自動登出。請手動登出後再登入。");
+      }
+    } catch {
+      setErrorMessage("暫時無法連接帳戶服務，請稍後再試。");
+    } finally {
       setIsSubmitting(false);
-      setErrorMessage("未能更新密碼。請重新申請重設密碼連結後再試。");
-      return;
     }
-
-    setSuccessMessage("密碼已成功更新。");
-    setNewPassword("");
-    setConfirmPassword("");
-
-    await client.auth.signOut();
-
-    setHasRecoverySession(false);
-    setIsSubmitting(false);
   };
 
   return (

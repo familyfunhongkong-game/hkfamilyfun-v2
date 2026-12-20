@@ -160,11 +160,26 @@ try{
  ok(await merchant.c.from("community_tip_likes").delete().eq("post_id",communityId).eq("user_id",merchant.id),"unlike");
  pass("approved reply and like/unlike lifecycle");
  
- const request_id=randomUUID();const response=await fetch(base+"/api/merchant-advertising-enquiry",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+merchant.token},body:JSON.stringify({request_id,promotion_type:"home_banner",campaign_name:tag})});
+ const request_id=randomUUID();const submitEnquiry=campaign_name=>fetch(base+"/api/merchant-advertising-enquiry",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+merchant.token},body:JSON.stringify({request_id,promotion_type:"home_banner",campaign_name})});
+ const response=await submitEnquiry(tag);
  assert.ok(response.ok,"advertising enquiry HTTP "+response.status);
  const order=ok(await seed.from("merchant_advertising_orders").select("id,status").eq("request_id",request_id).single(),"stored enquiry");
  assert.equal(order.status,"enquiry");pass("real advertising API saved enquiry; no payment");
 
+ const initial=await response.json();
+ assert.equal(initial.saved,true);
+ assert.equal(initial.admin_notification_sent,false);
+ assert.ok(initial.notification_warning);
+ const replay=await submitEnquiry(tag);
+ assert.equal(replay.status,200);
+ const replayBody=await replay.json();
+ assert.equal(replayBody.order_id,order.id);
+ assert.equal(replayBody.replayed,true);
+ const conflict=await submitEnquiry(tag+"-changed");
+ assert.equal(conflict.status,409);
+ const remaining=ok(await seed.from("merchant_advertising_orders").select("id,campaign_name").eq("request_id",request_id),"retry count");
+ assert.deepEqual(remaining,[{id:order.id,campaign_name:tag}]);
+ pass("saved enquiry survives unavailable email, identical retry and mismatched replay");
  // Isolated manual settlement, no real money. Actual browser admin order controls.
  const banner=ok(await admin.c.from("promo_banners").insert({title:tag,internal_name:tag,headline_tc:tag,headline_en:tag,image_url:cover,target_url:"/events/"+eventId,placement:"home_top",status:"draft",is_paid:false,sponsor_name:tag,priority:0}).select("id").single(),"draft banner");
  bannerId=banner.id;

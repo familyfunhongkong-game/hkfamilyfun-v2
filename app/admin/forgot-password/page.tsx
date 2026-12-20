@@ -21,28 +21,33 @@ export default function AdminForgotPasswordPage() {
       return;
     }
 
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    try {
+      // Keep using the already-tested recovery endpoint so the existing
+      // Supabase redirect allowlist continues to apply. The return context
+      // only changes portal branding/navigation after recovery.
+      const redirectTo =
+        window.location.origin + "/merchant/update-password?return=admin";
 
-    // Keep using the already-tested recovery endpoint so the existing
-    // Supabase redirect allowlist continues to apply. The return context
-    // only changes portal branding/navigation after recovery.
-    const redirectTo =
-      window.location.origin + "/merchant/update-password?return=admin";
+      const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo,
+      });
 
-    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo,
-    });
 
-    setIsSubmitting(false);
+      if (error) {
+        setErrorMessage("暫時未能發送重設密碼電郵，請稍後再試。");
+        return;
+      }
 
-    if (error) {
-      setErrorMessage("暫時未能發送重設密碼電郵，請稍後再試。");
-      return;
+      setSuccessMessage(
+        "如帳戶存在，我們已發送重設密碼連結到你的電郵。請檢查收件箱及垃圾郵件。",
+      );
+    } catch {
+      setErrorMessage("暫時無法連接帳戶服務，請稍後再試。");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setSuccessMessage(
-      "如帳戶存在，我們已發送重設密碼連結到你的電郵。請檢查收件箱及垃圾郵件。",
-    );
   }
 
   return (
