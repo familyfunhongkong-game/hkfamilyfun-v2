@@ -153,6 +153,30 @@ try{
  await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  pass("member browser login, add, reload persistence, isolation, remove");
+ for(const width of [320,375,390,768,1440]){
+  await cmd("Emulation.setDeviceMetricsOverride",{width,height:880,deviceScaleFactor:1,mobile:width<768});
+  await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+  assert.ok(await ev("document.querySelector('[data-testid=member-dashboard]').getBoundingClientRect().right <= innerWidth + 1 && document.querySelector('[data-testid=member-event-select]').getBoundingClientRect().right <= innerWidth + 1"),"member width "+width);
+ }
+ await cmd("Emulation.clearDeviceMetricsOverride");
+ pass("member dashboard and selector fit 320, 375, 390, 768, 1440");
+ const nickname=tag+" Parent";
+ await wait("!!document.querySelector('[data-testid=member-name]:enabled')");
+ await ev(`(()=>{const input=document.querySelector('[data-testid=member-name]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(nickname)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ await ev("document.querySelector('[data-testid=member-name-save]').click()");
+ await wait("document.body.innerText.includes('稱呼已儲存')");
+ await ev("(()=>{const s=document.querySelector('[data-testid=member-district]');s.value='中西區';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await ev("document.querySelector('[data-testid=member-prefs-save]').click()");
+ await wait("document.body.innerText.includes('活動偏好已儲存')");
+ const privatePrefs=ok(await merchant.c.from("user_event_preferences").select("user_id").eq("user_id",member.id),"cross-account preferences");
+ assert.equal(privatePrefs.length,0);
+ await ev("document.querySelector('[data-testid=member-logout]').click()");
+ await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await login("/member/account",member);
+ await wait("document.querySelector('[data-testid=member-name]')?.value==="+JSON.stringify(nickname)+" && document.querySelector('[data-testid=member-district]')?.value==='中西區'");
+ await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
+ assert.ok(await ev("Array.from(document.links).some(a=>a.pathname==='/data-deletion')"));
+ pass("member profile, district filter, preference isolation, local logout and fresh login");
  // Community real browser member -> pending -> Admin browser moderation -> anonymous.
  await go("/community");
  await wait("!!document.querySelector('[data-testid=community-submit]')");
