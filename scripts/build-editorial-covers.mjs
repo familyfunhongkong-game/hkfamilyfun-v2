@@ -29,6 +29,9 @@ const sources={
   "wetland-discovery.webp": "83ea6fa91206d9925091861307b3006453172893",
   "winter-farm.webp": "61c2bae08f88996a8276cce182d82da5ac6281d4"
 };
+// Future-session catalogue rows reuse these exact historically reviewed, permanently
+// AI-labelled originals. Cropping/re-encoding would invalidate their source hashes.
+const preserveOriginal=new Set(["cambrian-party.webp","disaster-preparedness.webp","prehistoric-life.webp"]);
 const originalDir="assets/editorial-cover-source/legacy-webp/";
 const publicDir="public/images/ai-event-covers/";
 assert.equal(manifest.length,71);
@@ -48,6 +51,13 @@ for(const [name,gitSha] of Object.entries(sources)){
  if(candidate?.sha256)assert.equal(createHash("sha256").update(bytes).digest("hex"),candidate.sha256,name+" original source hash");
  const meta=await sharp(bytes).metadata();
  assert.ok(meta.format==="webp"&&meta.width&&meta.height,name);
+ if(preserveOriginal.has(name)){
+  assert.ok(meta.width>=480&&meta.height>=250,name+" original resolution");
+  await sharp(bytes).raw().toBuffer();
+  await writeFile(publicDir+name,bytes);
+  console.log("PRESERVED AI-labelled original",name,meta.width,meta.height,createHash("sha256").update(bytes).digest("hex"));
+  continue;
+ }
  // Crop only the original platform-owned disclosure margins. The UI continues to
  // disclose AI illustration; source assets retain their original permanent labels.
  // These are preview candidates: inspect every crop before merging the release.
