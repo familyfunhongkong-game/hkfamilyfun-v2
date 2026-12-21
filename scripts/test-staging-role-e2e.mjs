@@ -278,11 +278,37 @@ try{
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  pass("completed ad removed from public display");
 
+ await login("/member/account",member);
+ await wait("document.querySelector('[data-testid=member-dashboard]') && document.body.innerText.includes('收到回覆') && document.body.innerText.includes('投稿已發布')");
+ await ev("document.querySelector('[data-testid=member-read-all]').click()");
+ await wait("document.querySelector('[data-testid=member-unread]')?.innerText==='0 則未讀'");
+ await ev("window.beforeInboxReload=true");
+ await cmd("Page.reload");
+ await wait("!window.beforeInboxReload && document.body.innerText.includes('收到回覆') && document.querySelector('[data-testid=member-unread]')?.innerText==='0 則未讀'");
+ await ev("document.querySelector('[data-testid=member-notification] button').click()");
+ await wait("document.querySelector('[data-testid=member-unread]')?.innerText==='1 則未讀'");
+ pass("member approved post and reply inbox, mark all, reload and mark unread");
+ const invalidCalendar=await fetch(base+"/api/google-calendar/callback?state=invalid&code=invalid",{redirect:"manual"});
+ assert.equal(new URL(invalidCalendar.headers.get("location"),base).searchParams.get("calendar"),"error");
+ assert.ok(invalidCalendar.headers.get("set-cookie")?.includes("hkff_google_oauth_state="));
+ const disconnect=await fetch(base+"/api/google-calendar/disconnect",{method:"POST"});
+ assert.equal((await disconnect.json()).disconnected,true);
+ pass("calendar invalid callback and disconnect cookie handling without provider authorization");
+
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
- const rc=client();sessions.push(rc);ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
- const next=password+"Next";ok(await rc.auth.updateUser({password:next}),"update password");
+ const rc=client();sessions.push(rc);const recovered=ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
+ const next=password+"Next";
+ // Drive the actual recovery form with a disposable staging session. Never print the fragment.
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/login");
+ const recoveryFragment=new URLSearchParams({type:"recovery",access_token:recovered.session.access_token,refresh_token:recovered.session.refresh_token,expires_in:String(recovered.session.expires_in),token_type:"bearer"});
+ await cmd("Page.navigate",{url:base+"/member/account?mode=reset#"+recoveryFragment});
+ await wait("location.pathname==='/member/account' && !!document.querySelector('input[autocomplete=new-password]') && document.body.innerText.includes('更新密碼')");
+ await ev(`(()=>{const input=document.querySelector('input[autocomplete=new-password]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(next)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ await ev("document.querySelector('form').requestSubmit()");
+ await wait("document.body.innerText.includes('密碼已更新') && !location.hash && !location.search");
  assert.ok((await client().auth.signInWithPassword({email:member.email,password})).error);
- ok(await rc.auth.signInWithPassword({email:member.email,password:next}),"new password");pass("real recovery token and changed password (no mail sent)");
+ ok(await rc.auth.signInWithPassword({email:member.email,password:next}),"new password");pass("real recovery token, browser password change, old rejected and new accepted (no mail sent)");
 }finally{
  socket?.close();chrome?.kill();if(profile)await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
  async function clean(label,fn){try{ok(await fn(),label);}catch(e){cleanupErrors.push(label+": "+e.message);}}
