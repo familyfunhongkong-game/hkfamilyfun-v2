@@ -172,9 +172,11 @@ try{
  await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  pass("member browser login, add, reload persistence, isolation, remove");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('帳戶')");
  for(const width of [320,375,390,768,1440]){
   await cmd("Emulation.setDeviceMetricsOverride",{width,height:880,deviceScaleFactor:1,mobile:width<768});
   await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+  assert.ok(await ev("document.querySelector('[data-testid=account-menu]').getBoundingClientRect().right <= innerWidth + 1"),"account menu width "+width);
   assert.ok(await ev("document.querySelector('[data-testid=member-dashboard]').getBoundingClientRect().right <= innerWidth + 1 && document.querySelector('[data-testid=member-event-select]').getBoundingClientRect().right <= innerWidth + 1"),"member width "+width);
  }
  await cmd("Emulation.clearDeviceMetricsOverride");
@@ -191,6 +193,7 @@ try{
  assert.equal(privatePrefs.length,0);
  await ev("document.querySelector('[data-testid=member-logout]').click()");
  await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('登入')");
  await go("/login");
  await login("/member/account",member);
  await wait("document.querySelector('[data-testid=member-name]')?.value==="+JSON.stringify(nickname)+" && document.querySelector('[data-testid=member-district]')?.value==='中西區'");
@@ -316,12 +319,19 @@ try{
  await wait("document.body.innerText.includes('密碼已更新') && !location.hash && !location.search");
  await ev("document.querySelector('[data-testid=member-logout]').click()");
  await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('登入')");
  await go("/login");
  await login("/member/account",member);
  await wait("document.body.innerText.includes('電郵或密碼不正確')");
  await go("/login");
  await login("/member/account",member,next);
  await wait("document.querySelector('[data-testid=member-district]')?.value==='中西區'");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('帳戶')");
+ await ev("document.querySelector('[data-testid=account-menu]').click()");
+ await wait("document.querySelector('header details[open] a[href=\"/member/account\"]')?.textContent.includes('會員帳戶')");
+ await ev("document.querySelector('header details[open] a[href=\"/member/account\"]').click()");
+ await wait("!document.querySelector('header details[open]')");
+ pass("member account menu follows login, logout and recovery");
  pass("real recovery, mismatch and reuse rejected, browser logout, old rejected, new login restores district (no mail sent)");
 }finally{
  socket?.close();chrome?.kill();if(profile)await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
