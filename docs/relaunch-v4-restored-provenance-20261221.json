@@ -235,5 +235,23 @@
     "original_event_id": "cba81238-1366-4756-a023-25604f329e7b",
     "original_provenance": "Photorealistic AI-generated thematic image; permanently labelled not actual event photo",
     "scope": "Same real programme; disaster record contains exclusively new future dates, expired original untouched."
+  },
+  {
+    "id": "b9ff265b-3a31-4ad8-a3bc-5ebf562ae018",
+    "cover": "/images/ai-event-covers/cambrian-party.webp",
+    "git_blob": "f4b094350c99b5854b019ff26c438630f54891d8",
+    "source_commit": "6fe51430f71710e97db28ca8b57f5e2940d7d256",
+    "original_manifest": "docs/PUBLIC_EVENT_AI_COVERS_20261207.md",
+    "original_event_id": "ca8e532b-7442-4e37-9116-794baef0f572",
+    "original_provenance": "First-party AI-generated photographic illustration with baked bilingual AI label, as documented in historical source; exact matching Git blob. Same programme, new future sessions only."
+  },
+  {
+    "id": "d6269171-5119-40e1-859d-fdecebf7c254",
+    "cover": "/images/ai-event-covers/prehistoric-life.webp",
+    "git_blob": "e8b9ded6c0c7e123b0d60787ec10e0d9a6c72c2e",
+    "source_commit": "6fe51430f71710e97db28ca8b57f5e2940d7d256",
+    "original_manifest": "docs/PUBLIC_EVENT_AI_COVERS_20261207.md",
+    "original_event_id": "f2f484bf-3b1e-455e-b624-8b9a9b0daf69",
+    "original_provenance": "First-party AI-generated photographic illustration with baked bilingual AI label, as documented in historical source; exact matching Git blob. Same programme, new future sessions only."
   }
 ]

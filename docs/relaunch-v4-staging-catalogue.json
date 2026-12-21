@@ -1750,6 +1750,65 @@
         "2027-03-21"
       ],
       "official_review": "2026-12-21 HKT exact organizer schedule and conditional prices reviewed; real-time capacity not guaranteed."
+    },
+    {
+      "id": "b9ff265b-3a31-4ad8-a3bc-5ebf562ae018",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:21:33.388126+00",
+      "cover": "/images/ai-event-covers/cambrian-party.webp",
+      "cover_git_blob": "f4b094350c99b5854b019ff26c438630f54891d8",
+      "cover_provenance": "First-party AI-generated illustration; not organiser photography; Git blob exact match to historical source.",
+      "title_tc": "怪誕寒武紀",
+      "start_date": "2027-01-09",
+      "end_date": "2027-03-06",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-01-09",
+        "2027-01-31",
+        "2027-03-06"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-16",
+        "2027-01-23",
+        "2027-01-30",
+        "2027-02-06",
+        "2027-02-13",
+        "2027-02-20",
+        "2027-02-27"
+      ],
+      "official_review": "2026-12-21 HKT official museum schedule, venue, capacity, language and conditional admission reviewed. Newly announced future dates; expired historic event untouched."
+    },
+    {
+      "id": "d6269171-5119-40e1-859d-fdecebf7c254",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:21:33.388126+00",
+      "cover": "/images/ai-event-covers/prehistoric-life.webp",
+      "cover_git_blob": "e8b9ded6c0c7e123b0d60787ec10e0d9a6c72c2e",
+      "cover_provenance": "First-party AI-generated illustration; not organiser photography; Git blob exact match to historical source.",
+      "title_tc": "溯古尋龍",
+      "start_date": "2027-02-13",
+      "end_date": "2027-03-21",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-02-13",
+        "2027-03-21"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-02-20",
+        "2027-02-27",
+        "2027-03-06",
+        "2027-03-13",
+        "2027-03-20"
+      ],
+      "official_review": "2026-12-21 HKT official museum schedule, venue, capacity, language and conditional admission reviewed. Newly announced future dates; expired historic event untouched."
     }
   ],
   "hidden_aliases": [
@@ -2310,9 +2369,9 @@
         "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
       }
     ],
-    "rows": 19,
-    "grouped_increment_expected": 18,
-    "restore_rehearsal": "Combined rollback rehearsal: 17 draft preimages restored, two newly inserted candidates parked as hidden drafts, alias restored, transaction rolled back.",
+    "rows": 21,
+    "grouped_increment_expected": 20,
+    "restore_rehearsal": "Combined staging rollback: 17 original drafts restored, four new candidates parked as draft/hidden, alias restored; verified in rolled-back transaction.",
     "technical_not_final": "Runtime/browser pending; URBTIX endpoints inaccessible through web retrieval; ticket stock not confirmed. Target remains 100 qualified cards, no placeholder counting. Remaining ticket details pending for Art Central, Deep Space and library detective."
   }
 }
