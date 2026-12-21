@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
   const response = await fetch(
     "https://www.googleapis.com/calendar/v3/freeBusy",
     {
+      signal: AbortSignal.timeout(10000),
       method: "POST",
       headers: {
         Authorization: "Bearer " + session.accessToken,
@@ -82,9 +83,9 @@ export async function GET(request: NextRequest) {
       }),
       cache: "no-store",
     },
-  );
+  ).catch(() => null);
 
-  if (!response.ok) {
+  if (!response?.ok) {
     return NextResponse.json(
       { error: "Google Calendar free/busy request failed" },
       { status: 502 },
@@ -94,12 +95,17 @@ export async function GET(request: NextRequest) {
   const data = (await response.json()) as {
     calendars?: {
       primary?: {
+        errors?: unknown[];
         busy?: Array<{ start?: string; end?: string }>;
       };
     };
   };
 
-  const busy = (data.calendars?.primary?.busy || [])
+  const primary = data.calendars?.primary;
+  if (primary?.errors?.length || !Array.isArray(primary?.busy)) {
+    return NextResponse.json({ error: "Calendar availability unavailable" }, { status: 502 });
+  }
+  const busy = primary.busy
     .filter((item) => item.start && item.end)
     .map((item) => ({
       start: item.start as string,

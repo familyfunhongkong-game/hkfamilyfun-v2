@@ -347,6 +347,7 @@ export default function PlannerPage() {
 
   const [calendarConfigured, setCalendarConfigured] = useState(false);
   const [calendarConnected, setCalendarConnected] = useState(false);
+  const [calendarIssue, setCalendarIssue] = useState<"denied" | "error" | "busy" | "disconnect" | null>(null);
   const [busyPeriods, setBusyPeriods] = useState<BusyPeriod[]>([]);
 
   const m = getExtraPublicMessages(locale).planner;
@@ -380,6 +381,9 @@ export default function PlannerPage() {
   }, []);
 
   useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get("calendar");
+    if (result === "denied") setCalendarIssue("denied");
+    if (result === "error" || result === "not-configured") setCalendarIssue("error");
     async function loadCalendarStatus() {
       try {
         const response = await fetch("/api/google-calendar/status", {
@@ -405,6 +409,7 @@ export default function PlannerPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     async function loadBusy() {
       if (!calendarConnected) {
         setBusyPeriods([]);
@@ -417,7 +422,9 @@ export default function PlannerPage() {
           { cache: "no-store" },
         );
 
+        if (!active) return;
         if (!response.ok) {
+          setCalendarIssue("busy");
           if (response.status === 401) setCalendarConnected(false);
           setBusyPeriods([]);
           return;
@@ -427,13 +434,19 @@ export default function PlannerPage() {
           busy?: BusyPeriod[];
         };
 
-        setBusyPeriods(Array.isArray(data.busy) ? data.busy : []);
+        if (!active) return;
+        if (!Array.isArray(data.busy)) throw Error("Unavailable");
+        setCalendarIssue(old => old === "busy" ? null : old);
+        setBusyPeriods(data.busy);
       } catch {
+        if (!active) return;
+        setCalendarIssue("busy");
         setBusyPeriods([]);
       }
     }
 
     void loadBusy();
+    return () => { active = false; };
   }, [calendarConnected, date]);
 
   const suggestions = useMemo(() => {
@@ -529,9 +542,14 @@ export default function PlannerPage() {
   }
 
   async function disconnectCalendar() {
-    await fetch("/api/google-calendar/disconnect", {
+    const response = await fetch("/api/google-calendar/disconnect", {
       method: "POST",
-    });
+    }).catch(() => null);
+    if (!response?.ok) {
+      setCalendarIssue("disconnect");
+      return;
+    }
+    setCalendarIssue(null);
     setCalendarConnected(false);
     setBusyPeriods([]);
   }
@@ -600,6 +618,14 @@ export default function PlannerPage() {
           </div>
           <p className="mt-3 text-xs text-slate-500">可直接輸入文字，或使用瀏覽器語音輸入。活動建議按網站現有資料配對，不使用付費 AI API。</p>
 
+          {calendarIssue && <p role="alert" data-testid="calendar-issue" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+            {({
+              denied: ["未獲 Google 日曆授權，你仍可手動規劃行程。", "未获 Google 日历授权，你仍可手动规划行程。", "Calendar permission was declined. You can still plan manually."],
+              error: ["未能連接 Google 日曆，請重新授權。", "未能连接 Google 日历，请重新授权。", "Could not connect Google Calendar. Please reconnect."],
+              busy: ["未能核對日曆，以下建議可能與行程重疊。", "未能核对日历，以下建议可能与行程重叠。", "Calendar unavailable. Suggestions may overlap your plans."],
+              disconnect: ["未能確認日曆已斷開，請重試。", "未能确认日历已断开，请重试。", "Could not confirm disconnection. Please retry."],
+            })[calendarIssue][locale === "en" ? 2 : locale === "zh-Hans" ? 1 : 0]}
+          </p>}
           {calendarConfigured || calendarConnected ? (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4">
               <div className="min-w-0 flex-1">

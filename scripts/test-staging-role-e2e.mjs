@@ -65,6 +65,23 @@ try{
   await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",loginPassword]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
   await sleep(400);await ev("document.querySelector('form').requestSubmit()");
  };
+ // Check the real staging settings independently of the UI fixtures below.
+ const settings=await fetch(url+"/auth/v1/settings",{headers:{apikey:key},signal:AbortSignal.timeout(10000)});
+ assert.ok(settings.ok,"Staging Auth settings unavailable");
+ const {external}=await settings.json();
+ for(const provider of ["google","facebook"]){
+  assert.equal(typeof external?.[provider],"boolean");
+  console.log("STAGING AUTH "+provider+" enabled="+external[provider]);
+  if(!external[provider])continue;
+  const start=new URL(url+"/auth/v1/authorize");
+  start.searchParams.set("provider",provider);
+  start.searchParams.set("redirect_to","https://hkfamilyfun-staging.vercel.app/member/account");
+  const init=await fetch(start,{redirect:"manual",signal:AbortSignal.timeout(10000)});
+  const destination=new URL(init.headers.get("location")||"about:blank");
+  assert.ok(destination.protocol==="https:" && (provider==="google"?destination.hostname==="accounts.google.com":["www.facebook.com","facebook.com"].includes(destination.hostname)),"Provider redirect failed: "+provider);
+  assert.equal(destination.searchParams.get("redirect_uri"),url+"/auth/v1/callback");
+  console.log("STAGING AUTH "+provider+" redirect verified, consent not tested");
+ }
  // Only the public provider listing is simulated. Never follow an external OAuth redirect.
  for (const enabled of [true, false]) {
   const source = `{
@@ -291,6 +308,14 @@ try{
  await ev("document.querySelector('[data-testid=member-notification] button').click()");
  await wait("document.querySelector('[data-testid=member-unread]')?.innerText==='1 則未讀'");
  pass("member approved post and reply inbox, mark all, reload and mark unread");
+ const denied=await fetch(base+"/api/google-calendar/callback?state=qa&error=access_denied",{redirect:"manual",headers:{cookie:"hkff_google_oauth_state=qa"}});
+ const deniedUrl=new URL(denied.headers.get("location"),base);
+ assert.equal(deniedUrl.pathname,"/planner");
+ assert.equal(deniedUrl.searchParams.get("calendar"),"denied");
+ assert.ok(denied.headers.get("set-cookie")?.includes("hkff_google_oauth_state="));
+ await go("/planner?calendar=denied");
+ await wait("document.querySelector('[data-testid=calendar-issue]')?.textContent.includes('未獲 Google 日曆授權')");
+ pass("calendar denial returns to manual planner with visible warning (simulated callback)");
  const invalidCalendar=await fetch(base+"/api/google-calendar/callback?state=invalid&code=invalid",{redirect:"manual"});
  assert.equal(new URL(invalidCalendar.headers.get("location"),base).searchParams.get("calendar"),"error");
  assert.ok(invalidCalendar.headers.get("set-cookie")?.includes("hkff_google_oauth_state="));

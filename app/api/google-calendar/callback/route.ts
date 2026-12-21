@@ -16,10 +16,12 @@ export async function GET(request: NextRequest) {
     response.cookies.delete("hkff_google_oauth_state");
     return response;
   }
-  if (!code || !state || !savedState || state !== savedState) {
+  if (!state || !savedState || state !== savedState) {
     return failed("error");
   }
 
+  if (request.nextUrl.searchParams.get("error") === "access_denied") return failed("denied");
+  if (!code || request.nextUrl.searchParams.has("error")) return failed();
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const redirectUri =
@@ -52,6 +54,7 @@ export async function GET(request: NextRequest) {
   }
 
   const token = (await tokenResponse.json()) as {
+    scope?: string;
     access_token?: string;
     refresh_token?: string;
     expires_in?: number;
@@ -59,6 +62,10 @@ export async function GET(request: NextRequest) {
 
   if (!token.access_token) {
     return failed("error");
+  }
+
+  if (token.scope !== undefined && !token.scope.split(/\s+/).includes("https://www.googleapis.com/auth/calendar.freebusy")) {
+    return failed("denied");
   }
 
   const encrypted = encryptCalendarSession({
