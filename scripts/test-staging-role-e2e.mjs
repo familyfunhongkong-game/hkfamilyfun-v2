@@ -77,6 +77,24 @@ try{
   }`;
   const {identifier}=await cmd("Page.addScriptToEvaluateOnNewDocument",{source});
   try {
+   await go("/member/account");
+   await wait("document.documentElement.dataset.providerProbe==='done' && !!document.querySelector('input[type=email]')");
+   const googleMember="document.querySelector('[data-testid=member-google]')";
+   if(enabled){
+    await wait("!!"+googleMember);
+    assert.equal(await ev(googleMember+".disabled"),true);
+    await ev("document.querySelector('[data-testid=member-social-consent]').click()");
+    await wait("!"+googleMember+".disabled");
+   }
+   assert.equal(await ev("!!"+googleMember),enabled);
+   assert.equal(await ev("!!document.querySelector('[data-testid=member-facebook]')"),false);
+   await ev("Array.from(document.querySelectorAll('main button')).find(b=>b.innerText==='註冊').click()");
+   await wait("!!document.querySelector('form input[type=checkbox][required]')");
+   assert.equal(await ev("document.querySelector('form input[type=checkbox]').checked"),false);
+   assert.equal(await ev("document.querySelector('form input[type=password]').minLength"),8);
+   await go("/member/account?mode=reset");
+   await wait("location.search==='?mode=reset' && document.body.innerText.includes('重設連結已過期')");
+   assert.equal(await ev("!!document.querySelector('form input[type=password]')"),false);
    for(const register of [false,true]){
     await go("/merchant/account?mode="+(register?"register":"login"));
     await wait("location.search === '?mode="+(register?"register":"login")+"' && document.documentElement.dataset.providerProbe === 'done' && !!document.querySelector('input[type=email]')");
@@ -94,6 +112,7 @@ try{
    }
   } finally { await cmd("Page.removeScriptToEvaluateOnNewDocument",{identifier}); }
  }
+ pass("member social provider availability and consent (simulated settings), registration and expired recovery");
  pass("merchant login and registration provider visibility, consent and email fallback with simulated settings");
  await login("/admin/login",member);await wait("document.body.innerText.includes('沒有 HK Family Fun Admin 權限')");pass("member denied Admin via actual browser");
  await login("/admin/login",admin);await wait("location.pathname==='/admin'");pass("Admin browser login");
@@ -172,6 +191,7 @@ try{
  assert.equal(privatePrefs.length,0);
  await ev("document.querySelector('[data-testid=member-logout]').click()");
  await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await go("/login");
  await login("/member/account",member);
  await wait("document.querySelector('[data-testid=member-name]')?.value==="+JSON.stringify(nickname)+" && document.querySelector('[data-testid=member-district]')?.value==='中西區'");
  await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");

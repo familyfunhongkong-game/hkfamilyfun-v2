@@ -4,10 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase/client";
 import MemberDashboard from "./member-dashboard";
+import { socialSignInAvailability } from "@/lib/merchant-google-provider";
+type Provider = "google" | "facebook";
 type Mode = "login" | "register" | "forgot" | "reset";
 const field = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base";
 const button = "rounded-xl bg-purple-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50";
 export default function MemberAccountPanel() {
+ const [providers,setProviders]=useState<Provider[]>([]);
+ const [socialConsent,setSocialConsent]=useState(false);
  const [user,setUser]=useState<User|null>(null);
  const [mode,setMode]=useState<Mode>("login");
  const [email,setEmail]=useState("");
@@ -29,12 +33,35 @@ export default function MemberAccountPanel() {
   const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
     if(!active)return;
     received=true;
-    if(event==="SIGNED_OUT"){setMode("login");setPassword("");setEmail("");setNotice("");setName("");setConsent(false);}
+    if(event==="SIGNED_OUT"){setMode("login");setPassword("");setEmail("");setNotice("");setName("");setConsent(false);setSocialConsent(false);setProviders([]);}
     setUser(session?.user||null);setLoading(false);
     if(event==="PASSWORD_RECOVERY")setMode("reset");
   });
   return()=>{active=false;subscription.unsubscribe();};
  },[]);
+ useEffect(()=>{
+  if(user||loading||mode!=="login")return;
+  let active=true;
+  const supported:Provider[]=["google","facebook"];
+  void Promise.all(supported.map(provider=>socialSignInAvailability(provider))).then(states=>{
+    if(active)setProviders(supported.filter((_,i)=>states[i]==="enabled"));
+  });
+  return()=>{active=false;};
+ },[user,loading,mode]);
+ async function loginWith(provider:Provider){
+  const client=supabase;
+  if(!client||busy||!socialConsent||!providers.includes(provider))return;
+  setBusy(true);setError("");setNotice("");
+  try{
+    if(await socialSignInAvailability(provider)!=="enabled"){
+      setProviders(previous=>previous.filter(p=>p!==provider));
+      throw Error("unavailable");
+    }
+    const result=await client.auth.signInWithOAuth({provider,options:{redirectTo:window.location.origin+"/member/account"}});
+    if(result.error)throw result.error;
+  }catch{setError("社交登入暫時未能使用，請用電郵登入。");}
+  finally{setBusy(false);}
+ }
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();const client=supabase;if(!client||busy)return;
   setBusy(true);setNotice("");setError("");
@@ -73,13 +100,15 @@ export default function MemberAccountPanel() {
   if(!supabase)return;
   setBusy(true);
   try{
+   const disconnected=await fetch("/api/google-calendar/disconnect",{method:"POST",signal:AbortSignal.timeout(5000)}).then(r=>r.ok).catch(()=>false);
    const {error:failure}=await supabase.auth.signOut({scope:"local"});
    if(failure)throw failure;
-   setUser(null);setMode("login");setEmail("");setPassword("");setNotice("");setError("");
+   setUser(null);setMode("login");setEmail("");setPassword("");setNotice("");setError(disconnected?"":"已登出會員。未能確認 Google 日曆已斷開，請清除本網站資料後才將裝置交給其他人。");
   }catch{setError("登出未成功，請重試。");}finally{setBusy(false);}
  }}>登出此裝置</button>
  <nav aria-label="會員功能" className="flex flex-wrap gap-3 font-bold text-purple-700">
    <Link href="/community">家長交流及投稿</Link><Link href="/calendar">活動月曆</Link>
+   <Link href="/planner">行程規劃及 Google 日曆</Link>
    <Link href="/privacy">私隱政策</Link><Link href="/data-deletion">申請刪除帳戶或資料</Link>
  </nav>
  <MemberDashboard key={user.id} userId={user.id}/>
@@ -88,6 +117,12 @@ export default function MemberAccountPanel() {
  {mode!=="reset"&&<label className="block text-sm">電郵<input type="email" required className={field} value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)}/></label>}
  {mode!=="forgot"&&<label className="block text-sm">密碼<input type="password" required minLength={mode==="login"?1:8} className={field} value={password} autoComplete={mode==="login"?"current-password":"new-password"} onChange={e=>setPassword(e.target.value)}/></label>}
  {mode==="register"&&<label className="flex gap-2 text-sm"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意<Link href="/terms" className="text-purple-700">使用條款</Link>及<Link href="/privacy" className="text-purple-700">私隱政策</Link></span></label>}
- <button type="submit" disabled={busy} className={button}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="reset"?"更新密碼":"會員登入"}</button></form>}</>}
+ <button type="submit" disabled={busy} className={button}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="reset"?"更新密碼":"會員登入"}</button></form>}
+ {mode==="login"&&providers.length>0&&<section className="space-y-3 border-t pt-4">
+  <h2 className="font-bold">使用其他帳戶登入</h2>
+  <label className="flex gap-2 text-sm"><input data-testid="member-social-consent" type="checkbox" checked={socialConsent} onChange={e=>setSocialConsent(e.target.checked)}/><span>首次登入會建立帳戶。我同意<Link href="/terms" className="underline">使用條款</Link>及<Link href="/privacy" className="underline">私隱政策</Link>。</span></label>
+  {providers.map(provider=><button key={provider} type="button" data-testid={"member-"+provider} className={button+" w-full"} disabled={busy||!socialConsent} onClick={()=>void loginWith(provider)}>使用 {provider==="google"?"Google":"Facebook"} 登入</button>)}
+ </section>}
+ </>}
  </section></main>;
 }

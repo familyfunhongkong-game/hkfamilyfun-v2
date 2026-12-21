@@ -93,6 +93,9 @@ export default function MemberDashboard({userId}:{userId:string}) {
     && (!prefs.preferred_category||e.category===prefs.preferred_category)
     && (!prefs.free_only||e.is_free===true)),events,members);
   const categories=Array.from(new Set([prefs.preferred_category,...events.map(e=>e.category||"")].filter(Boolean))).sort();
+  const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const weekEnd=new Date(Date.parse(today+"T00:00:00Z")+6*86400000).toISOString().slice(0,10);
+  const upcoming=events.filter(e=>saved.includes(e.id)&&e.start_date&&e.start_date>=today&&e.start_date<=weekEnd);
   const inactive=saved.filter(id=>!events.some(e=>e.id===id)).length;
   return <div className="space-y-5">
     <div aria-live="polite">{notice&&<p role="status" className="text-emerald-800">{notice}</p>}{error&&<p role="alert" className="text-rose-800">{error}</p>}</div>
@@ -125,7 +128,13 @@ export default function MemberDashboard({userId}:{userId:string}) {
     <section className="space-y-3">
       <h2 className="text-xl font-bold">跨裝置收藏</h2>
       <p className="text-sm text-slate-600">帳戶收藏與訪客本機收藏分開儲存。</p>
-      {inactive>0&&<p role="status">有 {inactive} 項收藏已下架或暫未公開。</p>}
+      <details className="rounded-xl bg-violet-50 p-3">
+        <summary className="cursor-pointer font-bold">收藏提醒（{upcoming.length+inactive}）</summary>
+        <p className="text-sm">香港時間，未來七日開始嘅收藏活動</p>
+        {!upcoming.length&&<p>暫無即將開始嘅活動。</p>}
+        {upcoming.map(e=><Link key={e.id} className="block py-2 underline" href={"/events/"+e.id}>{e.start_date} · {e.title_tc}</Link>)}
+        {inactive>0&&<p role="status">有 {inactive} 項收藏已下架或暫未公開。</p>}
+      </details>
       <label className="block">新增公開活動<select className={field} data-testid="member-event-select" value={selection} disabled={busy} onChange={e=>setSelection(e.target.value)}>
         <option value="">{choices.length?"選擇活動（"+choices.length+"）":"暫無符合條件的新活動"}</option>
         {choices.map(({event,sessions})=><option key={event.id} value={event.id}>{event.title_tc||"活動"} · {Array.from(new Set(sessions.map(x=>x.district).filter(Boolean))).join("、")} · {event.start_date}</option>)}
