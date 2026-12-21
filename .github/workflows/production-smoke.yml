@@ -466,19 +466,35 @@ jobs:
             [admin-login]="/admin/login"
           )
 
+          # Retry transient browser navigation failures without accepting a blank or stale screenshot.
+          capture() {
+            local url="$1" size="$2" output="$3" attempt
+            for attempt in 1 2 3; do
+              rm -f "$output"
+              if timeout 45s "$browser" --headless=new --no-sandbox --disable-gpu \
+                  --hide-scrollbars --disable-dev-shm-usage --virtual-time-budget=7000 \
+                  --window-size="$size" --screenshot="$output" "$url" && test -s "$output"; then
+                return 0
+              fi
+              echo "Screenshot attempt $attempt failed: $url ($size)" >&2
+              if [[ "$attempt" -lt 3 ]]; then sleep "$((attempt * 2))"; fi
+            done
+            rm -f "$output"
+            return 1
+          }
+
+          failures=()
           for name in "${!routes[@]}"; do
-            route="${routes[$name]}"
-            url="$BASE$route"
-
+            url="$BASE${routes[$name]}"
             echo "Capturing mobile $url"
-            timeout 45s "$browser"               --headless=new               --no-sandbox               --disable-gpu               --hide-scrollbars               --disable-dev-shm-usage               --virtual-time-budget=7000               --window-size=390,844               --screenshot="visual-smoke/mobile/$name.png"               "$url"
-
+            capture "$url" 390,844 "visual-smoke/mobile/$name.png" || failures+=("mobile:$name")
             echo "Capturing desktop $url"
-            timeout 45s "$browser"               --headless=new               --no-sandbox               --disable-gpu               --hide-scrollbars               --disable-dev-shm-usage               --virtual-time-budget=7000               --window-size=1440,1000               --screenshot="visual-smoke/desktop/$name.png"               "$url"
-
-            test -s "visual-smoke/mobile/$name.png"
-            test -s "visual-smoke/desktop/$name.png"
+            capture "$url" 1440,1000 "visual-smoke/desktop/$name.png" || failures+=("desktop:$name")
           done
+          if (( ${#failures[@]} )); then
+            printf 'Screenshot capture failed after 3 attempts: %s\n' "${failures[@]}" >&2
+            exit 1
+          fi
 
       - name: Validate screenshot PNG integrity
         if: steps.deployment_gate.outputs.should_test == 'true'

@@ -5,6 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 const url="https://gwoiocllrgdwuxzibcuu.supabase.co", base="http://127.0.0.1:3001";
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,url,"STAGING ONLY");
 assert.equal(process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE,"false");
@@ -46,10 +47,25 @@ try{
  if(blocked.data?.length)eventId=blocked.data[0].id;
  assert.ok(blocked.error,"pending merchant draft blocked");pass("pending merchant cannot create event");
  const bin=spawnSync("bash",["-lc","command -v google-chrome || command -v chromium || command -v google-chrome-stable"],{encoding:"utf8"}).stdout.trim();assert.ok(bin);
- profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
- chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
- let port;for(let i=0;i<100;i++){try{port=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await sleep(100);}}
- assert.ok(port);const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+ // Chrome startup is infrastructure, not a product assertion. Allow a bounded retry with diagnostics.
+ let port, diagnostics="";
+ for(let attempt=1;attempt<=2&&!port;attempt++){
+  profile=await mkdtemp(join(tmpdir(),"hkff-role-"));
+  chrome=spawn(bin,["--headless=new","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:["ignore","ignore","pipe"]});
+  chrome.stderr.on("data",chunk=>{diagnostics=(diagnostics+chunk.toString()).slice(-2000);});
+  chrome.on("error",error=>{diagnostics=(diagnostics+" "+error.message).slice(-2000);});
+  for(let i=0;i<200;i++){
+   if(chrome.exitCode!==null||chrome.signalCode!==null)break;
+   try{
+    const candidate=(await readFile(join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];
+    if(/^\d+$/.test(candidate)){const response=await fetch("http://127.0.0.1:"+candidate+"/json/list",{signal:AbortSignal.timeout(2000)});if(response.ok&&(await response.json()).some(x=>x.type==="page")){port=candidate;break;}}
+   }catch{}
+   await sleep(150);
+  }
+  if(!port){chrome.kill();await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});profile=undefined;console.warn("Chrome startup attempt "+attempt+" failed; "+diagnostics);}
+ }
+ assert.ok(port,"Chrome did not reach DevTools after two bounded attempts: "+diagnostics);
+ const tabs=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
  socket=new WebSocket(tabs.find(x=>x.type==="page").webSocketDebuggerUrl);
  await new Promise((res,rej)=>{socket.addEventListener("open",res,{once:true});socket.addEventListener("error",rej,{once:true});});
  let seq=0;const pending=new Map();
@@ -59,6 +75,50 @@ try{
  const wait=async expression=>{for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await sleep(200);}throw Error("Browser wait failed: "+expression);};
  const go=async path=>{await cmd("Page.navigate",{url:base+path});await wait("location.pathname==="+JSON.stringify(path.split("?")[0])+" && document.readyState==='complete'");};
  await cmd("Page.enable");await cmd("Runtime.enable");
+
+ // Exercise every currently returned public card in real Chromium, alongside the
+ // independent API and full WebP byte/decode audit. No account/session is present.
+ const {events:catalogue}=await readPublicSearchPages(async query=>{
+  const response=await fetch(base+"/api/public/events/search"+query,{signal:AbortSignal.timeout(30000)});
+  assert.equal(response.status,200,"Public catalogue API");
+  return response.json();
+ });
+ assert.ok(catalogue.every(e=>e.series_membership_loaded),"Series memberships unavailable");
+ const catalogueById=new Map(catalogue.map(e=>[e.id,e]));
+ const groupFor=e=>e.series_id||e.id;
+ const expectedGroups=new Set(catalogue.map(groupFor));
+ assert.ok(expectedGroups.size>0,"Catalogue empty");
+ for(const width of [390,1440]){
+  await cmd("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:width<768});
+  await go("/events");
+  await wait("document.querySelectorAll('[data-event-cover-link]').length === "+expectedGroups.size+" && Number(document.querySelector('[data-public-result-count]')?.dataset.publicResultCount) === "+expectedGroups.size);
+  const measured=await ev(`(async()=>{
+   const links=[...document.querySelectorAll('[data-event-cover-link]')];
+   for(const link of links){const image=link.querySelector('img');if(image)image.loading='eager';}
+   await Promise.race([Promise.all(links.map(async link=>{try{await link.querySelector('img')?.decode();}catch{}})),new Promise(resolve=>setTimeout(resolve,30000))]);
+   return links.map(link=>{
+    const image=link.querySelector('img'),card=link.closest('article'),bounds=card.getBoundingClientRect(),imageBounds=image?.getBoundingClientRect();
+    const label=link.querySelector('[data-ai-cover-label]');
+    return {id:new URL(link.href).pathname.split('/').at(-1),source:image?.getAttribute('src'),decoded:!!(image?.naturalWidth&&image?.naturalHeight),visible:bounds.width>0&&bounds.left>=-1&&bounds.right<=document.documentElement.clientWidth+1&&imageBounds?.width>0&&imageBounds?.height>0,label:!!label&&label.getBoundingClientRect().width>0,alt:image?.alt||""};
+   });
+  })()`);
+  const seen=new Set();const failures=[];
+  for(const card of measured){
+   const event=catalogueById.get(card.id);
+   if(!event){failures.push({id:card.id,error:"Unexpected card"});continue;}
+   const group=groupFor(event);
+   if(seen.has(group))failures.push({id:card.id,error:"Duplicate series"});
+   seen.add(group);
+   if(card.source!==event.cover_image_url||!card.decoded||!card.visible||!card.alt)failures.push({id:card.id,error:"Cover path, decode, bounds or alt",source:card.source,decoded:card.decoded,visible:card.visible});
+   if(card.source?.includes("/images/ai-event-covers/")&&!card.label)failures.push({id:card.id,error:"Missing AI disclosure"});
+  }
+  console.log("STAGING BROWSER CARD AUDIT",JSON.stringify({width,rendered:measured.length,expectedGroups:expectedGroups.size,decoded:measured.filter(c=>c.decoded).length,failed:failures,qualifiedRelease:false}));
+  assert.deepEqual(failures,[],"Card-level browser failures");
+  assert.equal(seen.size,expectedGroups.size,"Not all series visible");
+  pass("all "+seen.size+" catalogue cards rendered and decoded at "+width+"px");
+ }
+ await cmd("Emulation.clearDeviceMetricsOverride");
+
  const login=async(path,u,loginPassword=password)=>{
   await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});await go(path);
   await wait("!!document.querySelector('input[type=email]') && !!document.querySelector('input[type=password]')");
@@ -167,6 +227,22 @@ try{
  ok(await merchant.c.storage.from("event-images").upload(storagePath,bytes,{contentType:"image/webp",upsert:false}),"merchant image upload");
  const cover=merchant.c.storage.from("event-images").getPublicUrl(storagePath).data.publicUrl;
  assert.ok((await fetch(cover)).ok);ok(await merchant.c.from("events").update({cover_image_url:cover}).eq("id",eventId).select("id").single(),"save cover");
+ // Real merchant browser regression: original multiline copy, safe fill and save-before-preview.
+ const copy=tag+" promotional copy\n\n🎄 Synthetic staging text\n活動名稱：Should not overwrite existing title\n地址：QA Test Address\n";
+ await go("/merchant/events/"+eventId+"/edit");
+ await wait("!!document.querySelector('#merchant-promotional-copy') && !document.querySelector('#merchant-promotional-copy').disabled");
+ await ev("(()=>{const t=document.querySelector('#merchant-promotional-copy');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,"+JSON.stringify(copy)+");t.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+ await wait("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.includes('從宣傳稿補入空白欄位')&&!b.disabled)");
+ await ev("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('從宣傳稿補入空白欄位')).click()");
+ await wait("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.includes('儲存並預覽 Preview')&&!b.disabled)");
+ await ev("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('儲存並預覽 Preview')).click()");
+ await wait("location.pathname==="+JSON.stringify("/merchant/events/"+eventId+"/preview")+" && document.body.innerText.includes("+JSON.stringify(tag+" promotional copy")+")");
+ const savedCopy=ok(await merchant.c.from("events").select("title_tc,description_tc,status,address").eq("id",eventId).single(),"merchant preview persisted original");
+ assert.equal(savedCopy.title_tc,title,"existing event name must not be overwritten");
+ assert.equal(savedCopy.description_tc,copy,"promotional copy including line breaks must be saved intact");
+ assert.equal(savedCopy.address,"QA Test Address","explicit empty field filled");
+ assert.equal(savedCopy.status,"draft","preview must not submit or publish");
+ pass("merchant browser paste, safe field fill and save-before-preview");
  ok(await merchant.c.from("events").update({status:"submitted"}).eq("id",eventId).select("id").single(),"submit");
  assert.equal((await anon.from("public_events_i18n").select("id").eq("id",eventId).maybeSingle()).data,null);
  const publishedStatus="published";

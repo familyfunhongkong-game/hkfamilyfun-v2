@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { preflightEditorialReview } from "./relaunch-editorial-preflight.mjs";
 
 const source = readFileSync("lib/events/recurrence.ts", "utf8");
 const js = ts.transpileModule(source, {
@@ -48,3 +49,50 @@ assert.ok(
   "Admin and Merchant must be able to set closures in non-weekly mode",
 );
 console.log("[recurrence-cancellation] PASS: closed days beat inclusions; weekend and special dates are accurate");
+
+// Source-controlled editorial corrections: exercise the real occurrence engine without publishing records.
+const review = JSON.parse(readFileSync("docs/relaunch-event-corrections-20261219.json", "utf8"));
+assert.equal(review.state, "review_only_not_applied");
+assert.equal(new Set(review.corrections.map((row) => row.id)).size, review.corrections.length);
+for (const row of review.corrections) {
+  assert.ok(row.sources.every((url) => new URL(url).protocol === "https:"));
+  assert.equal(row.publication, "awaiting review");
+  const updated = { ...row.expected, ...row.patch };
+  const museum = row.sources.some((url) => url.includes("hkpm.org.hk/tc/visit/plan-your-visit"));
+  const event = { startDate: updated.start_date, endDate: updated.end_date,
+    recurrenceType: updated.recurrence_type, recurrenceWeekdays: updated.recurrence_weekdays,
+    recurrenceIncludeDates: updated.recurrence_include_dates, recurrenceExcludeDates: updated.recurrence_exclude_dates };
+  if (museum) {
+    assert.equal(eventOccursOn(event, "2027-02-06"), false);
+    assert.equal(eventOccursOn(event, "2027-02-07"), false);
+    assert.equal(eventOccursOn(event, "2027-02-09"), true);
+    assert.equal(eventOccursOn(event, "2027-02-16"), false);
+    assert.equal(eventOccursOn(event, "2026-12-24"), true);
+  } else if (row.id.startsWith("d359802f")) {
+    assert.equal(eventOccursOn(event, "2026-12-25"), false);
+    assert.equal(eventOccursOn(event, "2026-12-26"), false);
+    assert.equal(eventOccursOn(event, "2026-12-27"), true);
+  } else if (row.id.startsWith("3db9a11b")) {
+    assert.equal(eventOccursOn(event, "2026-12-21"), false);
+    assert.equal(eventOccursOn(event, "2026-12-22"), true);
+  } else if (row.id.startsWith("0f0acf45")) {
+    assert.equal(eventOccursOn(event, "2027-01-14"), true);
+    assert.equal(eventOccursOn(event, "2027-01-15"), false);
+    assert.equal(eventOccursOn(event, "2027-01-16"), false);
+    assert.equal(eventOccursOn(event, "2027-01-17"), true);
+  }
+}
+console.log("[editorial-correction] PASS: review-only source-backed records and holiday exception fixtures");
+
+const fixtures = review.corrections.map(c => ({id:c.id,...c.expected}));
+const before = JSON.stringify(fixtures);
+assert.equal(preflightEditorialReview(review, fixtures, review.checked_hkt).revisionMatched, fixtures.length);
+assert.equal(JSON.stringify(fixtures), before);
+for (const change of [{updated_at:"stale"},{is_full:true},{end_date:"2020-01-01"}]) {
+  const changed=structuredClone(fixtures); Object.assign(changed[0],change);
+  assert.equal(preflightEditorialReview(review,changed,review.checked_hkt).revisionMatched,fixtures.length-1);
+}
+for (const mutate of [m=>m.corrections.push(m.corrections[0]),m=>m.corrections[0].patch.status="published",m=>m.corrections[0].cover_candidate.required_label_tc="photo"]) {
+  const invalid=structuredClone(review); mutate(invalid); assert.throws(()=>preflightEditorialReview(invalid,fixtures,review.checked_hkt));
+}
+console.log("[editorial-preflight] PASS: all candidate revision guards and 6 negative cases");

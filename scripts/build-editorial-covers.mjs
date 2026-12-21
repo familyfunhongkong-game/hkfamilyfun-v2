@@ -29,6 +29,9 @@ const sources={
   "wetland-discovery.webp": "83ea6fa91206d9925091861307b3006453172893",
   "winter-farm.webp": "61c2bae08f88996a8276cce182d82da5ac6281d4"
 };
+// Future-session catalogue rows reuse these exact historically reviewed, permanently
+// AI-labelled originals. Cropping/re-encoding would invalidate their source hashes.
+const preserveOriginal=new Set(["cambrian-party.webp","disaster-preparedness.webp","prehistoric-life.webp"]);
 const originalDir="assets/editorial-cover-source/legacy-webp/";
 const publicDir="public/images/ai-event-covers/";
 assert.equal(manifest.length,71);
@@ -48,6 +51,13 @@ for(const [name,gitSha] of Object.entries(sources)){
  if(candidate?.sha256)assert.equal(createHash("sha256").update(bytes).digest("hex"),candidate.sha256,name+" original source hash");
  const meta=await sharp(bytes).metadata();
  assert.ok(meta.format==="webp"&&meta.width&&meta.height,name);
+ if(preserveOriginal.has(name)){
+  assert.ok(meta.width>=480&&meta.height>=250,name+" original resolution");
+  await sharp(bytes).raw().toBuffer();
+  await writeFile(publicDir+name,bytes);
+  console.log("PRESERVED AI-labelled original",name,meta.width,meta.height,createHash("sha256").update(bytes).digest("hex"));
+  continue;
+ }
  // Crop only the original platform-owned disclosure margins. The UI continues to
  // disclose AI illustration; source assets retain their original permanent labels.
  // These are preview candidates: inspect every crop before merging the release.
@@ -63,3 +73,16 @@ for(const [name,gitSha] of Object.entries(sources)){
  console.log("BUILT AI cover candidate",name,outWidth,outHeight,createHash("sha256").update(output).digest("hex"));
 }
 console.log("HOLD 61 rejected-vector event mappings; no vector artwork compiled");
+
+// This existing AI illustration is not the rejected shenzhou-space-travel vector.
+// Preserve its exact original bytes and all visible disclosures; letterbox instead of cropping.
+const shenzhouName="space-shenzhou13.webp";
+const shenzhouMaster=await readFile(originalDir+shenzhouName);
+const shenzhouHash=createHash("sha1").update(Buffer.from("blob "+shenzhouMaster.length+"\0")).update(shenzhouMaster).digest("hex");
+assert.equal(shenzhouHash,"7245a89f92e6b46c623ef70ad4bc205d19455e18","Shenzhou original asset integrity");
+const shenzhouMeta=await sharp(shenzhouMaster).metadata();
+assert.equal(shenzhouMeta.format,"webp");
+assert.ok(shenzhouMeta.width>=480&&shenzhouMeta.height>=250);
+const shenzhouOutput=await sharp(shenzhouMaster).resize(688,430,{fit:"contain",background:"#101827"}).webp({quality:90}).toBuffer();
+await writeFile(publicDir+shenzhouName,shenzhouOutput);
+console.log("BUILT AI cover candidate",shenzhouName,688,430);

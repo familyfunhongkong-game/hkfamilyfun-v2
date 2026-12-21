@@ -1,0 +1,778 @@
+{
+  "checked_hkt": "2026-12-19",
+  "state": "review_only_not_applied",
+  "scope": "Read-only, source-backed editorial corrections and candidate art. No publication approval, no confirmed live ticket inventory, and no automated database writes.",
+  "corrections": [
+    {
+      "id": "b1686830-560f-4797-bd66-96ab4f06bcd7",
+      "expected": {
+        "title_tc": "Heavenly Horses: Masterpieces from the Palace Museum",
+        "status": "published",
+        "start_date": "2026-03-20",
+        "end_date": "2027-03-17",
+        "updated_at": "2026-12-09 01:57:49.314993+00",
+        "price_label": "入場須購買博物館適用展覽門票；6歲及以下免費，12歲以下須成人陪同",
+        "venue_name": "香港故宮文化博物館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "recurrence_type": "weekly",
+        "recurrence_weekdays": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "天馬凌雲──故宮博物院藏繪畫珍品",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/heavenly-horses-ai-20261219.webp",
+        "sha256": "067d6a0a47dabd3ee591fcd230bb3cb2d63b2257b65b6f8ba7a1fbaa09eb0306",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "0374ac68-eed7-4660-b097-6edf9a231c7f",
+      "expected": {
+        "title_tc": "The Hong Kong Jockey Club Series: A Day in the City — An Experimental Study of Things Across Time",
+        "status": "published",
+        "start_date": "2026-07-31",
+        "end_date": "2027-02-22",
+        "updated_at": "2026-12-09 01:58:54.014797+00",
+        "price_label": "入場須購買博物館適用展覽門票；6歲及以下免費，12歲以下須成人陪同",
+        "venue_name": "香港故宮文化博物館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "recurrence_type": "weekly",
+        "recurrence_weekdays": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "香港賽馬會呈獻系列：城中一日──跨越時空的格物實驗",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/city-through-time-ai-20261219.webp",
+        "sha256": "91eb71e459fb7ff056349794408d915d5b0d48c0cd0f553888b79f5e25bc0fa8",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
+      "expected": {
+        "title_tc": "Design for the Forbidden City: Imperial Workshops of the Qing Court",
+        "status": "published",
+        "start_date": "2026-09-30",
+        "end_date": "2028-09-18",
+        "updated_at": "2026-12-09 01:56:53.853138+00",
+        "price_label": "入場須購買博物館適用展覽門票；6歲及以下免費，12歲以下須成人陪同",
+        "venue_name": "香港故宮文化博物館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "recurrence_type": "weekly",
+        "recurrence_weekdays": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "清宮製造與當代設計",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/imperial-workshops-ai-20261219.webp",
+        "sha256": "994c047ce1c5d4184ac64f35f2b8e8fba98fa3c509f6903e73fb904ffb4f49d3",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "6dda77b0-8064-4083-9196-ce0ef74255d4",
+      "expected": {
+        "title_tc": "Qing Court in Four Seasons: Life and Culture of the Imperial Household",
+        "status": "published",
+        "start_date": "2026-11-04",
+        "end_date": "2028-11-03",
+        "updated_at": "2026-12-09 01:58:54.014797+00",
+        "price_label": "入場須購買博物館適用展覽門票；6歲及以下免費，12歲以下須成人陪同",
+        "venue_name": "香港故宮文化博物館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": null,
+        "source_url": "https://www.hkpm.org.hk/en/exhibition",
+        "recurrence_type": "weekly",
+        "recurrence_weekdays": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "recurrence_include_dates": [
+          "2026-12-01"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30"
+        ],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "清宮四時──宮廷生活與文化",
+        "official_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "source_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "recurrence_include_dates": [
+          "2026-12-01",
+          "2027-02-09"
+        ],
+        "recurrence_exclude_dates": [
+          "2026-11-30",
+          "2027-02-06",
+          "2027-02-07"
+        ]
+      },
+      "sources": [
+        "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household",
+        "https://www.hkpm.org.hk/tc/visit/plan-your-visit",
+        "https://www.info.gov.hk/gia/general/202605/15/P2026051400304.htm"
+      ],
+      "editorial_note": "Feb 6–7 closed; Feb 9 public holiday Tuesday opens under official regular rule. Dec 24–27 extended hours; verify before changing displayed hours.",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/qing-court-seasons-ai-20261219.webp",
+        "sha256": "58ec73ce33647c33b8bf9d9a8e0e19cf9de006487411274292b98dbdcd77e82b",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "d359802f-0133-4b43-b908-6299b2b366aa",
+      "expected": {
+        "title_tc": "兒童書籍介紹：繪本樂",
+        "status": "published",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-31",
+        "updated_at": "2026-12-12 16:24:25.002481+00",
+        "price_label": "免費參觀；只於圖書館開放時間展示",
+        "venue_name": "九龍公共圖書館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "recurrence_exclude_dates": [
+          "2026-12-25",
+          "2026-12-26"
+        ]
+      },
+      "sources": [
+        "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books",
+        "https://www.hkpl.gov.hk/mobile/tc/locations/kowloon-city/library/kowloon/detail.html"
+      ],
+      "editorial_note": "Dec 24 and 31 close 17:00; Dec 25–26 closed.",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/picture-book-joy-ai-20261219.webp",
+        "sha256": "b40d3eb582fad02076e59143f0ff4c654e8a6766b4d0a56cd13552bde9a99a79",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration, not organizer photography, museum artwork or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no source photo reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "3db9a11b-e9fb-42d8-880a-1ec6bc9724ab",
+      "expected": {
+        "title_tc": "香港芭蕾舞團｜胡桃夾子",
+        "status": "published",
+        "start_date": "2026-12-11",
+        "end_date": "2026-12-27",
+        "updated_at": "2026-12-15 14:57:40.901903+00",
+        "price_label": "門票 HK$180–1,280；按指定日期及場次售票",
+        "venue_name": "香港文化中心大劇院",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/",
+        "source_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [
+          "2026-12-14",
+          "2026-12-21"
+        ],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "胡桃夾子：香港聖誕之旅"
+      },
+      "sources": [
+        "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/"
+      ],
+      "editorial_note": "官方票價HK$180–1280，3歲或以上，約125分鐘包括中場休息；按真實場次及即時售票。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "publication": "awaiting review",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/nutcracker-ballet-ai-20261219.webp",
+        "sha256": "fef1d2fd6b67bfca2ba6a43cf670767f70d3784c2a81e0ff52ecf2b9513e66da",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "c6d4d874-59b4-4535-9d16-109a22b98d44",
+      "expected": {
+        "title_tc": "HKJC x Tai Kwun - Simple Gifts of Joy 2026",
+        "status": "published",
+        "start_date": "2026-12-01",
+        "end_date": "2027-01-03",
+        "updated_at": "2026-12-09 01:57:49.314993+00",
+        "price_label": "場內活動免費；個別演出／設施如有附加要求依官網",
+        "venue_name": "大館（指定戶外及文化區域）",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": null,
+        "source_url": "https://www.taikwun.hk/en/whats-on/shows-and-programmes",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "馬會 x 大館 — 小心意 • 大眾樂2026",
+        "official_url": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853",
+        "source_url": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853",
+        "price_label": "免費入場；指定演出須購票"
+      },
+      "sources": [
+        "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "2026-12-01至2027-01-03，08:00–23:00。個別馬戲節目按官方場次，不當作每天演出。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/tai-kwun-joy-ai-20261219.webp",
+        "sha256": "2dce31a803f39f7033a28a5feaefa4a6e8ed68e75f878355545f2029d2abda82",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "254433f2-b3d6-4085-bd35-4bbc952d3af6",
+      "expected": {
+        "title_tc": "第60屆工展會｜維園900+戶外攤位",
+        "status": "published",
+        "start_date": "2026-12-12",
+        "end_date": "2027-01-04",
+        "updated_at": "2026-12-09 01:58:54.014797+00",
+        "price_label": "標準入場HK$10；指定晚上時段免費",
+        "venue_name": "維多利亞公園",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.hkbpe.com.hk/web/index.php?lang=en",
+        "source_url": "https://www.discoverhongkong.com/eng/events/event.id88983.the-60th-hong-kong-brands-and-products-expo.html",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "第60屆工展會",
+        "official_url": "https://hkbpe.com.hk/web/subpage.php?id=1859&lang=hk&mid=103",
+        "source_url": "https://hkbpe.com.hk/web/subpage.php?id=1859&lang=hk&mid=103",
+        "price_label": "HK$10；1米或以下小童、65歲或以上長者及殘疾人士免費。19:00後免費（2027-01-04除外）"
+      },
+      "sources": [
+        "https://hkbpe.com.hk/web/subpage.php?id=1859&lang=hk&mid=103"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "12月12日至1月3日11:00–21:00；1月4日11:00–20:00，最後一天19:00停止入場。過期早鳥優惠不展示。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/brands-products-expo-ai-20261219.webp",
+        "sha256": "5c952c255d9d7c30d4d865597a325693ef2666e3cf7a44bab817f01d9f877cb3",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "4da2fead-cbd0-49d3-a589-3239025860e7",
+      "expected": {
+        "title_tc": "Hong Kong Bounce Fest｜香港地巨型充氣嘉年華",
+        "status": "published",
+        "start_date": "2026-12-18",
+        "end_date": "2027-01-03",
+        "updated_at": "2026-12-09 01:57:49.314993+00",
+        "price_label": "不同場次不同票價；請向官方售票渠道確認",
+        "venue_name": "西九文化區藝術公園大草坪 Great Lawn",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.discoverhongkong.com/eng/events/event.id91522.hong-kong-bounce-fest.html",
+        "source_url": "https://www.discoverhongkong.com/eng/events/event.id91522.hong-kong-bounce-fest.html",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "Sunlife永明呈獻：「香港地」巨型充氣嘉年華",
+        "official_url": "https://www.sunlife.com.hk/zh-hant/about-us/who-we-are/latest-branding-campaign/the-bounce-fest/",
+        "source_url": "https://www.sunlife.com.hk/zh-hant/about-us/who-we-are/latest-branding-campaign/the-bounce-fest/",
+        "price_label": "標準票 HK$179起；每節90分鐘，按年齡及場次購票"
+      },
+      "sources": [
+        "https://www.sunlife.com.hk/zh-hant/about-us/who-we-are/latest-branding-campaign/the-bounce-fest/",
+        "https://partnernet.hktb.com/tc/destination/events_festivals/index.html?eventID=91522"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "12月18日至1月3日，幼童、大童及18+夜場分開。非親子成人夜場不當作親子活動；餘票須查售票頁。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/bounce-fest-ai-20261219.webp",
+        "sha256": "f9f8c7fdcccc7ab80ddddf1652954392a17decc56ac45ac796d66ec48c357787",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "29b3a219-093b-47eb-92c7-47cb4452c96d",
+      "expected": {
+        "title_tc": "昂坪360 x BLACK & WHITE® A Nostalgic Christmas with a Taste of Hong Kong",
+        "status": "published",
+        "start_date": "2026-11-03",
+        "end_date": "2027-01-10",
+        "updated_at": "2026-12-09 01:58:54.014797+00",
+        "price_label": "節日裝置及纜車票務安排請向官方確認",
+        "venue_name": "昂坪市集",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.np360.com.hk/en/featured-event/ngong-ping-360-x-black-white",
+        "source_url": "https://www.np360.com.hk/en/featured-event/ngong-ping-360-x-black-white",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "昂坪360 × 黑白®港味聖誕之旅",
+        "official_url": "https://www.np360.com.hk/tc/featured-event/ngong-ping-360-x-black-white",
+        "source_url": "https://www.np360.com.hk/tc/featured-event/ngong-ping-360-x-black-white",
+        "price_label": "纜車須購票；本地居民指定來回車票半價，聖誕老人慈善拍照HK$50（指定場次）"
+      },
+      "sources": [
+        "https://www.np360.com.hk/tc/featured-event/ngong-ping-360-x-black-white",
+        "https://www.np360.com.hk/en/featured-event/ngong-ping-360-x-black-white"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "主活動11月3日至1月10日。風笛12月20日13:00及15:00；泡泡表演12月19及24–27日13:00及15:30；受天氣影響。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/ngong-ping-christmas-ai-20261219.webp",
+        "sha256": "0f5f171a8815b392780243be70368ba97c3dc31a3d5be2f3b8e8c96281917893",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "0f0acf45-8bdc-4993-aef9-626b5e92bc32",
+      "expected": {
+        "title_tc": "友邦嘉年華 2026–2027",
+        "status": "published",
+        "start_date": "2026-12-22",
+        "end_date": "2027-02-21",
+        "updated_at": "2026-12-11 11:27:48.856457+00",
+        "price_label": "成人HK$140–180；3–11歲HK$95–115；3歲以下、65歲或以上及殘疾人士免費入場；網上優惠及代幣詳見官網",
+        "venue_name": "中環海濱活動空間",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.aiacarnival.com/zh-hant-hk/carnival-tickets",
+        "source_url": "https://www.aiacarnival.com/zh-hant-hk/carnival-tickets",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "recurrence_exclude_dates": [
+          "2027-01-15",
+          "2027-01-16"
+        ]
+      },
+      "sources": [
+        "https://www.aiacarnival.com/zh-hant-hk/carnival-tickets",
+        "https://www.aiacarnival.com/zh-hant-hk/legal/terms-conditions",
+        "https://www.aiacarnival.com/zh-hant-hk/links"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "官方條款第2.3項：1月15、16日私人活動不對外開放。票價與原資料一致，須按日子查票。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/aia-carnival-ai-20261219.webp",
+        "sha256": "0d599ad610c82ff1bb296ea4b72d35281f5e495d490fce82fc5ac515a6b33030",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "3624417a-1b7a-4c47-ac63-ebcfe0d32487",
+      "expected": {
+        "title_tc": "黃金海岸商場｜Santa’s Happiness Lab 聖誕快樂研究所",
+        "status": "published",
+        "start_date": "2026-11-06",
+        "end_date": "2027-01-03",
+        "updated_at": "2026-12-09 01:58:54.014797+00",
+        "price_label": "主題裝置與市集；部分工作坊須符合消費換領要求",
+        "venue_name": "黃金海岸商場 Gold Coast Piazza",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/",
+        "source_url": "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "黃金海岸商場｜聖誕快樂研究所",
+        "official_url": "https://www.goldcoastpiazza.com.hk/tc/event/santas-happiness-lab/",
+        "source_url": "https://www.goldcoastpiazza.com.hk/tc/event/santas-happiness-lab/",
+        "price_label": "主題裝置；個別活動設消費換領。鎖匙扣工作坊已換罄。"
+      },
+      "sources": [
+        "https://www.goldcoastpiazza.com.hk/tc/event/santas-happiness-lab/",
+        "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "11月6日至1月3日。官方英文頁明示鎖匙扣工作坊 Fully Redeemed，不把該工作坊當成仍可報名。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/gold-coast-happiness-ai-20261219.webp",
+        "sha256": "0e2dafafc737bd57e0b8f47a056a7cedf7933677e5356c5eed02084d59f38a9e",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "77815425-8c26-48dc-a2c5-fb2f90c29b92",
+      "expected": {
+        "title_tc": "海洋公園｜Wondrous Winter Gala 冬日盛典",
+        "status": "published",
+        "start_date": "2026-12-12",
+        "end_date": "2027-01-10",
+        "updated_at": "2026-12-08 16:42:44.363751+00",
+        "price_label": "需按海洋公園官方票務購票",
+        "venue_name": "香港海洋公園",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.discoverhongkong.com/eng/events/event.id91542.wondrous-winter-gala.html",
+        "source_url": "https://www.discoverhongkong.com/eng/events/event.id91542.%E7%8E%A9%E8%BD%89%E5%86%AC%E6%97%A5%E5%9C%92.html",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "title_tc": "海洋公園｜玩轉冬日園 - 閃亮聖誕",
+        "official_url": "https://www.oceanpark.com.hk/tc/a-day-at-the-park/events/winter-gala-christmas-2026",
+        "source_url": "https://www.oceanpark.com.hk/tc/a-day-at-the-park/events/winter-gala-christmas-2026",
+        "price_label": "標準日票成人HK$538；3–11歲小童HK$269；3歲以下免費；另有指定優惠"
+      },
+      "sources": [
+        "https://www.oceanpark.com.hk/tc/a-day-at-the-park/events/winter-gala-christmas-2026",
+        "https://www.oceanpark.com.hk/tc/ticket-offer/admission-ticket-special-offers"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "12月12日至1月10日。聖誕老人及音樂演出指定日期，不當作每日節目。園區營運及個別付費項目以官網為準。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/ocean-park-winter-ai-20261219.webp",
+        "sha256": "b2e15cfa752f97a3e587b100b3735f32981acfb085dee3e49acbc42923760e12",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "a2b46df5-74ef-435e-ab4d-1cc143ecebc4",
+      "expected": {
+        "title_tc": "香港迪士尼樂園｜奇妙聖誕 A Disney Christmas",
+        "status": "published",
+        "start_date": "2026-11-17",
+        "end_date": "2027-01-03",
+        "updated_at": "2026-12-08 16:42:44.363751+00",
+        "price_label": "須購買樂園門票；票價按官方日子而定",
+        "venue_name": "香港迪士尼樂園",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/",
+        "source_url": "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "price_label": "須購買指定日樂園門票；票價與入園供應按官方日曆；3歲以下免費"
+      },
+      "sources": [
+        "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/",
+        "https://www.hongkongdisneyland.com/zh-hk/faq/tickets/one-day-ticket-structure/",
+        "https://www.hongkongdisneyland.com/zh-hk/faq/park/park-reservation/"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "11月17日至1月3日；11月11日起新購門票按指定日辦理。未核實各日票價，不作固定價格承諾。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/disney-christmas-ai-20261219.webp",
+        "sha256": "320093ade84846dcb74814c2948b7db622d014e892acf6b0be33e32c7fbde840",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    },
+    {
+      "id": "42c09e74-8f87-4d57-841a-978a104fa222",
+      "expected": {
+        "title_tc": "兒童書籍介紹：名人傳奇故事",
+        "status": "published",
+        "start_date": "2027-01-02",
+        "end_date": "2027-01-31",
+        "updated_at": "2026-12-12 16:24:25.002481+00",
+        "price_label": "免費參觀；按圖書館開放時間及場地安排",
+        "venue_name": "將軍澳公共圖書館",
+        "cover_image_url": "/images/verified-event-placeholder.svg",
+        "official_url": "https://www.hkpl.gov.hk/tc/extension-activities/all-events/search?lib_id=1014",
+        "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/all-events/search?lib_id=1014",
+        "recurrence_type": "none",
+        "recurrence_weekdays": [],
+        "recurrence_include_dates": [],
+        "recurrence_exclude_dates": [],
+        "is_full": false,
+        "hidden_pending_confirmation": false
+      },
+      "patch": {
+        "official_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies",
+        "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies"
+      },
+      "sources": [
+        "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies",
+        "https://www.hkpl.gov.hk/tc/locations/sai-kung/library/tseung-kwan-o.html"
+      ],
+      "publication": "awaiting review",
+      "editorial_note": "1月2日至31日，將軍澳公共圖書館開放時間；週一12:00–20:00，週二至六09:00–20:00，週日09:00–17:00；1月1日閉館但不在活動區間。",
+      "cover_status": "new AI candidate created; not launch eligible until reviewed and applied",
+      "cover_candidate": {
+        "path": "/images/ai-event-covers/legendary-people-books-ai-20261219.webp",
+        "sha256": "bda69a86e27e03c56e835207e5e772ce27c28cfae0780de42e54afa5c62a1931",
+        "width": 1200,
+        "height": 800,
+        "format": "webp",
+        "provenance": "Original generated AI thematic illustration; not organizer photograph or venue documentation.",
+        "required_label_tc": "AI示意圖",
+        "required_label_en": "AI illustration",
+        "review": "private_pending",
+        "rights": "Original AI-generated asset; no organizer photography reused; editorial review required before publication."
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "id": "5e59f970-0223-48a9-a2d6-5bc5b1885f4e",
+      "reason": "Registration quota fully redeemed per organizer; already marked is_full; do not count or restore",
+      "sources": [
+        "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/"
+      ]
+    }
+  ]
+}

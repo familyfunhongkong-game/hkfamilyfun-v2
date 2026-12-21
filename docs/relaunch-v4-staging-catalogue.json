@@ -1,0 +1,2377 @@
+{
+  "state": "staging_candidate_only_not_approved",
+  "project": "gwoiocllrgdwuxzibcuu",
+  "source_project": "uiyrbqqvgnfhfdhedmav",
+  "compiled_at": "2026-12-21",
+  "base_commit": "c16b4bd65de08d09c39027f9a0ea7ac083c90a0a",
+  "rows": [
+    {
+      "id": "65be2d38-eeea-4151-ae9a-a706e655a2e1",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-creative-arts-crafts.webp",
+      "title_tc": "兒童書籍展覽：創意藝術與手工藝",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/306563/children-s-book-display-creative-arts-and-crafts"
+    },
+    {
+      "id": "d445b252-8819-495f-b703-d5b89b1a3e9d",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-astronaut-log.webp",
+      "title_tc": "逐夢太空──航天員的天宮日誌",
+      "start_date": "2026-11-25",
+      "end_date": "2027-07-19",
+      "source_url": "https://hk.space.museum/tc/web/spm/exhibitions/special-exhibitions/alat.html"
+    },
+    {
+      "id": "0437150d-21af-454e-aa25-040b13f2ac4e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-dinosaur-books.webp",
+      "title_tc": "兒童書籍展覽：恐龍世界",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306089/children-s-book-display-the-world-of-dinosaurs"
+    },
+    {
+      "id": "51ed27dd-52d8-4c16-9671-c8289fbbab48",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-explore-3d.webp",
+      "title_tc": "尋星探宇3D",
+      "start_date": "2026-10-15",
+      "end_date": "2027-07-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/3d-show/explore-3d.html"
+    },
+    {
+      "id": "896f8acd-2a40-4720-9580-36cfaa064e79",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-wild-asia.webp",
+      "title_tc": "極境亞洲之生命奇跡",
+      "start_date": "2026-09-16",
+      "end_date": "2027-06-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/dome-show/wild-asia.html"
+    },
+    {
+      "id": "29b3a219-093b-47eb-92c7-47cb4452c96d",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/ngong-ping-milk-tea.webp",
+      "title_tc": "昂坪360 x BLACK & WHITE® A Nostalgic Christmas with a Taste of Hong Kong",
+      "start_date": "2026-11-03",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.np360.com.hk/en/featured-event/ngong-ping-360-x-black-white"
+    },
+    {
+      "id": "3624417a-1b7a-4c47-ac63-ebcfe0d32487",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/santas-happiness-lab.webp",
+      "title_tc": "黃金海岸商場｜Santa’s Happiness Lab 聖誕快樂研究所",
+      "start_date": "2026-11-06",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.goldcoastpiazza.com.hk/en/event/santas-happiness-lab/"
+    },
+    {
+      "id": "c8b38a6b-a03c-4d5a-abdb-d1b019156a36",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-workshops.webp",
+      "title_tc": "清宮製造與當代設計",
+      "start_date": "2026-09-30",
+      "end_date": "2028-09-18",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/design-for-the-forbidden-city-imperial-workshops-of-the-qing-court"
+    },
+    {
+      "id": "0374ac68-eed7-4660-b097-6edf9a231c7f",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-city.webp",
+      "title_tc": "香港賽馬會呈獻系列：城中一日──跨越時空的格物實驗",
+      "start_date": "2026-07-31",
+      "end_date": "2027-02-22",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/the-hong-kong-jockey-club-series-a-day-in-the-city-an-experimental-study-of-things-across-time"
+    },
+    {
+      "id": "6dda77b0-8064-4083-9196-ce0ef74255d4",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-seasons.webp",
+      "title_tc": "清宮四時──宮廷生活與文化",
+      "start_date": "2026-11-04",
+      "end_date": "2028-11-03",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/qing-court-in-four-seasons-life-and-culture-of-the-imperial-household"
+    },
+    {
+      "id": "b1686830-560f-4797-bd66-96ab4f06bcd7",
+      "source_revision": "2026-12-19 01:16:11.263638+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkpm-horses.webp",
+      "title_tc": "天馬凌雲──故宮博物院藏繪畫珍品",
+      "start_date": "2026-03-20",
+      "end_date": "2027-03-17",
+      "source_url": "https://www.hkpm.org.hk/tc/exhibition/heavenly-horses-masterpieces-from-the-palace-museum"
+    },
+    {
+      "id": "f473a36e-8835-42b6-986c-57a29f1f3f4f",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/space-shenzhou13.webp",
+      "title_tc": "窗外是藍星之太空旅行",
+      "start_date": "2026-05-15",
+      "end_date": "2027-02-14",
+      "source_url": "https://hk.space.museum/tc/web/spm/shows/sky-show/shenzhou-13.html"
+    },
+    {
+      "id": "a83abe28-3608-4a39-872c-c32296630c48",
+      "source_revision": "2026-12-16 15:31:41.806816+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hong-kong-jelly.webp",
+      "title_tc": "AIRSIDE《香港啫喱物語》",
+      "start_date": "2026-12-11",
+      "end_date": "2027-03-03",
+      "source_url": "https://www.airside.com.hk/zh-hk/event/Hong-Kong-Jelly-Tales-Early-Bird-Package"
+    },
+    {
+      "id": "6f4404d6-7a6e-4018-9e84-c36660dab7c0",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/chinese-writing-history.webp",
+      "title_tc": "《漢字的奧秘》巡迴展覽",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.lcsd.gov.hk/tc/tpcc/programmes/glimpseandexhibition/chinesewriting.html"
+    },
+    {
+      "id": "7eb3c36f-b1a6-463e-b9fc-71c07a03d1c1",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/oi-art-garden.webp",
+      "title_tc": "油街實現「園來無限」",
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.apo.hk/tc/web/apo/oi_garden_of_possibilities.html"
+    },
+    {
+      "id": "635375b1-4f99-4393-9abb-737fadefc757",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-winter-stories.webp",
+      "title_tc": "兒童書籍展覽：冬日故事",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307231/children-s-book-display-winter-stories"
+    },
+    {
+      "id": "3db9a11b-e9fb-42d8-880a-1ec6bc9724ab",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/nutcracker-ballet.webp",
+      "title_tc": "香港芭蕾舞團｜胡桃夾子",
+      "start_date": "2026-12-11",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.hkballet.com/zh-hant/event/the-nutcracker2026/"
+    },
+    {
+      "id": "b6525a50-eea3-4cf7-bb15-02b4d2b458c3",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-natural-science.webp",
+      "title_tc": "兒童書籍展覽：探索自然科學",
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-30",
+      "source_url": "https://www.hkpl.gov.hk/en/extension-activities/event-detail/305528/children-s-book-display-exploring-the-natural-science"
+    },
+    {
+      "id": "d359802f-0133-4b43-b908-6299b2b366aa",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/picture-book-display.webp",
+      "title_tc": "兒童書籍介紹：繪本樂",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307090/children-s-book-display-joy-of-picture-books"
+    },
+    {
+      "id": "77815425-8c26-48dc-a2c5-fb2f90c29b92",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/winter-gala.webp",
+      "title_tc": "海洋公園｜Wondrous Winter Gala 冬日盛典",
+      "start_date": "2026-12-12",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.discoverhongkong.com/eng/events/event.id91542.%E7%8E%A9%E8%BD%89%E5%86%AC%E6%97%A5%E5%9C%92.html"
+    },
+    {
+      "id": "37bced52-44f2-4c1c-86fa-eedcf4835ab7",
+      "source_revision": "2026-12-08 12:55:38.930076+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/lcsd-fantasy-space.webp",
+      "title_tc": "冬日開懷集｜SSAK創意劇團《幻想空間》",
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2010.html"
+    },
+    {
+      "id": "ef678194-4882-419f-be81-bd1ffee5d438",
+      "source_revision": "2026-12-07 16:46:48.183898+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/winter-farm.webp",
+      "title_tc": "嘉道理農場「小小冬日探險家2026」",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-04",
+      "source_url": "https://www.kfbg.org/tc/events/little-winter-explorers-2026"
+    },
+    {
+      "id": "6ab5086b-2022-4cbe-8d8e-fc1c2c84baf5",
+      "source_revision": "2026-12-10 02:51:58.488877+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/conversing-colours.webp",
+      "title_tc": "物色對話",
+      "start_date": "2026-12-01",
+      "end_date": "2027-04-05",
+      "source_url": "https://hk.art.museum/tc/web/ma/exhibitions-and-events/conversing_colours.html"
+    },
+    {
+      "id": "697e3aba-a507-4c2a-bd8f-5d7dd8feba41",
+      "source_revision": "2026-12-08 11:24:33.292511+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/west-kowloon-christmas.webp",
+      "title_tc": "西九聖誕2026「願望啟航」",
+      "start_date": "2026-12-04",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.discoverhongkong.com/tc/events/event.id92482.%E8%A5%BF%E4%B9%9D%E8%81%96%E8%AA%95-2026.html"
+    },
+    {
+      "id": "3c1af29a-b029-4261-9934-6f73d9cf0129",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-starry-night-window.webp",
+      "title_tc": "聖誕藝術營｜手繪星夜玫瑰窗",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_window_painting_art_camp_english"
+    },
+    {
+      "id": "4da2fead-cbd0-49d3-a589-3239025860e7",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/bounce-fest.webp",
+      "title_tc": "Hong Kong Bounce Fest｜香港地巨型充氣嘉年華",
+      "start_date": "2026-12-18",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.discoverhongkong.com/eng/events/event.id91522.hong-kong-bounce-fest.html"
+    },
+    {
+      "id": "25fffd3e-f146-4d32-81b3-8af1ee182e5e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-young-painter.webp",
+      "title_tc": "聖誕藝術營｜小小畫家藝術工作室",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_ballpointpen_drawing_oil_painting_chinese_ink_art_camp"
+    },
+    {
+      "id": "ca8e532b-7442-4e37-9116-794baef0f572",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/cambrian-party.webp",
+      "title_tc": "怪誕寒武紀",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html"
+    },
+    {
+      "id": "7b7bf3c8-2fae-49cf-952f-bddecdc1372a",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/everyday-wonders.webp",
+      "title_tc": "M+｜親子隨玩現場：日常的奇妙時刻",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-story-time-with-everyday-wonders/"
+    },
+    {
+      "id": "f2f484bf-3b1e-455e-b624-8b9a9b0daf69",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/prehistoric-life.webp",
+      "title_tc": "溯古尋龍",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html"
+    },
+    {
+      "id": "ecdb8f39-f11c-43cb-9fd7-5765097d5ae3",
+      "source_revision": "2026-12-17 03:12:13.352547+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "https://www.hkfamilyfun.com/images/official-event-covers/canto-mas-on-the-beach-2026.webp",
+      "title_tc": "廣東歌聖誕沙灘歷奇｜CANTO-mas on the Beach",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.hk-good-times.com/programme"
+    },
+    {
+      "id": "9cd4879e-f062-45ae-ae10-bdd487449ee9",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "聖誕故事及禮物手工（粵語）｜沙田公共圖書館",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308906/storytelling-for-children"
+    },
+    {
+      "id": "fa3bfeab-30af-42e2-874c-e43ef007e8d4",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/unusual-drawing.webp",
+      "title_tc": "M+｜親子隨玩現場：畫畫不尋常",
+      "start_date": "2026-12-20",
+      "end_date": "2026-12-20",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-unusual-drawing/"
+    },
+    {
+      "id": "3b0693b7-3698-4a8e-8caa-cae84496fcbb",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-nature-atelier.webp",
+      "title_tc": "聖誕藝術營｜大自然藝術工作室",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_horticultural_ceramics_photography_art_camp"
+    },
+    {
+      "id": "3d0a8009-dd4e-4bb3-ba7e-475edaa70487",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "親子教養故事及情節繪畫（粵語）｜尖沙咀公共圖書館",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307234/storytelling-for-children-cantonese"
+    },
+    {
+      "id": "f8c6498c-17f7-473e-9ab2-97dffbcef59c",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-renaissance-art.webp",
+      "title_tc": "聖誕藝術營｜探索文藝復興藝術",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_renaissance_painting_art_camp"
+    },
+    {
+      "id": "702e7dd1-92a6-4645-86f4-93825c1dcec9",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-landscape-oil.webp",
+      "title_tc": "聖誕藝術營｜油畫風景再想像",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_oil_painting_art_camp"
+    },
+    {
+      "id": "0679e771-67e3-4104-878d-a85efcd4d47b",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/unusual-drawing.webp",
+      "title_tc": "M+｜親子隨玩現場：畫畫不尋常",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-unusual-drawing/"
+    },
+    {
+      "id": "c6e0ae68-ffa0-4c33-ac19-84f43091b9be",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/everyday-wonders.webp",
+      "title_tc": "M+｜親子隨玩現場：日常的奇妙時刻",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-story-time-with-everyday-wonders/"
+    },
+    {
+      "id": "0f0acf45-8bdc-4993-aef9-626b5e92bc32",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/harbour-carnival.webp",
+      "title_tc": "友邦嘉年華 2026–2027",
+      "start_date": "2026-12-22",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.aiacarnival.com/zh-hant-hk/carnival-tickets"
+    },
+    {
+      "id": "847d32ae-fcc5-4fd9-921f-2fd6d82cb58c",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-ink-calligraphy.webp",
+      "title_tc": "聖誕藝術營｜中國水墨與書法之旅",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_chinese_ink_calligraphy_english_art_camp"
+    },
+    {
+      "id": "adb477ef-ef26-424f-b9ed-27501f21a89b",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/nature-palette.webp",
+      "title_tc": "自然調色盤",
+      "start_date": "2026-12-23",
+      "end_date": "2026-12-23",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html"
+    },
+    {
+      "id": "87d88eec-3974-438e-895c-af9cc7b81756",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hkac-christmas-picture-book.webp",
+      "title_tc": "聖誕藝術營｜繪本創作：我的聖誕樹",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_picture_book_creation_art_camp"
+    },
+    {
+      "id": "2702e06b-c403-46df-bf88-aea768adb7f0",
+      "source_revision": "2026-12-11 11:12:09.724412+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/black-kites.webp",
+      "title_tc": "翱翔天際：與麻鷹飛",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html"
+    },
+    {
+      "id": "f7f59f6c-a084-4bf4-bf14-52072c096429",
+      "source_revision": "2026-12-12 16:20:30.704908+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-storytime.webp",
+      "title_tc": "親子故事及黏土食物手工（粵語）｜將軍澳公共圖書館",
+      "start_date": "2027-01-17",
+      "end_date": "2027-01-17",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306721/storytelling-for-children-cantonese"
+    },
+    {
+      "id": "244758d1-5e41-413f-94dd-9d68fbaf89ba",
+      "source_revision": "2026-12-08 12:55:38.930076+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/lcsd-four-days.webp",
+      "title_tc": "冬日開懷集｜鬼馬劇團《搗蛋四人組》",
+      "start_date": "2027-01-08",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html"
+    },
+    {
+      "id": "ddfa5f8b-7895-403e-9d8e-aad0487663fd",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-01-24",
+      "end_date": "2027-01-24",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "88f5f2b9-6707-42ae-8daf-fb4d894bc922",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-02-21",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "6689bc14-c90b-4377-af65-ff302b43f041",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/hong-kong-flower-show-2027.webp",
+      "title_tc": "香港花卉展覽2027",
+      "start_date": "2027-03-12",
+      "end_date": "2027-03-21",
+      "source_url": "https://www.lcsd.gov.hk/tc/hkfs/2027/index.html"
+    },
+    {
+      "id": "490a06c5-b56f-455a-9da6-ff48c1feffab",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "0c7f2c60-0ca5-42fb-9e42-a641080ee853",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-02-21",
+      "end_date": "2027-02-21",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "f2e718fc-695f-4014-901a-f57bcf7b6c01",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-01-24",
+      "end_date": "2027-01-24",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "8335d32f-f176-4bd0-a61c-f311615661e6",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-life-as-monster.webp",
+      "title_tc": "M+｜親子隨玩現場：怪獸也有生活",
+      "start_date": "2027-01-31",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-life-of-being-a-monster/"
+    },
+    {
+      "id": "c06c4fc4-8713-4260-b669-8298fa4aa235",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "b9ff09b5-8498-43b0-a7bc-602a9bc2ce2e",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/mplus-building-fantasia.webp",
+      "title_tc": "M+｜親子隨玩現場：奇幻創世記",
+      "start_date": "2027-01-31",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.mplus.org.hk/tc/events/family-drop-in-building-fantasia/"
+    },
+    {
+      "id": "581bb912-ef4f-4984-a35e-e624869db922",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "d089551c-8871-44d0-aea5-f75b90b57521",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-03-23",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-23",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-reading-supernova.webp",
+      "title_tc": "2025–2026年度兒童及青少年閱讀計劃「閱讀超新星」獲獎作品巡迴展覽",
+      "start_date": "2027-04-01",
+      "end_date": "2027-04-26",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/306433/roving-exhibition-on-reading-supernova-of-reading-programme-for-children-and-youth-in-2025-2026"
+    },
+    {
+      "id": "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/library-chinese-poetry.webp",
+      "title_tc": "第36屆中文詩詞創作比賽得獎作品巡迴展覽",
+      "start_date": "2027-03-01",
+      "end_date": "2027-04-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event/304369/roving-exhibition-on-the-winning-entries-of-the-36th-chinese-poetry-writing-competition-2026"
+    },
+    {
+      "id": "42c09e74-8f87-4d57-841a-978a104fa222",
+      "source_revision": "2026-12-12 16:24:25.002481+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/legendary-people-books-ai-20261219.webp",
+      "title_tc": "兒童書籍介紹：名人傳奇故事",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/306718/children-s-book-display-legends-biographies"
+    },
+    {
+      "id": "a2b46df5-74ef-435e-ab4d-1cc143ecebc4",
+      "source_revision": "2026-12-08 16:42:44.363751+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/disney-christmas-ai-20261219.webp",
+      "title_tc": "香港迪士尼樂園｜奇妙聖誕 A Disney Christmas",
+      "start_date": "2026-11-17",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.hongkongdisneyland.com/zh-hk/hkdl/disney-christmas-intl/"
+    },
+    {
+      "id": "c6d4d874-59b4-4535-9d16-109a22b98d44",
+      "source_revision": "2026-12-09 01:57:49.314993+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "cover": "/images/ai-event-covers/tai-kwun-joy-ai-20261219.webp",
+      "title_tc": "馬會 x 大館 — 小心意 • 大眾樂2026",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.taikwun.hk/zh/whats-on/detail/hkjc-x-tai-kwun-simple-gifts-of-joy-2026/1853"
+    },
+    {
+      "id": "5b3d3173-cc3a-4cae-8600-c4d16884496b",
+      "source_revision": "2026-12-19 20:00:12.324212+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover": "/images/ai-event-covers/hkac-pottery-2026.webp",
+      "title_tc": "Jingle Joy 聖誕奇藝營：沿陶藝術遊",
+      "start_date": "2026-12-21",
+      "end_date": "2026-12-23",
+      "source_url": "https://hkac.org.hk/tc/kids_corner_detail/?u=christmas_ceramics_art_camp_2026"
+    },
+    {
+      "id": "d4114af4-5d3b-449a-85ed-c75f40de539b",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-science.webp",
+      "cover_sha256": "733a7b344b3e138aedbc7de3e1d8deda48ee01de3295b1cb246ae67359290c87",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：科學探索",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307851/children-s-book-display-science-discovery",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "c4c237ce-705f-4432-9b3d-c8db96488e55",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-newyear.webp",
+      "cover_sha256": "e120a05542c252ae6fe9598522cb52d090b17cce6c6efd9a76a7b841ccc7fd0d",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童故事時間（粵語）｜新年的故事",
+      "start_date": "2027-01-30",
+      "end_date": "2027-01-30",
+      "source_url": "https://www.hkpl.gov.hk/en/kids/activities/event-detail/308588",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "80548543-f597-498e-a484-ae5d69313a3c",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-festivalboat.webp",
+      "cover_sha256": "ae828acf8f9d832f4e917e68e765f11de34d8fd226fb2cd08846fce5a117326e",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：節日故事",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307731/children-s-book-display-tales-behind-festivals",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "92604e02-f667-45ab-8cd9-774e7a7612fa",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-straw.webp",
+      "cover_sha256": "f0c08657984a12dc513d0e81e19ecc993d916f4a3c6a6c3be3b0b79486dbcf23",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "九龍公園｜藝趣坊攤檔",
+      "start_date": "2026-06-07",
+      "end_date": "2027-05-30",
+      "source_url": "https://www.lcsd.gov.hk/tc/parks/kp/oa/arts_and_crafts.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0
+      ],
+      "recurrence_include_dates": [
+        "2026-06-19",
+        "2026-07-01",
+        "2026-09-26",
+        "2026-10-01",
+        "2026-10-19",
+        "2026-12-25",
+        "2026-12-26",
+        "2027-01-01",
+        "2027-02-06",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-03-26",
+        "2027-03-27",
+        "2027-03-29",
+        "2027-04-05",
+        "2027-05-01",
+        "2027-05-13"
+      ],
+      "recurrence_exclude_dates": [],
+      "price_type": "free",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "77eedeaa-f7c9-44f6-8608-9ac11966fed9",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-ocean.webp",
+      "cover_sha256": "ec7df12facd22cf88d2b9355d501feaea064b885b3baf8872595f1fdf1b0463c",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "動態海洋：解構洋流與分層的成因",
+      "start_date": "2027-03-13",
+      "end_date": "2027-03-20",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-03-13",
+        "2027-03-20"
+      ],
+      "recurrence_exclude_dates": [],
+      "price_type": "mixed",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "22379ce5-75ca-44ec-9cba-5ee973087b0a",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-stream.webp",
+      "cover_sha256": "b7e65b34432a4eaf64966134f531d7708fa3d8dc4eba3359e94f174cd3973432",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "水底偵探社：尋找溪流昆蟲的隱形王國",
+      "start_date": "2027-02-13",
+      "end_date": "2027-02-13",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "mixed",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "0490d56c-9af1-482d-832c-90fda277c89d",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-biography.webp",
+      "cover_sha256": "a4c6879bd057a763efb1752718ec785f2e9af235788d413a5e70ed84b27c9df9",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：名人傳記",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307832/children-s-book-display-famous-people",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "65cba325-a6c7-4914-88ed-3e05828f2813",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-festivals.webp",
+      "cover_sha256": "6d5bb50c556a8a840fcdf14f195b2ca2ab79f1aef99146c7d80b96262a46131a",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：精彩節慶",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307814/children-s-book-display-fantastic-festivals",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "5f735063-ed61-4c64-9e89-ef312586e82f",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-tales.webp",
+      "cover_sha256": "f15ab57ca2b3f2033c7ff06b9602abc26423815b8ad6fc4c4b3b914e683b6b79",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：童話世界",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307761/children-s-book-display-fairy-tales",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "bfa3f6eb-dbae-454b-9486-24751180152b",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-dreams.webp",
+      "cover_sha256": "3a66b473838a715fc76c5d046b0cc190b64d6a9210649c5c0bfe96dc304bccff",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：逐夢之旅",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307958/children-s-book-display-journey-of-dreams",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "7fc6882e-ebb2-4185-be75-076d3fae89e4",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-opera.webp",
+      "cover_sha256": "31887633abe6ee66c96e856085b28460cd1eb0ff44f0f4c562a7300bd0e75131",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "情懷油尖旺系列：粵劇觀賞從小起－親子班",
+      "start_date": "2027-01-30",
+      "end_date": "2027-01-30",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309034/memory-of-yau-tsim-mong-district-cantonese-opera-revitalize-cantonese-opera-workshop-parent-child-workshop",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "d2f39abd-2ec6-41cd-9fca-ea4866d53fb2",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-trex.webp",
+      "cover_sha256": "2827617a332aefa53ddbc0527b26116b0dd60195a0c16aa76472c17b383f3668",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童故事時間（粵語）｜我養了一隻暴龍",
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-09",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307763/storytelling-for-children-cantonese",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "03e42ece-a6d7-4048-917c-211d5ab0f692",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-pocket.webp",
+      "cover_sha256": "ee9065d546402071c3e338eb3ddb5572623e39937b67818b27c3de467b88f3df",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童故事時間（英語）｜There's a Wocket in My Pocket",
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-09",
+      "source_url": "https://www.hkpl.gov.hk/en/kids/activities/event-detail/308366",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "976bb9cd-0068-4a49-a3f3-a22565aa97e4",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-music.webp",
+      "cover_sha256": "3d84d6c06f68c52f9c450b01516b8716a03df7befdabf655d0fc8914164eb9e6",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：音樂的魔法",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308262/children-s-book-display-the-magic-of-music",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "dbbf8375-0093-443d-bf05-e83972471336",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-body.webp",
+      "cover_sha256": "a68b5546a40bb893259fa91b4cb502eed227ba4f50df81e227a0c5ad9c2f3fe0",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：奇妙的身體",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309383/book-display-for-children-amazing-human-body",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "92acc236-682d-4741-b3b9-f0ec0c555ffc",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-dinosaurs.webp",
+      "cover_sha256": "9b63dac2d6b011140a91ff45282e74dd517e5121cc1d455f9980bfe4fcb23194",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：恐龍來了",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308709/children-s-book-display-dinosaurs-on-the-way",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "a6f25d58-7ca5-46b1-a8e5-8cd032c5a9f0",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-begonia.webp",
+      "cover_sha256": "b542c089c9c7adb4106833f0cec344a825f688b43b85116557b1f77783033192",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "香港公園｜秋海棠展",
+      "start_date": "2026-12-02",
+      "end_date": "2027-01-10",
+      "source_url": "https://hkp.lcsd.gov.hk/tc/activities/hkp-begonia-exhibition",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "free",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "d3545ce3-3139-4b42-aff5-de17c69c1398",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-puzzles.webp",
+      "cover_sha256": "200e1d71901ae72ce97d2da3dca3609a48563445f26de6c8367c0fc3ca1d1103",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：齊來動腦筋",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-02",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309155/children-s-book-display-brain-drill",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "a663c24b-4ff7-46b7-a9ce-1153f59c9add",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-myths.webp",
+      "cover_sha256": "d3123d8469c2f7a3d77a8c5329cad2b37edfe0296875f5fc6afdcf2099866410",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：神話與傳說",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308660/children-s-book-display-myths-legends",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "306f2e10-57db-4da7-9658-c4b3f8339386",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-nature.webp",
+      "cover_sha256": "d44d52bb45c06d5c00d9688f29c27879a71f98c154cf110bbef6d075c4579334",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：大自然探秘",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307976/children-s-book-display-exploring-the-nature",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "885d57f0-44a9-448c-aea9-737619e4302c",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-festivalbook.webp",
+      "cover_sha256": "37dd8a334c5cfc4e4b561e72aca254ca88123c19c985c5b22983c6694467c8da",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童書籍介紹：節日故事",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/307591/children-s-book-display-festival-story",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "ad49cb4b-5398-4c95-a049-ccb785bf1f89",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-cinema.webp",
+      "cover_sha256": "f231b2fc2fad2bf30740b609813c12b162ccd8865cdecb9ebf331b18e8695cde",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "幸會25歲──香港電影資料館珍藏展",
+      "start_date": "2026-06-03",
+      "end_date": "2027-03-29",
+      "source_url": "https://www.filmarchive.gov.hk/tc/web/hkfa/2026/25a-hm/pe-event-2026-25a-hm.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-02-09"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-02-06",
+        "2027-02-07"
+      ],
+      "price_type": "free",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "351a7750-1b9a-41d0-808c-3d152e73f1b0",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-lanterns.webp",
+      "cover_sha256": "372d0a548ca726954d3bcf6e660adacc9a4998e9e84e1fe1721ffbc55158dae8",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "尖沙咀東部農曆新年燈飾",
+      "start_date": "2027-01-22",
+      "end_date": "2027-02-20",
+      "source_url": "https://www.discoverhongkong.com/tc/events/event.id92022.tsim-sha-tsui-east-festive-illuminations-2026.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "free",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "3adcf4f1-3912-47ef-bf96-cb4d18ec367a",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-pinwheel.webp",
+      "cover_sha256": "37cb5ef84ab6b3ae55e2a09117bb0772c2a14e78d1fb65df8cac9910abd946ba",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "親子故事工作坊：揭開「沙」幕－風車製作",
+      "start_date": "2027-01-31",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/309107/parent-child-storytelling-workshop-unveiling-sha-tin",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending."
+    },
+    {
+      "id": "63da1a4e-d49b-4985-88e9-fe0bfd7e874e",
+      "source_revision": "2026-12-08 13:02:48.998091+00",
+      "staging_revision": "2026-12-21 13:26:09.604222+00",
+      "cover": "/images/ai-event-covers/hong-kong-park-arts-corner.webp",
+      "title_tc": "香港公園｜藝趣坊",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://hkp.lcsd.gov.hk/tc/activities/artscorner",
+      "official_review": "2026-12-21",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        6
+      ],
+      "recurrence_include_dates": [
+        "2026-01-01",
+        "2026-02-17",
+        "2026-02-18",
+        "2026-02-19",
+        "2026-04-03",
+        "2026-04-06",
+        "2026-04-07",
+        "2026-05-01",
+        "2026-05-25",
+        "2026-06-19",
+        "2026-07-01",
+        "2026-10-01",
+        "2026-10-19",
+        "2026-12-25"
+      ],
+      "recurrence_exclude_dates": []
+    },
+    {
+      "id": "254433f2-b3d6-4085-bd35-4bbc952d3af6",
+      "source_revision": "2026-12-19 00:03:57.206827+00",
+      "staging_revision": "2026-12-21 13:26:09.604222+00",
+      "cover": "/images/ai-event-covers/brands-products-expo-ai-20261219.webp",
+      "title_tc": "第60屆工展會｜維園900+戶外攤位",
+      "start_date": "2026-12-12",
+      "end_date": "2027-01-04",
+      "source_url": "https://hkbpe.com.hk/web/subpage.php?id=1859&lang=hk&mid=103",
+      "official_review": "2026-12-21",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": []
+    },
+    {
+      "id": "c4098298-aa43-4f2b-8abf-47bbc12022db",
+      "source_revision": "2026-12-08 12:51:58.774455+00",
+      "staging_revision": "2026-12-21 13:26:09.604222+00",
+      "cover": "/images/ai-event-covers/hong-kong-park-bird-watching.webp",
+      "title_tc": "香港公園｜清晨觀鳥匯敘",
+      "start_date": "2026-05-06",
+      "end_date": "2027-01-01",
+      "source_url": "https://hkp.lcsd.gov.hk/tc/activities/hkp-bird-watching",
+      "official_review": "2026-12-21",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        3
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [
+        "2026-07-01"
+      ]
+    },
+    {
+      "id": "da30dc69-00dd-407d-8ee2-b9c56ee1209c",
+      "source_revision": "2026-12-11 02:38:18.546454+00",
+      "staging_revision": "2026-12-21 13:26:09.604222+00",
+      "cover": "/images/ai-event-covers/mplus-design-ah.webp",
+      "title_tc": "M+｜設計啊！感受日常設計之奇妙",
+      "start_date": "2026-06-27",
+      "end_date": "2027-01-10",
+      "source_url": "https://www.mplus.org.hk/tc/exhibitions/design-ah-experience-the-wonder-of-everyday-design/",
+      "official_review": "2026-12-21",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": []
+    },
+    {
+      "id": "c804fa39-05d5-4199-8bfa-c55c708baa11",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-21 13:26:09.604222+00",
+      "cover": "/images/ai-event-covers/ice-dance.webp",
+      "title_tc": "冰上迪士尼 Disney On Ice presents Let’s Dance!",
+      "start_date": "2027-01-29",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.disneyonice.com/zh-hk/tickets/",
+      "official_review": "2026-12-21",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": []
+    },
+    {
+      "id": "c9442448-9d38-48b7-b0c3-3866e46807e4",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/lcsd-clown-movement-workshop.webp",
+      "cover_sha256": "7097fc6103fa4aeb4812fdd12aaae94d0d2f26cbea2b66a2f288108ffcc4e8e6",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "冬日開懷集｜鬼馬劇團親子小丑×形體工作坊",
+      "start_date": "2027-01-09",
+      "end_date": "2027-01-09",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_1992.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "da06552e-cc05-487c-a4d9-fec3aef4e037",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/library-little-athletes.webp",
+      "cover_sha256": "ad15e18d31ec9df47f7176134b1c917b10cb1f520b7920a3b48c044c0fac5766",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "兒童書籍介紹：運動小健將｜青衣公共圖書館",
+      "start_date": "2027-01-02",
+      "end_date": "2027-01-31",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308019/children-s-book-display-little-athletes",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "28594789-d956-4eec-a879-8681204bfcce",
+      "source_revision": "2026-12-17 23:34:17.514766+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/kfbg-forest-tales-movement.webp",
+      "cover_sha256": "c49f3d12bac42cdd1215d390ab5544b7b7e740211b3ce2ee501f254e99e8c37b",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "森林繪本｜親子自然律動 2027",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-29",
+      "source_url": "https://www.kfbg.org/tc/events/forest-tales-parent-child-body-movement-workshop-2027",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-02-20",
+        "2027-03-29"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-02-27",
+        "2027-03-06",
+        "2027-03-13",
+        "2027-03-20",
+        "2027-03-27"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "dc5f916c-bb15-4939-97bb-dc37f6b92b28",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/lcsd-bubble-workshop.webp",
+      "cover_sha256": "81438caa98d6cd696edcc2a741494cc1e6b33d287a969fe768e97433df2b566c",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "冬日開懷集｜親子泡泡體驗工作坊",
+      "start_date": "2027-01-17",
+      "end_date": "2027-01-17",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "0e094bcd-39f0-4020-b10c-75e87d8acef6",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/lcsd-bubble-show-space.webp",
+      "cover_sha256": "69395c913c9c55d3dc75061b69b21facab5d5109bb2fa5d8c4dcd8ef9b171dbe",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "冬日開懷集｜玩轉太空泡泡Show（大埔）",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-17",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "520d7f63-c470-48d9-9069-ddbfdd921b92",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/lcsd-bubble-show-space.webp",
+      "cover_sha256": "69395c913c9c55d3dc75061b69b21facab5d5109bb2fa5d8c4dcd8ef9b171dbe",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "冬日開懷集｜玩轉太空泡泡Show（香港大會堂）",
+      "start_date": "2027-01-13",
+      "end_date": "2027-01-15",
+      "source_url": "https://www.lcsd.gov.hk/CE/CulturalService/Programme/tc/multi_arts/programs_2002.html",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "5b0071ee-896b-451b-9dca-e15114a34f85",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/hkaf-organ.webp",
+      "cover_sha256": "797b78631f1a1214c5644e01aa5f28e687d43bf944dbd9be4cc51e5385208b7d",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "陳瑋亮與林芍彬管風琴演奏會",
+      "start_date": "2027-03-20",
+      "end_date": "2027-03-20",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Ryan-Chan-and-Anne-Lam-Organ-Recital",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-snail-observation.webp",
+      "cover_sha256": "0e5156cb01a60dc865a64655b515cb038f2ece1cf73f1b57a20f85f08ef8b29f",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "萌趣「蝸」居",
+      "start_date": "2026-12-30",
+      "end_date": "2027-03-21",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        3
+      ],
+      "recurrence_include_dates": [
+        "2026-12-30",
+        "2027-01-20",
+        "2027-02-20",
+        "2027-03-10",
+        "2027-03-21"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-06",
+        "2027-01-13",
+        "2027-01-27",
+        "2027-02-03",
+        "2027-02-10",
+        "2027-02-17",
+        "2027-02-24",
+        "2027-03-03",
+        "2027-03-17"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "c14d02e4-c7e2-452b-94ea-7371af6bd429",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-fossil-making.webp",
+      "cover_sha256": "f1201108dbed478e8db35a290cd7722b27f9f47ebeb93f11137c7b67af84a52f",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "化石達人訓練班",
+      "start_date": "2027-01-08",
+      "end_date": "2027-02-20",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        5
+      ],
+      "recurrence_include_dates": [
+        "2027-01-08",
+        "2027-02-20"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-15",
+        "2027-01-22",
+        "2027-01-29",
+        "2027-02-05",
+        "2027-02-12",
+        "2027-02-19"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "ebdb44a0-bab2-434a-9c26-c14d4001c385",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-rock-specimens.webp",
+      "cover_sha256": "0a1b7e654ea4459d006047e1992a1587703d436357bb300b3a322542ddd72d63",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "幸會啊～岩石先生！",
+      "start_date": "2027-01-20",
+      "end_date": "2027-03-17",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        3
+      ],
+      "recurrence_include_dates": [
+        "2027-01-20",
+        "2027-03-17"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-27",
+        "2027-02-03",
+        "2027-02-10",
+        "2027-02-17",
+        "2027-02-24",
+        "2027-03-03",
+        "2027-03-10"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "bcb23e87-2c11-4e64-910e-3c655d8931b0",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-solitary-bees.webp",
+      "cover_sha256": "2766cc87a2959d6f5e83cb5abe1a0f74139e24fd6b1152504507eb10acfc5bc8",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "「蜂」狂建築家",
+      "start_date": "2027-01-06",
+      "end_date": "2027-03-20",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        3
+      ],
+      "recurrence_include_dates": [
+        "2027-01-06",
+        "2027-01-24",
+        "2027-03-20"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-13",
+        "2027-01-20",
+        "2027-01-27",
+        "2027-02-03",
+        "2027-02-10",
+        "2027-02-17",
+        "2027-02-24",
+        "2027-03-03",
+        "2027-03-10",
+        "2027-03-17"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "d15dbead-d9d7-4b00-bb9b-fc715224f9bd",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-seed-dispersal.webp",
+      "cover_sha256": "cf5e8ba3c0fad25b6bb31f8e0e27ef65b8503997dfd901fa7f4af6a9ebebab8e",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "種子大長征",
+      "start_date": "2027-01-09",
+      "end_date": "2027-03-31",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-01-09",
+        "2027-02-10",
+        "2027-03-31"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-16",
+        "2027-01-23",
+        "2027-01-30",
+        "2027-02-06",
+        "2027-02-13",
+        "2027-02-20",
+        "2027-02-27",
+        "2027-03-06",
+        "2027-03-13",
+        "2027-03-20",
+        "2027-03-27"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "2a887f95-52f7-4553-bf90-e4b871439762",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-butterfly-life.webp",
+      "cover_sha256": "34c9bc6f1d425cf3cad92186ac99f53d2e5902e09885fa51c24ec5ea0295bd0b",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "「變態」飛行家：蝴蝶生命揭祕",
+      "start_date": "2027-01-16",
+      "end_date": "2027-03-13",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-01-16",
+        "2027-01-27",
+        "2027-02-17",
+        "2027-03-13"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-23",
+        "2027-01-30",
+        "2027-02-06",
+        "2027-02-13",
+        "2027-02-20",
+        "2027-02-27",
+        "2027-03-06"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "60415e1d-2bd7-4d41-ab2e-ec1072f837e9",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/hkaf-horn-piano.webp",
+      "cover_sha256": "bb01339e3fa268a481a95a73cdd8136506e8fb7c9b372962b9d9b61dc1c9602f",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "曾韻 × 韋子健——圓號與鋼琴的童話歷險記",
+      "start_date": "2027-02-28",
+      "end_date": "2027-02-28",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Horn-and-Piano-Fairytale-Adventure",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "cover": "/images/ai-event-covers/science-bat-ecology.webp",
+      "cover_sha256": "c5d2cdeef217f6dbddca8bd7f9af4c24c385c340de2a578981cb92aef573c14a",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "「蝠」爾摩斯：暗夜精靈揭祕",
+      "start_date": "2026-12-26",
+      "end_date": "2027-03-07",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        3
+      ],
+      "recurrence_include_dates": [
+        "2026-12-26",
+        "2027-01-13",
+        "2027-01-30",
+        "2027-02-24",
+        "2027-03-07"
+      ],
+      "recurrence_exclude_dates": [
+        "2026-12-30",
+        "2027-01-06",
+        "2027-01-20",
+        "2027-01-27",
+        "2027-02-03",
+        "2027-02-10",
+        "2027-02-17",
+        "2027-03-03"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-microorganisms.webp",
+      "cover_sha256": "a36466088566201ca3eb562c2db39f236805f03c3ecc96308669d670eb971711",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "微觀微生物",
+      "start_date": "2027-01-03",
+      "end_date": "2027-03-03",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0
+      ],
+      "recurrence_include_dates": [
+        "2027-01-03",
+        "2027-01-23",
+        "2027-02-03",
+        "2027-03-03"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-10",
+        "2027-01-17",
+        "2027-01-24",
+        "2027-01-31",
+        "2027-02-07",
+        "2027-02-14",
+        "2027-02-21",
+        "2027-02-28"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "917f4732-1852-4316-ae8c-8f7323d68932",
+      "source_revision": "2026-12-17 03:21:37.342166+00",
+      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "cover": "/images/ai-event-covers/science-bird-feathers.webp",
+      "cover_sha256": "23bf2c1e96a42e3903b2ee3e2ce5d6d96d460c0dbc1f424880b8e5a1113038f7",
+      "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
+      "title_tc": "一目「鳥」然：揭開鳥類的祕密",
+      "start_date": "2027-01-17",
+      "end_date": "2027-03-27",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0
+      ],
+      "recurrence_include_dates": [
+        "2027-01-17",
+        "2027-02-21",
+        "2027-03-17",
+        "2027-03-27"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-24",
+        "2027-01-31",
+        "2027-02-07",
+        "2027-02-14",
+        "2027-02-28",
+        "2027-03-07",
+        "2027-03-14",
+        "2027-03-21"
+      ],
+      "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+      "source_revision": "2026-12-19 20:00:12.324212+00",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "cover": "/images/ai-event-covers/mcp-magic-2026.webp",
+      "cover_sha256": "de12b46c6f5575985b332d4925a558901014f92e3e647667c10f780387053559",
+      "cover_provenance": "HK Family Fun OpenAI illustration, not an official event image",
+      "title_tc": "新都城中心 × wiggle wiggle 魔法學院",
+      "start_date": "2026-11-07",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.metrocityplaza.com/tc/central/events-promotions/promotions/2540",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT exact organizer schedule and conditional prices reviewed; real-time capacity not guaranteed."
+    },
+    {
+      "id": "0d70f833-fe38-41d2-aaa0-b71c57d1568e",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "cover": "/images/ai-event-covers/disaster-preparedness.webp",
+      "cover_sha256": "d82b8ad05718cf850fba8a4b6a9e5165da0d0d29fc86c4cbb0efdc3a4dac72a0",
+      "cover_provenance": "Photorealistic AI-generated thematic image; permanently labelled not actual event photo",
+      "title_tc": "香港科學館「備災多面睇」",
+      "start_date": "2026-12-27",
+      "end_date": "2027-03-27",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0
+      ],
+      "recurrence_include_dates": [
+        "2026-12-27",
+        "2027-01-10",
+        "2027-01-30",
+        "2027-02-14",
+        "2027-03-07",
+        "2027-03-27"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-03",
+        "2027-01-17",
+        "2027-01-24",
+        "2027-01-31",
+        "2027-02-07",
+        "2027-02-21",
+        "2027-02-28",
+        "2027-03-14",
+        "2027-03-21"
+      ],
+      "official_review": "2026-12-21 HKT exact organizer schedule and conditional prices reviewed; real-time capacity not guaranteed."
+    },
+    {
+      "id": "b9ff265b-3a31-4ad8-a3bc-5ebf562ae018",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:21:33.388126+00",
+      "cover": "/images/ai-event-covers/cambrian-party.webp",
+      "cover_git_blob": "f4b094350c99b5854b019ff26c438630f54891d8",
+      "cover_provenance": "First-party AI-generated illustration; not organiser photography; Git blob exact match to historical source.",
+      "title_tc": "怪誕寒武紀",
+      "start_date": "2027-01-09",
+      "end_date": "2027-03-06",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-01-09",
+        "2027-01-31",
+        "2027-03-06"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-16",
+        "2027-01-23",
+        "2027-01-30",
+        "2027-02-06",
+        "2027-02-13",
+        "2027-02-20",
+        "2027-02-27"
+      ],
+      "official_review": "2026-12-21 HKT official museum schedule, venue, capacity, language and conditional admission reviewed. Newly announced future dates; expired historic event untouched."
+    },
+    {
+      "id": "d6269171-5119-40e1-859d-fdecebf7c254",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:21:33.388126+00",
+      "cover": "/images/ai-event-covers/prehistoric-life.webp",
+      "cover_git_blob": "e8b9ded6c0c7e123b0d60787ec10e0d9a6c72c2e",
+      "cover_provenance": "First-party AI-generated illustration; not organiser photography; Git blob exact match to historical source.",
+      "title_tc": "溯古尋龍",
+      "start_date": "2027-02-13",
+      "end_date": "2027-03-21",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        6
+      ],
+      "recurrence_include_dates": [
+        "2027-02-13",
+        "2027-03-21"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-02-20",
+        "2027-02-27",
+        "2027-03-06",
+        "2027-03-13",
+        "2027-03-20"
+      ],
+      "official_review": "2026-12-21 HKT official museum schedule, venue, capacity, language and conditional admission reviewed. Newly announced future dates; expired historic event untouched."
+    }
+  ],
+  "hidden_aliases": [
+    {
+      "id": "041884ff-12e6-49f9-b9fb-e21aa6a9cb6b",
+      "canonical_id": "c4264fa8-7fe0-4189-a088-6448f689f0cb",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "cdf36535-b628-471f-99e0-205733aeb6a2",
+      "canonical_id": "581bb912-ef4f-4984-a35e-e624869db922",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "e2780674-6939-4c14-a17b-9105f0e23336",
+      "canonical_id": "d089551c-8871-44d0-aea5-f75b90b57521",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "42179dc4-d4b0-49a1-9300-6f5939d9efb2",
+      "canonical_id": "d38b2ed6-fe3a-46fb-9c13-c7ccf64e412a",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "4e0230e8-1f9c-47d0-bd7e-5961d2b5c60f",
+      "canonical_id": "1bb744e8-c6e1-40c5-913d-a9fd9a19ff61",
+      "old_revision": "2026-12-10 01:56:59.253848+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "f7c8da0d-f6ee-4c88-bdc9-239bd8526a88",
+      "canonical_id": "4c9e904e-a31d-4cd1-9728-0b077141d331",
+      "old_revision": "2026-12-10 01:10:10.642333+00",
+      "staging_revision": "2026-12-19 09:32:04.860265+00",
+      "previous_hidden": false
+    },
+    {
+      "id": "3e94484f-f61a-4189-84eb-8820780e68b7",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "canonical_id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+      "reason": "Exact same organizer, programme, venue and dates; verified covered Production ID imported in staging."
+    }
+  ],
+  "notes": [
+    "64 inserts verified by staging SQL; six exact older unowned aliases hidden; 15 pre-existing drafts untouched. Cover-format row count is not qualified event-card count.",
+    "No production changes made by this operation. Stage table event_series_members is missing; fallback groups only canonical reviewed IDs. Stage preview protected HTTP access returned 403.",
+    "2026-12-19 follow-up: eight unowned production projections, one pottery candidate visible in isolated staging only; seven arts candidates hidden pending exact schedule/price/availability. Nine hidden science drafts corrected to traditional Chinese official pages; four now have explicit repeated dates. No personal data copied. Pottery source confirmed dates, hours, age and price but current availability remains unverified, not launch-qualified.",
+    "2026-12-21 HKT: 26 public-projection Stage-only records inserted with exact source/staging revision and source-controlled AI cover provenance (24 candidate public, 2 hidden pending fees/eligibility). No Production writes; no private data copied. Unknown pricing is not a fabricated free confirmation; not launch-qualified. Candidate browser count and official booking status remain to validate.",
+    "2026-12-21: restored four existing unowned candidates, imported one public event; 92 eligible rows, 81 grouped cards. Nine source-verified science workshop drafts updated with exact dates, retained hidden because asset creation/rights proof incomplete. No qualified-release claim."
+  ],
+  "rollback_rehearsal": "PASS: atomic staging archive/restore was executed inside a deliberately reverted subtransaction; all 64 inserted and six hidden rows verified unchanged afterwards.",
+  "pending_candidates": [
+    {
+      "id": "e3498f2a-702f-4e30-af40-de71ffce8c6a",
+      "title_tc": "深空同遊：《島與群島》",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-islands.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Island-and-Islands-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "f31b18158d3af5fe79c856de9573dbbcc2e27b797da7c8813f2fc4483eb821d7",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "4a15e1b6-776e-46a8-b816-4faa17166b89",
+      "title_tc": "深空同遊：《世外》",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-knot.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Another-World-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "d8d9844b0e537bf67f769a17ca8f7e19b2d9ae10144e5ed9bfc91d547e7e33f7",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "baa7259f-00da-4584-b189-d90a851675b3",
+      "title_tc": "深空同遊：全民遊樂場",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-game.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Game-On-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "63357938050418685c4eb41ddeb5dd4600a38478249d69f90183a5e2bb11dc81",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "27c2111a-026e-4d7c-8ccd-25bf8cff54ad",
+      "title_tc": "深空同遊：文明深觀",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-monuments.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Masterpieces-and-Monuments-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "0faffc8d596c88d0f2b544a90a0f68d0e4cb708c56463b7954080178c335acfd",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "754b6548-cd6f-4efc-a496-ff8522091659",
+      "title_tc": "深空同遊：自然之境",
+      "start_date": "2027-02-20",
+      "end_date": "2027-03-21",
+      "cover": "/images/ai-event-covers/deep-space-nature.webp",
+      "source_url": "https://www.hk.artsfestival.org/tc/programme/Wonders-of-Natural-Science-at-Deep-Space",
+      "source_revision": "2026-12-19 19:56:44.870551+00",
+      "staging_revision": "2026-12-19 23:02:28.974465+00",
+      "cover_sha256": "f7e374268a92771576f8d8fc2fc1805321f84762fe93e632a70c49c916e9f06e",
+      "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+    },
+    {
+      "id": "6e923921-cee7-485a-a180-86f4dc82258b",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-art.webp",
+      "cover_sha256": "86683d06a1bc52ff1b10a0338eabb10887a108491ca7d4ce0304faa1ac5f9fd3",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "藝術中環 Art Central 2027",
+      "start_date": "2027-03-24",
+      "end_date": "2027-03-28",
+      "source_url": "https://artcentralhongkong.com/zh/visit/",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending.",
+      "hold": "Official Art Central date confirmed; ticket details not announced."
+    },
+    {
+      "id": "bd603151-8ae7-4ff9-b928-4334feab21eb",
+      "source_revision": "2026-12-19 23:03:47.843208+00",
+      "staging_revision": "2026-12-20 20:45:53.451294+00",
+      "cover": "/images/ai-event-covers/hk27-detective.webp",
+      "cover_sha256": "85b8242fb13d7d654326d318a7aa3ccd1a8a795ae3457737900c63eb8c00cdf3",
+      "cover_provenance": "HK Family Fun AI illustration, not official photography",
+      "title_tc": "兒童及青少年閱讀計劃「月月讀書樂」月會：小小偵探（高小組）",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-16",
+      "source_url": "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/308245/monthly-meeting-of-joyful-reading-of-reading-programme-for-children-and-youth-little-detectives-senior-primary",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "price_type": "unknown",
+      "official_review": "Official programme/date/venue reviewed; exact fee and booking information only as stated by organizer. Existing AI cover provenance recorded; runtime display and final commercial qualification pending.",
+      "hold": "Reading programme monthly meeting eligibility and fee not sufficiently established."
+    }
+  ],
+  "corrected_hidden_drafts": [],
+  "followup_rollback_rehearsal": "PASS: restored nine draft fields and archived eight candidates within a deliberately reverted subtransaction; all 17 revisions unchanged.",
+  "followup_main": "b6558c2dfc00581fcbd9db974acc4235ef2cd2bb",
+  "series_parity": {
+    "migration": "staging_event_series_members_parity_20261221",
+    "total_members": 20,
+    "groups": 7,
+    "anonymous_visible_members": 18,
+    "rls_enabled": true,
+    "anonymous_write_denied": true,
+    "scope": "Staging only; verified existing Production schema and explicit public series membership. No new Production migration required."
+  },
+  "winter_rollback_rehearsal": "26 revision-matched archive changes tested in rolled-back staging subtransaction; all 26 unchanged.",
+  "recovered_candidates": {
+    "prior_corrected_drafts": [
+      {
+        "id": "bcb23e87-2c11-4e64-910e-3c655d8931b0",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "bcb23e87-2c11-4e64-910e-3c655d8931b0",
+          "revision": "2026-12-10 14:26:01.990806+00",
+          "end_date": "2027-01-06",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-20",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-06",
+            "2027-01-24",
+            "2027-03-20"
+          ],
+          "recurrence_note": "指定日期：2027-01-06、2027-01-24、2027-03-20；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-06"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-06",
+          "end_date": "2027-01-24",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-06",
+            "2027-01-24"
+          ],
+          "recurrence_note": "指定日期：2027-01-06、2027-01-24；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+        }
+      },
+      {
+        "id": "d15dbead-d9d7-4b00-bb9b-fc715224f9bd",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "d15dbead-d9d7-4b00-bb9b-fc715224f9bd",
+          "revision": "2026-12-10 14:26:01.990806+00",
+          "end_date": "2027-01-09",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-31",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-09",
+            "2027-02-10",
+            "2027-03-31"
+          ],
+          "recurrence_note": "指定日期：2027-01-09、2027-02-10、2027-03-31；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-09"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-09",
+          "end_date": "2027-01-09",
+          "recurrence_type": "none",
+          "recurrence_include_dates": [],
+          "recurrence_note": null
+        }
+      },
+      {
+        "id": "2a887f95-52f7-4553-bf90-e4b871439762",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "2a887f95-52f7-4553-bf90-e4b871439762",
+          "revision": "2026-12-10 14:26:01.990806+00",
+          "end_date": "2027-01-16",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-13",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-16",
+            "2027-01-27",
+            "2027-02-17",
+            "2027-03-13"
+          ],
+          "recurrence_note": "指定日期：2027-01-16、2027-01-27、2027-02-17、2027-03-13；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-16"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-16",
+          "end_date": "2027-01-27",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-16",
+            "2027-01-27"
+          ],
+          "recurrence_note": "指定日期：2027-01-16、2027-01-27；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+        }
+      },
+      {
+        "id": "ebdb44a0-bab2-434a-9c26-c14d4001c385",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+        "previous": {
+          "id": "ebdb44a0-bab2-434a-9c26-c14d4001c385",
+          "revision": "2026-12-10 14:26:01.990806+00",
+          "end_date": "2027-01-20",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-17",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-20",
+            "2027-03-17"
+          ],
+          "recurrence_note": "指定日期：2027-01-20、2027-03-17；每個日期兩節：15:30–16:00、16:30–17:00。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-20"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-20",
+          "end_date": "2027-01-20",
+          "recurrence_type": "none",
+          "recurrence_include_dates": [],
+          "recurrence_note": null
+        }
+      },
+      {
+        "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
+          "revision": "2026-12-10 14:51:16.996524+00",
+          "end_date": "2027-01-13",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-07",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-13",
+            "2027-01-30",
+            "2027-02-24",
+            "2027-03-07"
+          ],
+          "recurrence_note": "指定日期：2027-01-13、2027-01-30、2027-02-24、2027-03-07；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-13"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-13",
+          "end_date": "2027-01-30",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-13",
+            "2027-01-30"
+          ],
+          "recurrence_note": "指定日期：2027-01-13、2027-01-30；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+        }
+      },
+      {
+        "id": "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "d56cc3e0-2eed-41a6-93c9-eb00d6a82aef",
+          "revision": "2026-12-10 14:51:16.996524+00",
+          "end_date": "2027-01-20",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-21",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2026-12-30",
+            "2027-01-20",
+            "2027-02-20",
+            "2027-03-10",
+            "2027-03-21"
+          ],
+          "recurrence_note": "指定日期：2026-12-30、2027-01-20、2027-02-20、2027-03-10、2027-03-21；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2026-12-30"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-20",
+          "end_date": "2027-01-20",
+          "recurrence_type": "none",
+          "recurrence_include_dates": [],
+          "recurrence_note": null
+        }
+      },
+      {
+        "id": "c14d02e4-c7e2-452b-94ea-7371af6bd429",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/pg_workshop.html",
+        "previous": {
+          "id": "c14d02e4-c7e2-452b-94ea-7371af6bd429",
+          "revision": "2026-12-10 14:56:50.580939+00",
+          "end_date": "2027-02-20",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/pg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/pg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-02-20",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-08",
+            "2027-02-20"
+          ],
+          "recurrence_note": "指定日期：2027-01-08、2027-02-20；每個日期兩節：15:30–16:00、16:30–17:00。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-08"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-02-20",
+          "end_date": "2027-02-20",
+          "recurrence_type": "none",
+          "recurrence_include_dates": [],
+          "recurrence_note": null
+        }
+      },
+      {
+        "id": "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5",
+          "revision": "2026-12-10 13:39:53.485538+00",
+          "end_date": "2027-01-03",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-03",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-03",
+            "2027-01-23",
+            "2027-02-03",
+            "2027-03-03"
+          ],
+          "recurrence_note": "指定日期：2027-01-03、2027-01-23、2027-02-03、2027-03-03；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-03"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-03",
+          "end_date": "2027-01-23",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-03",
+            "2027-01-23"
+          ],
+          "recurrence_note": "指定日期：2027-01-03、2027-01-23；每個日期兩節：14:00–14:30、15:00–15:30。以科學館當日公布為準。"
+        }
+      },
+      {
+        "id": "917f4732-1852-4316-ae8c-8f7323d68932",
+        "staging_revision": "2026-12-21 13:31:05.411295+00",
+        "official_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
+        "previous": {
+          "id": "917f4732-1852-4316-ae8c-8f7323d68932",
+          "revision": "2026-12-10 14:51:16.996524+00",
+          "end_date": "2027-01-17",
+          "recurrence_type": "none",
+          "recurrence_weekdays": [],
+          "recurrence_include_dates": [],
+          "recurrence_exclude_dates": [],
+          "recurrence_note": null,
+          "event_url": null,
+          "official_website_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+          "booking_url": "https://hk.science.museum/en/web/scm/visit.html"
+        },
+        "corrected": {
+          "end_date": "2027-03-27",
+          "recurrence_type": "weekly",
+          "recurrence_include_dates": [
+            "2027-01-17",
+            "2027-02-21",
+            "2027-03-17",
+            "2027-03-27"
+          ],
+          "recurrence_note": "指定日期：2027-01-17、2027-02-21、2027-03-17、2027-03-27；每個日期兩節：14:00–14:30、15:00–15:30。即場參加，名額及安排以館方公布為準。",
+          "start_date": "2027-01-17"
+        },
+        "hold": "Existing cover provenance not established; remains hidden pending review.",
+        "followup_previous": {
+          "start_date": "2027-01-17",
+          "end_date": "2027-01-17",
+          "recurrence_type": "none",
+          "recurrence_include_dates": [],
+          "recurrence_note": null
+        }
+      }
+    ],
+    "prior_pending": [
+      {
+        "id": "60415e1d-2bd7-4d41-ab2e-ec1072f837e9",
+        "title_tc": "曾韻 × 韋子健——圓號與鋼琴的童話歷險記",
+        "start_date": "2027-02-28",
+        "end_date": "2027-02-28",
+        "cover": "/images/ai-event-covers/hkaf-horn-piano.webp",
+        "source_url": "https://www.hk.artsfestival.org/tc/programme/Horn-and-Piano-Fairytale-Adventure",
+        "source_revision": "2026-12-19 19:56:44.870551+00",
+        "staging_revision": "2026-12-19 23:02:28.974465+00",
+        "cover_sha256": "bb01339e3fa268a481a95a73cdd8136506e8fb7c9b372962b9d9b61dc1c9602f",
+        "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+      },
+      {
+        "id": "5b0071ee-896b-451b-9dca-e15114a34f85",
+        "title_tc": "陳瑋亮與林芍彬管風琴演奏會",
+        "start_date": "2027-03-20",
+        "end_date": "2027-03-20",
+        "cover": "/images/ai-event-covers/hkaf-organ.webp",
+        "source_url": "https://www.hk.artsfestival.org/tc/programme/Ryan-Chan-and-Anne-Lam-Organ-Recital",
+        "source_revision": "2026-12-19 19:56:44.870551+00",
+        "staging_revision": "2026-12-19 23:02:28.974465+00",
+        "cover_sha256": "797b78631f1a1214c5644e01aa5f28e687d43bf944dbd9be4cc51e5385208b7d",
+        "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
+      }
+    ],
+    "rows": 21,
+    "grouped_increment_expected": 20,
+    "restore_rehearsal": "Combined staging rollback: 17 original drafts restored, four new candidates parked as draft/hidden, alias restored; verified in rolled-back transaction.",
+    "technical_not_final": "Runtime/browser pending; URBTIX endpoints inaccessible through web retrieval; ticket stock not confirmed. Target remains 100 qualified cards, no placeholder counting. Remaining ticket details pending for Art Central, Deep Space and library detective."
+  }
+}
