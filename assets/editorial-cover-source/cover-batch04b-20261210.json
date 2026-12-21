@@ -1,0 +1,88 @@
+[
+  {
+    "filename": "hkac-landscape-oil.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 61604,
+    "sha256": "4a660b5bed472cd32b9031449ecf6ea57fe55b6d866cb52cb509267351f6e024",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_oil_painting_art_camp",
+    "event_ids": [
+      "702e7dd1-92a6-4645-86f4-93825c1dcec9"
+    ],
+    "staging_event_ids": [
+      "86007d2b-bcd7-4459-b89e-caf9f31504e5"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "b4f2117e-9fee-4754-81b0-2bfb60a54a30",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "hkac-nature-atelier.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 54938,
+    "sha256": "75bff06bf32b34eb140fb02bea0765749900dcce642ee67fa9bc8d56e2394855",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_horticultural_ceramics_photography_art_camp",
+    "event_ids": [
+      "3b0693b7-3698-4a8e-8caa-cae84496fcbb"
+    ],
+    "staging_event_ids": [
+      "51277ced-39e2-439d-8c02-b72ea008fede"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "b4f2117e-9fee-4754-81b0-2bfb60a54a30",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "hkac-young-painter.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 44800,
+    "sha256": "eef69a89269b1b3d81d417f6659798877c3f1dab2f9bf1148385747cbb5d79fd",
+    "source_url": "https://hkac.org.hk/en/kids_corner_detail/?u=christmas_ballpointpen_drawing_oil_painting_chinese_ink_art_camp",
+    "event_ids": [
+      "25fffd3e-f146-4d32-81b3-8af1ee182e5e"
+    ],
+    "staging_event_ids": [
+      "0a57b560-151a-4ba4-90cd-d25cebb423e9"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "b4f2117e-9fee-4754-81b0-2bfb60a54a30",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pending_runtime_and_editorial_approval"
+  },
+  {
+    "filename": "science-microorganisms.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 39960,
+    "sha256": "a36466088566201ca3eb562c2db39f236805f03c3ecc96308669d670eb971711",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "6e6c6f9d-ad6a-4cae-bb53-c7262e4c71a5"
+    ],
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "b4f2117e-9fee-4754-81b0-2bfb60a54a30",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pending_runtime_and_editorial_approval"
+  }
+]

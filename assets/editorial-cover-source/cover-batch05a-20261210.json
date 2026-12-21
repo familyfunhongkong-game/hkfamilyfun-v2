@@ -1,0 +1,90 @@
+[
+  {
+    "filename": "science-solitary-bees.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 67722,
+    "sha256": "2766cc87a2959d6f5e83cb5abe1a0f74139e24fd6b1152504507eb10acfc5bc8",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "bcb23e87-2c11-4e64-910e-3c655d8931b0"
+    ],
+    "event_date": "2027-01-06",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "7d7c058a-6a56-436d-8abb-ea5a207221d3",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "Official HK Science Museum schedule rechecked 2026-12-10 HKT; date, session, capacity, venue and conditional admission verified. No guarantee of same-day workshop capacity."
+  },
+  {
+    "filename": "science-seed-dispersal.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 53468,
+    "sha256": "cf5e8ba3c0fad25b6bb31f8e0e27ef65b8503997dfd901fa7f4af6a9ebebab8e",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "d15dbead-d9d7-4b00-bb9b-fc715224f9bd"
+    ],
+    "event_date": "2027-01-09",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "7d7c058a-6a56-436d-8abb-ea5a207221d3",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "Official HK Science Museum schedule rechecked 2026-12-10 HKT; date, session, capacity, venue and conditional admission verified. No guarantee of same-day workshop capacity."
+  },
+  {
+    "filename": "science-butterfly-life.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 48666,
+    "sha256": "34c9bc6f1d425cf3cad92186ac99f53d2e5902e09885fa51c24ec5ea0295bd0b",
+    "source_url": "https://hk.science.museum/en/web/scm/event/bg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "2a887f95-52f7-4553-bf90-e4b871439762"
+    ],
+    "event_date": "2027-01-16",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "7d7c058a-6a56-436d-8abb-ea5a207221d3",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "Official HK Science Museum schedule rechecked 2026-12-10 HKT; date, session, capacity, venue and conditional admission verified. No guarantee of same-day workshop capacity."
+  },
+  {
+    "filename": "science-rock-specimens.webp",
+    "width": 760,
+    "height": 504,
+    "bytes": 62866,
+    "sha256": "0a1b7e654ea4459d006047e1992a1587703d436357bb300b3a322542ddd72d63",
+    "source_url": "https://hk.science.museum/en/web/scm/event/esg_workshop.html",
+    "event_ids": [],
+    "staging_event_ids": [
+      "ebdb44a0-bab2-434a-9c26-c14d4001c385"
+    ],
+    "event_date": "2027-01-20",
+    "provenance": {
+      "type": "original_ai_illustration",
+      "generation_id": "7d7c058a-6a56-436d-8abb-ea5a207221d3",
+      "label_tc": "AI示意圖",
+      "not_actual_event_photo": true
+    },
+    "style_standard": "Natural Documentary V4",
+    "status": "visual_review_pass_pending_runtime_and_editorial_approval",
+    "source_review": "Official HK Science Museum schedule rechecked 2026-12-10 HKT; date, session, capacity, venue and conditional admission verified. No guarantee of same-day workshop capacity."
+  }
+]

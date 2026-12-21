@@ -2,12 +2,15 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
+import { createHash } from "node:crypto";
 import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 import { groupMatched } from "../lib/events/verified-series.ts";
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,"https://gwoiocllrgdwuxzibcuu.supabase.co","STAGING ONLY");
 assert.ok(!process.env.HKFF_STAGING_SERVICE_KEY,"Catalogue audit must not access service-role key");
 const base="http://127.0.0.1:3001";
 const manifest=JSON.parse(await readFile("docs/relaunch-v4-staging-catalogue.json","utf8"));
+const provenance=JSON.parse(await readFile("docs/relaunch-v4-restored-provenance-20261221.json","utf8"));
+const proofs=new Map(provenance.map(p=>[p.cover,p.sha256]));
 const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 let ready=false;
 for(let i=0;i<120;i++){try{const r=await fetch(base+"/api/public/events/search?limit=1");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,250));}
@@ -41,11 +44,13 @@ for(let i=0;i<paths.length;i+=6){await Promise.all(paths.slice(i,i+6).map(async 
  assert.ok(local||firstParty,"Unreviewed external/placeholder cover");
  const res=await fetch(base+(local?path:new URL(path).pathname),{signal:AbortSignal.timeout(20000),redirect:"manual"});
  assert.equal(res.status,200);assert.match(res.headers.get("content-type")||"",/image\/webp/i);
- const bytes=Buffer.from(await res.arrayBuffer());const m=await sharp(bytes).metadata();assert.ok(m.width>=480&&m.height>=250);await sharp(bytes).raw().toBuffer();decoded++;
+ const bytes=Buffer.from(await res.arrayBuffer());if(proofs.has(path))assert.equal(createHash("sha256").update(bytes).digest("hex"),proofs.get(path),"Restored original artwork hash differs");const m=await sharp(bytes).metadata();assert.ok(m.width>=480&&m.height>=250);await sharp(bytes).raw().toBuffer();decoded++;
  }catch(e){failures.push({path,ids:covers.get(path),error:e.message});}}));}
 const members=eligible.every(e=>e.series_membership_loaded)?eligible.filter(e=>e.series_id).map(e=>({event_id:e.id,series_id:e.series_id,sort_order:e.series_order||0})):null;
 const grouped=groupMatched(eligible,eligible,members);
 if (members === null) failures.push({error:"Staging public series membership not loaded"});
+const bubbleIds=["520d7f63-c470-48d9-9069-ddbfdd921b92","0e094bcd-39f0-4020-b10c-75e87d8acef6"];
+if(bubbleIds.every(id=>eligible.some(e=>e.id===id))){const cards=grouped.filter(g=>bubbleIds.includes(g.event.id));if(cards.length!==1||!bubbleIds.every(id=>cards[0]?.sessions.some(s=>s.id===id)))failures.push({ids:bubbleIds,error:"Bubble show must have one card and both venues"});}
 const festivalIds=["885d57f0-44a9-448c-aea9-737619e4302c","80548543-f597-498e-a484-ae5d69313a3c"];
 if (festivalIds.every(id=>eligible.some(e=>e.id===id))) {
  const cards=grouped.filter(g=>festivalIds.includes(g.event.id));

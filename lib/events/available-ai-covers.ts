@@ -132,4 +132,5 @@ export const AVAILABLE_AI_COVERS = new Set<string>([
   "/images/ai-event-covers/wetland-discovery.webp",
   "/images/ai-event-covers/winter-farm.webp",
   "/images/ai-event-covers/winter-gala.webp",
+  "/images/ai-event-covers/kfbg-forest-tales-movement.webp",
 ]);
