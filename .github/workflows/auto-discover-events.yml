@@ -14,8 +14,9 @@ on:
         required: false
         default: true
         type: boolean
-  schedule:
-    - cron: "15 0 * * *"
+  # Paused by owner. Uncomment to restore the original schedule.
+  # schedule:
+  #   - cron: "15 0 * * *"
 
 permissions:
   contents: read
