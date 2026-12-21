@@ -1601,12 +1601,12 @@
     {
       "id": "aab72e94-9b12-4ce5-b7e0-0108138b472d",
       "source_revision": "2026-12-17 03:21:37.342166+00",
-      "staging_revision": "2026-12-21 14:03:21.078654+00",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
       "cover": "/images/ai-event-covers/science-bat-ecology.webp",
       "cover_sha256": "c5d2cdeef217f6dbddca8bd7f9af4c24c385c340de2a578981cb92aef573c14a",
       "cover_provenance": "Original AI illustration; not organiser photography. Source evidence in recovered provenance ledger.",
       "title_tc": "「蝠」爾摩斯：暗夜精靈揭祕",
-      "start_date": "2027-01-13",
+      "start_date": "2026-12-26",
       "end_date": "2027-03-07",
       "source_url": "https://hk.science.museum/tc/web/scm/event/bg_workshop.html",
       "recurrence_type": "weekly",
@@ -1614,12 +1614,15 @@
         3
       ],
       "recurrence_include_dates": [
+        "2026-12-26",
         "2027-01-13",
         "2027-01-30",
         "2027-02-24",
         "2027-03-07"
       ],
       "recurrence_exclude_dates": [
+        "2026-12-30",
+        "2027-01-06",
         "2027-01-20",
         "2027-01-27",
         "2027-02-03",
@@ -1694,6 +1697,59 @@
         "2027-03-21"
       ],
       "official_review": "2026-12-21 HKT official organiser schedule, fee and venue rechecked; live seats not guaranteed. Staging candidate only."
+    },
+    {
+      "id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+      "source_revision": "2026-12-19 20:00:12.324212+00",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "cover": "/images/ai-event-covers/mcp-magic-2026.webp",
+      "cover_sha256": "de12b46c6f5575985b332d4925a558901014f92e3e647667c10f780387053559",
+      "cover_provenance": "HK Family Fun OpenAI illustration, not an official event image",
+      "title_tc": "新都城中心 × wiggle wiggle 魔法學院",
+      "start_date": "2026-11-07",
+      "end_date": "2027-01-03",
+      "source_url": "https://www.metrocityplaza.com/tc/central/events-promotions/promotions/2540",
+      "recurrence_type": "none",
+      "recurrence_weekdays": [],
+      "recurrence_include_dates": [],
+      "recurrence_exclude_dates": [],
+      "official_review": "2026-12-21 HKT exact organizer schedule and conditional prices reviewed; real-time capacity not guaranteed."
+    },
+    {
+      "id": "0d70f833-fe38-41d2-aaa0-b71c57d1568e",
+      "source_revision": null,
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "cover": "/images/ai-event-covers/disaster-preparedness.webp",
+      "cover_sha256": "d82b8ad05718cf850fba8a4b6a9e5165da0d0d29fc86c4cbb0efdc3a4dac72a0",
+      "cover_provenance": "Photorealistic AI-generated thematic image; permanently labelled not actual event photo",
+      "title_tc": "香港科學館「備災多面睇」",
+      "start_date": "2026-12-27",
+      "end_date": "2027-03-27",
+      "source_url": "https://hk.science.museum/tc/web/scm/event/esg_workshop.html",
+      "recurrence_type": "weekly",
+      "recurrence_weekdays": [
+        0
+      ],
+      "recurrence_include_dates": [
+        "2026-12-27",
+        "2027-01-10",
+        "2027-01-30",
+        "2027-02-14",
+        "2027-03-07",
+        "2027-03-27"
+      ],
+      "recurrence_exclude_dates": [
+        "2027-01-03",
+        "2027-01-17",
+        "2027-01-24",
+        "2027-01-31",
+        "2027-02-07",
+        "2027-02-21",
+        "2027-02-28",
+        "2027-03-14",
+        "2027-03-21"
+      ],
+      "official_review": "2026-12-21 HKT exact organizer schedule and conditional prices reviewed; real-time capacity not guaranteed."
     }
   ],
   "hidden_aliases": [
@@ -1738,6 +1794,12 @@
       "old_revision": "2026-12-10 01:10:10.642333+00",
       "staging_revision": "2026-12-19 09:32:04.860265+00",
       "previous_hidden": false
+    },
+    {
+      "id": "3e94484f-f61a-4189-84eb-8820780e68b7",
+      "staging_revision": "2026-12-21 14:08:31.275331+00",
+      "canonical_id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+      "reason": "Exact same organizer, programme, venue and dates; verified covered Production ID imported in staging."
     }
   ],
   "notes": [
@@ -2248,9 +2310,9 @@
         "hold": "Official programme dates and venues matched; exact schedule, ticket price and booking availability still require review; not public or launch-counted."
       }
     ],
-    "rows": 17,
-    "grouped_increment_expected": 16,
-    "restore_rehearsal": "17 drafts restored in rolled-back staging transaction; no production write",
-    "technical_not_final": "Browser and runtime pending; URBTIX endpoints cannot be verified through web retrieval; ticket stock not confirmed."
+    "rows": 19,
+    "grouped_increment_expected": 18,
+    "restore_rehearsal": "Combined rollback rehearsal: 17 draft preimages restored, two newly inserted candidates parked as hidden drafts, alias restored, transaction rolled back.",
+    "technical_not_final": "Runtime/browser pending; URBTIX endpoints inaccessible through web retrieval; ticket stock not confirmed. Target remains 100 qualified cards, no placeholder counting. Remaining ticket details pending for Art Central, Deep Space and library detective."
   }
 }

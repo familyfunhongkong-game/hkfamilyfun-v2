@@ -213,5 +213,27 @@
       "label_tc": "AI示意圖",
       "not_actual_event_photo": true
     }
+  },
+  {
+    "id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+    "cover": "/images/ai-event-covers/mcp-magic-2026.webp",
+    "sha256": "de12b46c6f5575985b332d4925a558901014f92e3e647667c10f780387053559",
+    "git_blob": "6662ff3bdd48f999764fb59441a838b81804b853",
+    "source_commit": "69e2fb36fa5825cd57758b7e53bb7ee95aca45c9",
+    "original_manifest": "assets/editorial-cover-source/festive-december-2026.json",
+    "original_event_id": "77b53d23-bb53-4ae0-83b5-c8ec9f999abe",
+    "original_provenance": "HK Family Fun OpenAI illustration, not an official event image",
+    "scope": "Same real programme; disaster record contains exclusively new future dates, expired original untouched."
+  },
+  {
+    "id": "0d70f833-fe38-41d2-aaa0-b71c57d1568e",
+    "cover": "/images/ai-event-covers/disaster-preparedness.webp",
+    "sha256": "d82b8ad05718cf850fba8a4b6a9e5165da0d0d29fc86c4cbb0efdc3a4dac72a0",
+    "git_blob": "136013b962a26b1c8eec6251cd15b4d08c8164fb",
+    "source_commit": "69e2fb36fa5825cd57758b7e53bb7ee95aca45c9",
+    "original_manifest": "assets/editorial-cover-source/manifest.json",
+    "original_event_id": "cba81238-1366-4756-a023-25604f329e7b",
+    "original_provenance": "Photorealistic AI-generated thematic image; permanently labelled not actual event photo",
+    "scope": "Same real programme; disaster record contains exclusively new future dates, expired original untouched."
   }
 ]
