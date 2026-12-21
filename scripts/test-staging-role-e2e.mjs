@@ -59,10 +59,10 @@ try{
  const wait=async expression=>{for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await sleep(200);}throw Error("Browser wait failed: "+expression);};
  const go=async path=>{await cmd("Page.navigate",{url:base+path});await wait("location.pathname==="+JSON.stringify(path.split("?")[0])+" && document.readyState==='complete'");};
  await cmd("Page.enable");await cmd("Runtime.enable");
- const login=async(path,u)=>{
+ const login=async(path,u,loginPassword=password)=>{
   await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});await go(path);
   await wait("!!document.querySelector('input[type=email]') && !!document.querySelector('input[type=password]')");
-  await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",password]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
+  await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",loginPassword]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
   await sleep(400);await ev("document.querySelector('form').requestSubmit()");
  };
  // Only the public provider listing is simulated. Never follow an external OAuth redirect.
@@ -304,11 +304,25 @@ try{
  const recoveryFragment=new URLSearchParams({type:"recovery",access_token:recovered.session.access_token,refresh_token:recovered.session.refresh_token,expires_in:String(recovered.session.expires_in),token_type:"bearer"});
  await cmd("Page.navigate",{url:base+"/member/account?mode=reset#"+recoveryFragment});
  await wait("location.pathname==='/member/account' && !!document.querySelector('input[autocomplete=new-password]') && document.body.innerText.includes('更新密碼')");
- await ev(`(()=>{const input=document.querySelector('input[autocomplete=new-password]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(next)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
- await ev("document.querySelector('form').requestSubmit()");
+ const resetPair=async (first,second)=>{
+  await ev(`(()=>{const inputs=document.querySelectorAll('input[autocomplete=new-password]');const values=${JSON.stringify([first,second])};inputs.forEach((input,i)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,values[i]);input.dispatchEvent(new Event('input',{bubbles:true}));});})()`);
+  await ev("document.querySelector('form').requestSubmit()");
+ };
+ await resetPair(next,password);
+ await wait("document.body.innerText.includes('兩次輸入的新密碼不一致')");
+ await resetPair(password,password);
+ await wait("document.body.innerText.includes('新密碼不能與目前密碼相同')");
+ await resetPair(next,next);
  await wait("document.body.innerText.includes('密碼已更新') && !location.hash && !location.search");
- assert.ok((await client().auth.signInWithPassword({email:member.email,password})).error);
- ok(await rc.auth.signInWithPassword({email:member.email,password:next}),"new password");pass("real recovery token, browser password change, old rejected and new accepted (no mail sent)");
+ await ev("document.querySelector('[data-testid=member-logout]').click()");
+ await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await go("/login");
+ await login("/member/account",member);
+ await wait("document.body.innerText.includes('電郵或密碼不正確')");
+ await go("/login");
+ await login("/member/account",member,next);
+ await wait("document.querySelector('[data-testid=member-district]')?.value==='中西區'");
+ pass("real recovery, mismatch and reuse rejected, browser logout, old rejected, new login restores district (no mail sent)");
 }finally{
  socket?.close();chrome?.kill();if(profile)await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
  async function clean(label,fn){try{ok(await fn(),label);}catch(e){cleanupErrors.push(label+": "+e.message);}}
