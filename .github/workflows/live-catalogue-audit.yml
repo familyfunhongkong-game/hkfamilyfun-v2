@@ -8,8 +8,9 @@ on:
       - 'lib/events/normalize-programme-identity.ts'
       - '.github/workflows/live-catalogue-audit.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '30 1 * * *'
+  # Paused by owner. Uncomment to restore the original schedule.
+  # schedule:
+  #   - cron: '30 1 * * *'
 permissions:
   contents: read
 concurrency:

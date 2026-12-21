@@ -5,6 +5,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readPublicSearchPages } from "./read-public-search-pages.mjs";
 const url="https://gwoiocllrgdwuxzibcuu.supabase.co", base="http://127.0.0.1:3001";
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,url,"STAGING ONLY");
 assert.equal(process.env.NEXT_PUBLIC_PUBLIC_FIRST_RELEASE,"false");
@@ -74,12 +75,73 @@ try{
  const wait=async expression=>{for(let i=0;i<180;i++){try{if(await ev(expression))return;}catch{}await sleep(200);}throw Error("Browser wait failed: "+expression);};
  const go=async path=>{await cmd("Page.navigate",{url:base+path});await wait("location.pathname==="+JSON.stringify(path.split("?")[0])+" && document.readyState==='complete'");};
  await cmd("Page.enable");await cmd("Runtime.enable");
- const login=async(path,u)=>{
+
+ // Exercise every currently returned public card in real Chromium, alongside the
+ // independent API and full WebP byte/decode audit. No account/session is present.
+ const {events:catalogue}=await readPublicSearchPages(async query=>{
+  const response=await fetch(base+"/api/public/events/search"+query,{signal:AbortSignal.timeout(30000)});
+  assert.equal(response.status,200,"Public catalogue API");
+  return response.json();
+ });
+ assert.ok(catalogue.every(e=>e.series_membership_loaded),"Series memberships unavailable");
+ const catalogueById=new Map(catalogue.map(e=>[e.id,e]));
+ const groupFor=e=>e.series_id||e.id;
+ const expectedGroups=new Set(catalogue.map(groupFor));
+ assert.ok(expectedGroups.size>0,"Catalogue empty");
+ for(const width of [390,1440]){
+  await cmd("Emulation.setDeviceMetricsOverride",{width,height:900,deviceScaleFactor:1,mobile:width<768});
+  await go("/events");
+  await wait("document.querySelectorAll('[data-event-cover-link]').length === "+expectedGroups.size+" && Number(document.querySelector('[data-public-result-count]')?.dataset.publicResultCount) === "+expectedGroups.size);
+  const measured=await ev(`(async()=>{
+   const links=[...document.querySelectorAll('[data-event-cover-link]')];
+   for(const link of links){const image=link.querySelector('img');if(image)image.loading='eager';}
+   await Promise.race([Promise.all(links.map(async link=>{try{await link.querySelector('img')?.decode();}catch{}})),new Promise(resolve=>setTimeout(resolve,30000))]);
+   return links.map(link=>{
+    const image=link.querySelector('img'),card=link.closest('article'),bounds=card.getBoundingClientRect(),imageBounds=image?.getBoundingClientRect();
+    const label=link.querySelector('[data-ai-cover-label]');
+    return {id:new URL(link.href).pathname.split('/').at(-1),source:image?.getAttribute('src'),decoded:!!(image?.naturalWidth&&image?.naturalHeight),visible:bounds.width>0&&bounds.left>=-1&&bounds.right<=document.documentElement.clientWidth+1&&imageBounds?.width>0&&imageBounds?.height>0,label:!!label&&label.getBoundingClientRect().width>0,alt:image?.alt||""};
+   });
+  })()`);
+  const seen=new Set();const failures=[];
+  for(const card of measured){
+   const event=catalogueById.get(card.id);
+   if(!event){failures.push({id:card.id,error:"Unexpected card"});continue;}
+   const group=groupFor(event);
+   if(seen.has(group))failures.push({id:card.id,error:"Duplicate series"});
+   seen.add(group);
+   if(card.source!==event.cover_image_url||!card.decoded||!card.visible||!card.alt)failures.push({id:card.id,error:"Cover path, decode, bounds or alt",source:card.source,decoded:card.decoded,visible:card.visible});
+   if(card.source?.includes("/images/ai-event-covers/")&&!card.label)failures.push({id:card.id,error:"Missing AI disclosure"});
+  }
+  console.log("STAGING BROWSER CARD AUDIT",JSON.stringify({width,rendered:measured.length,expectedGroups:expectedGroups.size,decoded:measured.filter(c=>c.decoded).length,failed:failures,qualifiedRelease:false}));
+  assert.deepEqual(failures,[],"Card-level browser failures");
+  assert.equal(seen.size,expectedGroups.size,"Not all series visible");
+  pass("all "+seen.size+" catalogue cards rendered and decoded at "+width+"px");
+ }
+ await cmd("Emulation.clearDeviceMetricsOverride");
+
+ const login=async(path,u,loginPassword=password)=>{
   await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});await go(path);
   await wait("!!document.querySelector('input[type=email]') && !!document.querySelector('input[type=password]')");
-  await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",password]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
+  await ev("(()=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;for(const [type,value] of "+JSON.stringify([["email",u.email],["password",loginPassword]])+"){const input=document.querySelector('input[type='+type+']');setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));}return true;})()");
   await sleep(400);await ev("document.querySelector('form').requestSubmit()");
  };
+ // Check the real staging settings independently of the UI fixtures below.
+ const settings=await fetch(url+"/auth/v1/settings",{headers:{apikey:key},signal:AbortSignal.timeout(10000)});
+ assert.ok(settings.ok,"Staging Auth settings unavailable");
+ const {external}=await settings.json();
+ for(const provider of ["google","facebook"]){
+  assert.equal(typeof external?.[provider],"boolean");
+  console.log("STAGING AUTH "+provider+" enabled="+external[provider]);
+  if(!external[provider])continue;
+  const start=new URL(url+"/auth/v1/authorize");
+  start.searchParams.set("provider",provider);
+  start.searchParams.set("redirect_to","https://hkfamilyfun-staging.vercel.app/member/account");
+  const init=await fetch(start,{redirect:"manual",signal:AbortSignal.timeout(10000)});
+  const destination=new URL(init.headers.get("location")||"about:blank");
+  assert.ok(destination.protocol==="https:" && (provider==="google"?destination.hostname==="accounts.google.com":["www.facebook.com","facebook.com"].includes(destination.hostname)),"Provider redirect failed: "+provider);
+  assert.equal(destination.searchParams.get("redirect_uri"),url+"/auth/v1/callback");
+  console.log("STAGING AUTH "+provider+" redirect verified, consent not tested");
+ }
  // Only the public provider listing is simulated. Never follow an external OAuth redirect.
  for (const enabled of [true, false]) {
   const source = `{
@@ -92,6 +154,24 @@ try{
   }`;
   const {identifier}=await cmd("Page.addScriptToEvaluateOnNewDocument",{source});
   try {
+   await go("/member/account");
+   await wait("document.documentElement.dataset.providerProbe==='done' && !!document.querySelector('input[type=email]')");
+   const googleMember="document.querySelector('[data-testid=member-google]')";
+   if(enabled){
+    await wait("!!"+googleMember);
+    assert.equal(await ev(googleMember+".disabled"),true);
+    await ev("document.querySelector('[data-testid=member-social-consent]').click()");
+    await wait("!"+googleMember+".disabled");
+   }
+   assert.equal(await ev("!!"+googleMember),enabled);
+   assert.equal(await ev("!!document.querySelector('[data-testid=member-facebook]')"),false);
+   await ev("Array.from(document.querySelectorAll('main button')).find(b=>b.innerText==='註冊').click()");
+   await wait("!!document.querySelector('form input[type=checkbox][required]')");
+   assert.equal(await ev("document.querySelector('form input[type=checkbox]').checked"),false);
+   assert.equal(await ev("document.querySelector('form input[type=password]').minLength"),8);
+   await go("/member/account?mode=reset");
+   await wait("location.search==='?mode=reset' && document.body.innerText.includes('重設連結已過期')");
+   assert.equal(await ev("!!document.querySelector('form input[type=password]')"),false);
    for(const register of [false,true]){
     await go("/merchant/account?mode="+(register?"register":"login"));
     await wait("location.search === '?mode="+(register?"register":"login")+"' && document.documentElement.dataset.providerProbe === 'done' && !!document.querySelector('input[type=email]')");
@@ -109,6 +189,7 @@ try{
    }
   } finally { await cmd("Page.removeScriptToEvaluateOnNewDocument",{identifier}); }
  }
+ pass("member social provider availability and consent (simulated settings), registration and expired recovery");
  pass("merchant login and registration provider visibility, consent and email fallback with simulated settings");
  await login("/admin/login",member);await wait("document.body.innerText.includes('沒有 HK Family Fun Admin 權限')");pass("member denied Admin via actual browser");
  await login("/admin/login",admin);await wait("location.pathname==='/admin'");pass("Admin browser login");
@@ -184,6 +265,34 @@ try{
  await ev("document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"] button').click()");
  await wait("!document.querySelector('[data-saved-id="+JSON.stringify(eventId)+"]')");
  pass("member browser login, add, reload persistence, isolation, remove");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('帳戶')");
+ for(const width of [320,375,390,768,1440]){
+  await cmd("Emulation.setDeviceMetricsOverride",{width,height:880,deviceScaleFactor:1,mobile:width<768});
+  await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
+  assert.ok(await ev("document.querySelector('[data-testid=account-menu]').getBoundingClientRect().right <= innerWidth + 1"),"account menu width "+width);
+  assert.ok(await ev("document.querySelector('[data-testid=member-dashboard]').getBoundingClientRect().right <= innerWidth + 1 && document.querySelector('[data-testid=member-event-select]').getBoundingClientRect().right <= innerWidth + 1"),"member width "+width);
+ }
+ await cmd("Emulation.clearDeviceMetricsOverride");
+ pass("member dashboard and selector fit 320, 375, 390, 768, 1440");
+ const nickname=tag+" Parent";
+ await wait("!!document.querySelector('[data-testid=member-name]:enabled')");
+ await ev(`(()=>{const input=document.querySelector('[data-testid=member-name]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(nickname)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ await ev("document.querySelector('[data-testid=member-name-save]').click()");
+ await wait("document.body.innerText.includes('稱呼已儲存')");
+ await ev("(()=>{const s=document.querySelector('[data-testid=member-district]');s.value='中西區';s.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await ev("document.querySelector('[data-testid=member-prefs-save]').click()");
+ await wait("document.body.innerText.includes('活動偏好已儲存')");
+ const privatePrefs=ok(await merchant.c.from("user_event_preferences").select("user_id").eq("user_id",member.id),"cross-account preferences");
+ assert.equal(privatePrefs.length,0);
+ await ev("document.querySelector('[data-testid=member-logout]').click()");
+ await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('登入')");
+ await go("/login");
+ await login("/member/account",member);
+ await wait("document.querySelector('[data-testid=member-name]')?.value==="+JSON.stringify(nickname)+" && document.querySelector('[data-testid=member-district]')?.value==='中西區'");
+ await wait("!!document.querySelector('[data-testid=member-event-select] option[value="+JSON.stringify(eventId)+"]')");
+ assert.ok(await ev("Array.from(document.links).some(a=>a.pathname==='/data-deletion')"));
+ pass("member profile, district filter, preference isolation, local logout and fresh login");
  // Community real browser member -> pending -> Admin browser moderation -> anonymous.
  await go("/community");
  await wait("!!document.querySelector('[data-testid=community-submit]')");
@@ -265,11 +374,66 @@ try{
  assert.equal((await anon.from("promo_banners").select("id").eq("id",bannerId).maybeSingle()).data,null);
  pass("completed ad removed from public display");
 
+ await login("/member/account",member);
+ await wait("document.querySelector('[data-testid=member-dashboard]') && document.body.innerText.includes('收到回覆') && document.body.innerText.includes('投稿已發布')");
+ await ev("document.querySelector('[data-testid=member-read-all]').click()");
+ await wait("document.querySelector('[data-testid=member-unread]')?.innerText==='0 則未讀'");
+ await ev("window.beforeInboxReload=true");
+ await cmd("Page.reload");
+ await wait("!window.beforeInboxReload && document.body.innerText.includes('收到回覆') && document.querySelector('[data-testid=member-unread]')?.innerText==='0 則未讀'");
+ await ev("document.querySelector('[data-testid=member-notification] button').click()");
+ await wait("document.querySelector('[data-testid=member-unread]')?.innerText==='1 則未讀'");
+ pass("member approved post and reply inbox, mark all, reload and mark unread");
+ const denied=await fetch(base+"/api/google-calendar/callback?state=qa&error=access_denied",{redirect:"manual",headers:{cookie:"hkff_google_oauth_state=qa"}});
+ const deniedUrl=new URL(denied.headers.get("location"),base);
+ assert.equal(deniedUrl.pathname,"/planner");
+ assert.equal(deniedUrl.searchParams.get("calendar"),"denied");
+ assert.ok(denied.headers.get("set-cookie")?.includes("hkff_google_oauth_state="));
+ await go("/planner?calendar=denied");
+ await wait("document.querySelector('[data-testid=calendar-issue]')?.textContent.includes('未獲 Google 日曆授權')");
+ pass("calendar denial returns to manual planner with visible warning (simulated callback)");
+ const invalidCalendar=await fetch(base+"/api/google-calendar/callback?state=invalid&code=invalid",{redirect:"manual"});
+ assert.equal(new URL(invalidCalendar.headers.get("location"),base).searchParams.get("calendar"),"error");
+ assert.ok(invalidCalendar.headers.get("set-cookie")?.includes("hkff_google_oauth_state="));
+ const disconnect=await fetch(base+"/api/google-calendar/disconnect",{method:"POST"});
+ assert.equal((await disconnect.json()).disconnected,true);
+ pass("calendar invalid callback and disconnect cookie handling without provider authorization");
+
  const recovery=ok(await seed.auth.admin.generateLink({type:"recovery",email:member.email}),"recovery token");
- const rc=client();sessions.push(rc);ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
- const next=password+"Next";ok(await rc.auth.updateUser({password:next}),"update password");
- assert.ok((await client().auth.signInWithPassword({email:member.email,password})).error);
- ok(await rc.auth.signInWithPassword({email:member.email,password:next}),"new password");pass("real recovery token and changed password (no mail sent)");
+ const rc=client();sessions.push(rc);const recovered=ok(await rc.auth.verifyOtp({type:"recovery",token_hash:recovery.properties.hashed_token}),"verify recovery");
+ const next=password+"Next";
+ // Drive the actual recovery form with a disposable staging session. Never print the fragment.
+ await cmd("Storage.clearDataForOrigin",{origin:base,storageTypes:"all"});
+ await go("/login");
+ const recoveryFragment=new URLSearchParams({type:"recovery",access_token:recovered.session.access_token,refresh_token:recovered.session.refresh_token,expires_in:String(recovered.session.expires_in),token_type:"bearer"});
+ await cmd("Page.navigate",{url:base+"/member/account?mode=reset#"+recoveryFragment});
+ await wait("location.pathname==='/member/account' && !!document.querySelector('input[autocomplete=new-password]') && document.body.innerText.includes('更新密碼')");
+ const resetPair=async (first,second)=>{
+  await ev(`(()=>{const inputs=document.querySelectorAll('input[autocomplete=new-password]');const values=${JSON.stringify([first,second])};inputs.forEach((input,i)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,values[i]);input.dispatchEvent(new Event('input',{bubbles:true}));});})()`);
+  await ev("document.querySelector('form').requestSubmit()");
+ };
+ await resetPair(next,password);
+ await wait("document.body.innerText.includes('兩次輸入的新密碼不一致')");
+ await resetPair(password,password);
+ await wait("document.body.innerText.includes('新密碼不能與目前密碼相同')");
+ await resetPair(next,next);
+ await wait("document.body.innerText.includes('密碼已更新') && !location.hash && !location.search");
+ await ev("document.querySelector('[data-testid=member-logout]').click()");
+ await wait("!!document.querySelector('input[type=email]') && !document.querySelector('[data-testid=member-dashboard]')");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('登入')");
+ await go("/login");
+ await login("/member/account",member);
+ await wait("document.body.innerText.includes('電郵或密碼不正確')");
+ await go("/login");
+ await login("/member/account",member,next);
+ await wait("document.querySelector('[data-testid=member-district]')?.value==='中西區'");
+ await wait("document.querySelector('[data-testid=account-menu]')?.textContent.includes('帳戶')");
+ await ev("document.querySelector('[data-testid=account-menu]').click()");
+ await wait("document.querySelector('header details[open] a[href=\"/member/account\"]')?.textContent.includes('會員帳戶')");
+ await ev("document.querySelector('header details[open] a[href=\"/member/account\"]').click()");
+ await wait("!document.querySelector('header details[open]')");
+ pass("member account menu follows login, logout and recovery");
+ pass("real recovery, mismatch and reuse rejected, browser logout, old rejected, new login restores district (no mail sent)");
 }finally{
  socket?.close();chrome?.kill();if(profile)await rm(profile,{recursive:true,force:true,maxRetries:3}).catch(()=>{});
  async function clean(label,fn){try{ok(await fn(),label);}catch(e){cleanupErrors.push(label+": "+e.message);}}

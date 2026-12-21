@@ -11,26 +11,31 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state");
   const savedState = request.cookies.get("hkff_google_oauth_state")?.value;
 
-  if (!code || !state || !savedState || state !== savedState) {
-    return NextResponse.redirect(
-      new URL("/planner?calendar=error", request.nextUrl.origin),
-    );
+  function failed(reason="error"){
+    const response=NextResponse.redirect(new URL("/planner?calendar="+reason,request.nextUrl.origin));
+    response.cookies.delete("hkff_google_oauth_state");
+    return response;
+  }
+  if (!state || !savedState || state !== savedState) {
+    return failed("error");
   }
 
+  if (request.nextUrl.searchParams.get("error") === "access_denied") return failed("denied");
+  if (!code || request.nextUrl.searchParams.has("error")) return failed();
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const redirectUri =
     process.env.GOOGLE_REDIRECT_URI ||
     request.nextUrl.origin + "/api/google-calendar/callback";
 
-  if (!clientId || !clientSecret) {
-    return NextResponse.redirect(
-      new URL("/planner?calendar=not-configured", request.nextUrl.origin),
-    );
+  if (!clientId || !clientSecret || !process.env.GOOGLE_TOKEN_ENCRYPTION_KEY) {
+    return failed("not-configured");
   }
 
+  try {
   const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
     },
@@ -45,21 +50,22 @@ export async function GET(request: NextRequest) {
   });
 
   if (!tokenResponse.ok) {
-    return NextResponse.redirect(
-      new URL("/planner?calendar=error", request.nextUrl.origin),
-    );
+    return failed("error");
   }
 
   const token = (await tokenResponse.json()) as {
+    scope?: string;
     access_token?: string;
     refresh_token?: string;
     expires_in?: number;
   };
 
   if (!token.access_token) {
-    return NextResponse.redirect(
-      new URL("/planner?calendar=error", request.nextUrl.origin),
-    );
+    return failed("error");
+  }
+
+  if (token.scope !== undefined && !token.scope.split(/\s+/).includes("https://www.googleapis.com/auth/calendar.freebusy")) {
+    return failed("denied");
   }
 
   const encrypted = encryptCalendarSession({
@@ -83,4 +89,7 @@ export async function GET(request: NextRequest) {
   response.cookies.delete("hkff_google_oauth_state");
 
   return response;
+  } catch {
+    return failed();
+  }
 }

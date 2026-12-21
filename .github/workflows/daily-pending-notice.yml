@@ -1,8 +1,9 @@
 name: HK Family Fun Daily Pending Notice
 on:
-  schedule:
-    # 09:00 Hong Kong time (UTC+8)
-    - cron: "0 1 * * *"
+  # Paused by owner. Uncomment to restore the original schedule.
+  # schedule:
+  #   # 09:00 Hong Kong time (UTC+8)
+  #   - cron: "0 1 * * *"
   workflow_dispatch:
 permissions:
   contents: read

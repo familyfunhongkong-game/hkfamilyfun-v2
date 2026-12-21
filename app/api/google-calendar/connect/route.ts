@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
 
-  if (!clientId) {
+  if (!clientId || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_TOKEN_ENCRYPTION_KEY) {
     return NextResponse.json(
       { error: "Google Calendar OAuth is not configured" },
       { status: 503 },
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   url.searchParams.set("response_type", "code");
   url.searchParams.set(
     "scope",
-    "openid email https://www.googleapis.com/auth/calendar.freebusy",
+    "https://www.googleapis.com/auth/calendar.freebusy",
   );
   url.searchParams.set("access_type", "offline");
   url.searchParams.set("prompt", "consent");

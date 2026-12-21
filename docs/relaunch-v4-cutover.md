@@ -1,6 +1,6 @@
 # Relaunch V4 release control — HOLD
 
-Candidate branch only; no production mutation, PR merge, promotion, external publication or maintenance change. Production baseline observed 0c21f6049b78a9e94e9c99c6ab072bd7530ea160 (deployment ready), not a rollback authorization. Unified QA branch integrates main b4e52c8db6030c4f0880729738bcd32ba36d2f5c. Reconfirm current main and deployment before cutover.
+Candidate branch only; no production mutation, PR merge, promotion, external publication or maintenance change. Production baseline observed 0c21f6049b78a9e94e9c99c6ab072bd7530ea160 (deployment ready), not a rollback authorization. Unified QA branch integrates main b6558c2dfc00581fcbd9db974acc4235ef2cd2bb. Reconfirm current main and deployment before cutover.
 
 ## Staging proof
 - 64 public-projection candidate inserts and six old exact unowned duplicate aliases hidden; 15 existing drafts untouched, newer alias untouched. Ledger: relaunch-v4-staging-catalogue.json. Source revisions captured; no user/account/payment/merchant ownership copied. The archived/visibility restoration is rehearsed in a rolled-back staging subtransaction. SQL is documented in relaunch-v4-staging-rollback.sql; never apply it to production or automatically run it.
@@ -8,6 +8,8 @@ Candidate branch only; no production mutation, PR merge, promotion, external pub
 - Staging series-table parity repaired on 2026-12-21 HKT: 20 public memberships across seven existing Production series groups, RLS and grants checked. Anonymous access is limited to visible records; fallback remains only for failed reads. Technical group counts are not qualified release counts. Vercel protected staging direct HTTP 403; no weakening access controls.
 
 - Winter batch: 24 newly integrated candidate rows, 2 held; exact revisions and recurrence recorded in the catalogue manifest. Stage-only revision guarded archive rollback rehearsed successfully; see relaunch-v4-winter-rollback.sql and relaunch-v4-stage-series-parity.sql. Release gate remains HOLD.
+
+- 21 December follow-up: five additional Stage-only visible candidates and nine corrected hidden museum drafts; 92 raw eligible / 81 grouped prior to new browser run. Both rollback batches rehearsed. See relaunch-v4-followup-20261221.md and relaunch-v4-followup-rollback-20261221.sql. New current-head all-card browser assertions are required; prior green CI is not proof of latest head.
 
 ## Cutover checklist (requires Founder approval, execute only after all gates)
 1. Freeze and re-read current head, Main, Vercel production and stage revisions. Confirm no pending unreviewed merges. Candidate 100 unique currently-active group cards with source/rights, successful HTTP/decode, all forms and browser checks, zero Critical/High defects. Confirm OAuth, actual verification email delivery with authorized QA inbox, test-mode payments only if configured, RLS and no sensitive test data leaks. No unverified record included.
