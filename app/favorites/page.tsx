@@ -7,6 +7,7 @@ import { localizedText, type AppLocale } from "@/lib/i18n/config";
 import { getExtraPublicMessages } from "@/lib/i18n/public-extra-messages";
 import { publicSupabase as supabase } from "@/lib/supabase/public-client";
 import PublicEventCard from "@/components/events/PublicEventCard";
+import EventQuickActions from "@/components/events/EventQuickActions";
 import ResilientEventImage from "@/components/resilient-event-image";
 import { verifyCoverImage } from "@/components/events/PublicCoverGate";
 import type { Event } from "@/lib/types";
@@ -34,6 +35,8 @@ type FavoriteEvent = {
   start_time?: string | null;
   end_time?: string | null;
   district?: string | null;
+  venue_name?: string | null;
+  address?: string | null;
   mtr_station?: string | null;
   cover_image_url?: string | null;
   price_type?: "free" | "paid" | "mixed" | null;
@@ -160,6 +163,8 @@ function toPublicEvent(event: FavoriteEvent, locale: AppLocale): Event {
     recurrenceExcludeDates: event.recurrence_exclude_dates || undefined,
     time: timeText(event, locale),
     district: event.district || (locale === "en" ? "Hong Kong" : "香港"),
+    venue: event.venue_name || undefined,
+    address: event.address || undefined,
     mtrStation:
       event.mtr_station ||
       (locale === "en" ? "MTR TBC" : locale === "zh-Hans" ? "港铁站待定" : "港鐵站待定"),
@@ -262,7 +267,7 @@ export default function FavoritesPage() {
       for (let offset = 0; offset < ids.length; offset += 100) {
         const { data, error } = await supabase
           .from("public_events_i18n")
-          .select("id,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,organizer_name,merchant_name,start_date,end_date,recurrence_type,recurrence_weekdays,recurrence_include_dates,recurrence_exclude_dates,start_time,end_time,district,mtr_station,cover_image_url,price_type,price_display_mode,price_label,min_price,max_price,age_min,age_max,age_groups,tags,activity_category,category,is_free,is_sen_friendly,is_indoor,registration_url,booking_url,official_url,source_url")
+          .select("id,title_tc,title_sc,title_en,short_description_tc,short_description_sc,short_description_en,organizer_name,merchant_name,start_date,end_date,recurrence_type,recurrence_weekdays,recurrence_include_dates,recurrence_exclude_dates,start_time,end_time,district,venue_name,address,mtr_station,cover_image_url,price_type,price_display_mode,price_label,min_price,max_price,age_min,age_max,age_groups,tags,activity_category,category,is_free,is_sen_friendly,is_indoor,registration_url,booking_url,official_url,source_url")
           .in("id", ids.slice(offset, offset + 100));
         if (ignore) return;
         if (error) {
@@ -420,7 +425,7 @@ export default function FavoritesPage() {
                 {displayed.map((event) => {
                   const publicEvent = toPublicEvent(event, locale);
                   return (
-                    <article key={event.id} className="flex items-center gap-3 border-b border-slate-100 p-3 last:border-0 sm:gap-4 sm:p-4">
+                    <article key={event.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-b border-slate-100 p-3 last:border-0 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,220px)] sm:gap-4 sm:p-4">
                       <Link href={"/events/" + event.id} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-purple-50 sm:h-24 sm:w-28">
                         {event.cover_image_url ? <ResilientEventImage src={event.cover_image_url} alt="" loading="lazy" compactFallback className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-center text-xs font-bold text-purple-500">{t("親子活動", "亲子活动", "Family fun")}</div>}
                       </Link>
@@ -432,9 +437,9 @@ export default function FavoritesPage() {
                         <p className="mt-1 line-clamp-1 text-xs text-slate-500">{event.district || t("地區待定", "地区待定", "District TBC")} · {publicEvent.category} · {priceText(event, locale)}</p>
                         {tab === "expired" ? <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{t("已過期活動", "已过期活动", "Past event")}</span> : null}
                       </div>
-                      <div className="flex shrink-0 flex-col items-end gap-2">
-                        <Link href={"/events/" + event.id} className="rounded-lg bg-[var(--hkff-primary)] px-3 py-2 text-xs font-bold text-white">{t("詳情", "详情", "Details")}</Link>
-                        <button type="button" onClick={() => removeFavorite(event.id)} aria-label={t("取消收藏", "取消收藏", "Remove saved event")} className="rounded-lg border border-rose-100 px-2 py-1.5 text-xs font-bold text-rose-700">{t("移除", "移除", "Remove")}</button>
+                      <div className="col-span-2 min-w-0 space-y-2 sm:col-span-1">
+                        <EventQuickActions event={publicEvent} locale={locale} />
+                        <Link href={"/events/" + event.id} className="block rounded-lg bg-[var(--hkff-primary)] px-3 py-2 text-center text-xs font-bold text-white">{t("詳情", "详情", "Details")}</Link>
                       </div>
                     </article>
                   );
