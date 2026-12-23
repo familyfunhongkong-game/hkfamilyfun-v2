@@ -15,11 +15,20 @@ import {
   type PublicPromotionBanner,
 } from "@/lib/content/public";
 
-export const metadata: Metadata = {
-  title: "香港親子活動、週末好去處及免費活動",
-  description: "香港親子活動一站搜尋：今日活動、週末好去處、免費兒童工作坊、SEN 友善活動，按日期、地區、年齡及收費搵活動。",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  const title = locale === "en"
+    ? "Hong Kong Family Activities, Weekend Outings & Free Events"
+    : locale === "zh-Hans"
+      ? "香港亲子活动｜周末好去处、每月精选及免费活动"
+      : "香港親子活動｜週末好去處、每月精選及免費活動";
+  const description = locale === "en"
+    ? "Discover Hong Kong family outings, free kids’ activities, workshops and SEN-friendly events. Search by date, district, age and price."
+    : locale === "zh-Hans"
+      ? "搜寻香港亲子活动、今日及周末好去处、免费儿童工作坊和SEN友善活动，按日期、地区、年龄及收费筛选。"
+      : "一站搜尋香港親子活動、今日及週末好去處、免費兒童工作坊及SEN友善活動，按日期、地區、年齡及收費搵活動。";
+  return { title, description, alternates: { canonical: "/" } };
+}
 
 export const dynamic = "force-dynamic";
 
