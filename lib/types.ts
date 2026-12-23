@@ -32,6 +32,7 @@ export interface Event {
   coverImageOffsetY?: number;
   coverImageZoom?: number;
   officialLink?: string;
+  officialWebsite?: string;
   featured?: boolean;
   updatedAt?: string;
   publishedAt?: string;
