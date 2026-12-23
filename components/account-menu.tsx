@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
 
-export default function AccountMenu({ locale }: { locale: "en" | "zh-Hans" | "zh-Hant" }) {
+export default function AccountMenu({ locale, memberOnly = false }: { locale: "en" | "zh-Hans" | "zh-Hant"; memberOnly?: boolean }) {
+  const t = (tc: string, sc: string, en: string) => locale === "en" ? en : locale === "zh-Hans" ? sc : tc;
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     if (!supabase) return;
@@ -14,7 +17,20 @@ export default function AccountMenu({ locale }: { locale: "en" | "zh-Hans" | "zh
     return () => subscription.unsubscribe();
   }, []);
 
+  async function logout() {
+    if (!supabase || busy) return;
+    setBusy(true); setNotice("");
+    try {
+      const disconnected = await fetch("/api/google-calendar/disconnect", { method: "POST", signal: AbortSignal.timeout(5000) }).then(r => r.ok).catch(() => false);
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      setSignedIn(false);
+      if (!disconnected) setNotice(t("已登出；未能確認 Google 日曆已斷開。","已退出；未能确认 Google 日历已断开。","Signed out; calendar disconnection could not be confirmed."));
+    } catch { setNotice(t("未能登出，請再試。","未能退出，请重试。","Could not sign out. Try again.")); }
+    finally { setBusy(false); }
+  }
   return (
+    <div className="relative flex shrink-0 items-center gap-1.5">
     <details className="group relative" onClick={event => {
       if (event.target instanceof Element && event.target.closest("a")) event.currentTarget.open = false;
     }}>
@@ -28,6 +44,7 @@ export default function AccountMenu({ locale }: { locale: "en" | "zh-Hans" | "zh
             ? (locale === "en" ? "Member account" : locale === "zh-Hans" ? "会员账户" : "會員帳戶")
             : (locale === "en" ? "Member sign in" : locale === "zh-Hans" ? "会员登录" : "會員登入")}
         </Link>
+        {!memberOnly && <>
         <Link href="/merchant/account?mode=login" className="block rounded-xl px-3 py-3 text-sm font-semibold text-slate-800 hover:bg-purple-50 hover:text-purple-700">
           {locale === "en" ? "Merchant sign in" : locale === "zh-Hans" ? "商户登录" : "商戶登入"}
         </Link>
@@ -38,7 +55,11 @@ export default function AccountMenu({ locale }: { locale: "en" | "zh-Hans" | "zh
         <Link href="/admin/login" className="block rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700">
           {locale === "en" ? "Admin sign in" : locale === "zh-Hans" ? "管理员登录" : "管理員登入"}
         </Link>
+        </>}
       </div>
     </details>
+    {signedIn && <button type="button" data-testid="header-logout" onClick={() => void logout()} disabled={busy} className="min-h-10 rounded-full border border-violet-200 bg-violet-50 px-2 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-50 sm:px-3">{busy ? "…" : t("登出","退出","Sign out")}</button>}
+    {notice && <p role="status" className="absolute right-0 top-full z-[90] mt-2 w-56 rounded-xl border bg-white p-3 text-xs text-slate-800 shadow-lg">{notice}</p>}
+    </div>
   );
 }
