@@ -232,7 +232,7 @@ function mapDatabaseEvent(event: DatabaseEvent, locale: AppLocale): Event {
     coverImageOffsetX: Math.max(-50, Math.min(50, Number(event.cover_image_offset_x ?? 0) || 0)),
     coverImageOffsetY: Math.max(-50, Math.min(50, Number(event.cover_image_offset_y ?? 0) || 0)),
     coverImageZoom: Math.max(1, Math.min(2.5, Number(event.cover_image_zoom ?? 1) || 1)),
-    officialWebsite: event.official_url || event.source_url || undefined,
+    officialWebsite: event.official_url || undefined,
     officialLink:
       event.registration_url ||
       event.booking_url ||
