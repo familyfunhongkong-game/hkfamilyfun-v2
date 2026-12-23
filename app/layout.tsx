@@ -83,7 +83,7 @@ const parentLinks = [
   { href: "/favorites", key: "navFavorites", icon: "💖", hoverClass: "hover:bg-rose-50 hover:text-rose-700" },
 ] as const;
 
-function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServerLocale>>; m: ReturnType<typeof getMessages> }) {
+function SiteHeader({ locale, m, memberQa }: { locale: Awaited<ReturnType<typeof getServerLocale>>; m: ReturnType<typeof getMessages>; memberQa: boolean }) {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2.5 sm:px-6 lg:px-7 lg:py-4">
@@ -137,8 +137,8 @@ function SiteHeader({ locale, m }: { locale: Awaited<ReturnType<typeof getServer
           >
             {m.merchantRegister}
           </Link>
-          <AccountMenu locale={locale} />
           </>}
+          {(!publicFirstRelease || memberQa) && <AccountMenu locale={locale} memberOnly={publicFirstRelease} />}
           <LanguageSwitcher locale={locale} label={m.language} />
         </div>
       </div>
@@ -348,6 +348,8 @@ export default async function RootLayout({
 }>) {
   const locale = await getServerLocale();
   const m = getMessages(locale);
+  const hostname = ((await headers()).get("host") || "").toLowerCase().split(":")[0];
+  const memberQa = process.env.HKFF_MEMBER_QA === "true" && ["staging.hkfamilyfun.com", "localhost", "127.0.0.1"].includes(hostname);
 
   return (
     <html lang={localeHtmlLang(locale)}>
@@ -358,7 +360,7 @@ export default async function RootLayout({
         >
           {m.skipToContent}
         </a>
-        <SiteHeader locale={locale} m={m} />
+        <SiteHeader locale={locale} m={m} memberQa={memberQa} />
         <div
           id="main-content"
           tabIndex={-1}
