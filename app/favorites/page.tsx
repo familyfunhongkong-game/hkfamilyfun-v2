@@ -185,6 +185,7 @@ function toPublicEvent(event: FavoriteEvent, locale: AppLocale): Event {
     image:
       event.cover_image_url ||
       "https://placehold.co/1200x675/f5f3ff/7c3aed?text=HK+Family+Fun",
+    officialWebsite: event.official_url || event.source_url || undefined,
     officialLink:
       event.registration_url ||
       event.booking_url ||
