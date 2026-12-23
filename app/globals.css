@@ -52,6 +52,12 @@
 }
 
 @layer utilities {
+  .hkff-display {
+    font-family: "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK HK", "Aptos Display", "Segoe UI", sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  html[lang="en"] .hkff-display { font-family: "Aptos Display", "Trebuchet MS", "Segoe UI", sans-serif; }
   .card-shadow {
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   }
