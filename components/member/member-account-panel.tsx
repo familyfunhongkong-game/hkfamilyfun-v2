@@ -7,8 +7,8 @@ import MemberDashboard from "./member-dashboard";
 import { socialSignInAvailability } from "@/lib/merchant-google-provider";
 type Provider = "google" | "facebook";
 type Mode = "login" | "register" | "forgot" | "reset" | "resend";
-const field = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base";
-const button = "rounded-xl bg-purple-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50";
+const field = "mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-base outline-none focus:border-purple-600 focus:ring-4 focus:ring-purple-100";
+const button = "inline-flex min-h-12 items-center justify-center rounded-2xl bg-purple-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-purple-800 focus-visible:outline focus-visible:outline-purple-600 disabled:opacity-50";
 export default function MemberAccountPanel() {
  const [providers,setProviders]=useState<Provider[]>([]);
  const [socialConsent,setSocialConsent]=useState(false);
@@ -113,14 +113,19 @@ export default function MemberAccountPanel() {
   }
   finally{setBusy(false);}
  }
- return <main className="min-h-screen bg-slate-50 px-4 py-10"><section className="mx-auto max-w-xl space-y-5 rounded-3xl border bg-white p-6 shadow-sm">
- <Link href="/events" className="text-sm font-bold text-purple-700">← 搜尋活動</Link>
- <h1 className="text-2xl font-black">HK Family Fun 會員帳戶</h1>
+ return <main className="min-h-screen bg-[#faf8f5] px-4 py-8 sm:px-6 sm:py-12"><section className={"mx-auto space-y-6 "+(user&&mode!=="reset"?"max-w-6xl":"max-w-lg rounded-[2rem] border border-slate-200 bg-white p-6 shadow-lg sm:p-9")}>
+ <Link href="/events" className="inline-flex min-h-11 items-center text-sm font-bold text-purple-700 hover:underline">← 探索親子活動</Link>
+ <header className={user&&mode!=="reset"?"rounded-[2rem] bg-[#26163e] p-6 text-white sm:p-9":"space-y-3 border-b border-slate-100 pb-6"}>
+ <p className={"text-sm font-bold tracking-wide "+(user&&mode!=="reset"?"text-purple-200":"text-purple-700")}>HK Family Fun</p>
+ <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{user&&mode!=="reset"?"我的會員中心":mode==="register"?"開始你的親子探索":mode==="forgot"?"忘記密碼":mode==="resend"?"重發確認電郵":mode==="reset"?"設定新密碼":"歡迎回來！"}</h1>
+ <p className={"mt-2 text-sm leading-relaxed "+(user&&mode!=="reset"?"text-purple-100":"text-slate-600")}>{user&&mode!=="reset"?"收藏心儀活動、安排家庭時光，管理你的會員資料。":mode==="register"?"建立免費帳戶，收藏喜愛的活動及規劃家庭行程。":mode==="forgot"||mode==="resend"?"使用註冊時的完整電郵，我們會按帳戶狀態發送安全指示。":mode==="reset"?"設定新的密碼，保障你的會員帳戶。":"登入帳戶，繼續探索香港親子好去處。"}</p>
+ </header>
  {error&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-rose-800">{error}</p>}
  {notice&&<p role="status" className="rounded-xl bg-green-50 p-3 text-green-800">{notice}</p>}
  {loading?<p>正在驗證登入狀態…</p>:user&&mode!=="reset"?<div data-testid="member-dashboard" className="space-y-4">
- <p className="break-all text-sm">已登入：{user.email}</p>
- <button className={button} type="button" data-testid="member-logout" disabled={busy} onClick={async()=>{
+ <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+ <div className="flex min-w-0 items-center gap-4"><span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-purple-100 text-xl font-black text-purple-800">{(user.email||"M").slice(0,1).toUpperCase()}</span><div className="min-w-0"><p className="font-bold text-slate-900">會員帳戶</p><p className="break-all text-sm text-slate-600">{user.email}</p><p className="mt-1 text-xs font-semibold text-emerald-700">已登入</p></div></div>
+ <button className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:border-purple-600 hover:text-purple-700 focus-visible:outline focus-visible:outline-purple-600 disabled:opacity-50" type="button" data-testid="member-logout" disabled={busy} onClick={async()=>{
   if(!supabase)return;
   setBusy(true);
   try{
@@ -130,25 +135,25 @@ export default function MemberAccountPanel() {
    setUser(null);setMode("login");setEmail("");clearPasswords();setNotice("");setError(disconnected?"":"已登出會員。未能確認 Google 日曆已斷開，請清除本網站資料後才將裝置交給其他人。");
   }catch{setError("登出未成功，請重試。");}finally{setBusy(false);}
  }}>登出此裝置</button>
- <nav aria-label="會員功能" className="flex flex-wrap gap-3 font-bold text-purple-700">
-   <Link href="/community">家長交流及投稿</Link><Link href="/calendar">活動月曆</Link>
-   <Link href="/planner">行程規劃及 Google 日曆</Link>
-   <Link href="/privacy">私隱政策</Link><Link href="/data-deletion">申請刪除帳戶或資料</Link>
+ </div>
+ <nav aria-label="會員功能" className="grid gap-3 sm:grid-cols-3">
+ {([{href:"/community",title:"家長交流及投稿",description:"分享親子活動與心得",tone:"bg-rose-50 border-rose-200"},{href:"/calendar",title:"活動月曆",description:"找出適合家庭的日子",tone:"bg-amber-50 border-amber-200"},{href:"/planner",title:"行程規劃及 Google 日曆",description:"安排下一次家庭出遊",tone:"bg-purple-50 border-purple-200"}]).map(item=><Link key={item.href} href={item.href} className={"flex min-h-28 flex-col justify-between rounded-2xl border p-4 transition hover:shadow-md focus-visible:outline focus-visible:outline-purple-600 "+item.tone}><span className="font-bold text-slate-900">{item.title}</span><span className="flex items-end justify-between gap-2 text-sm text-slate-600">{item.description}<span aria-hidden="true" className="text-lg text-purple-700">↗</span></span></Link>)}
  </nav>
  <MemberDashboard key={user.id} userId={user.id}/>
- </div>:<><div className="flex flex-wrap gap-3">{(["login","register","forgot","resend"] as const).map(m=><button key={m} disabled={busy} aria-pressed={mode===m} type="button" className={"rounded-full border px-3 py-2 text-sm "+(mode===m?"bg-purple-100 font-bold":"")} onClick={()=>{clearPasswords();setMode(m);setError("");setNotice("");}}>{m==="login"?"登入":m==="register"?"註冊":m==="resend"?"重發確認電郵":"忘記密碼"}</button>)}</div>
- {mode==="reset"&&!user?<p role="alert">重設連結已過期或未能驗證，請選擇「忘記密碼」重新申請。</p>:<form onSubmit={submit} className="space-y-4">{mode==="register"&&<label className="block text-sm">稱呼<input className={field} maxLength={60} value={name} required onChange={e=>setName(e.target.value)} /></label>}
- {mode!=="reset"&&<label className="block text-sm">電郵<input type="email" name="email" autoCapitalize="none" required className={field} value={email} autoComplete="username" onChange={e=>setEmail(e.target.value)}/></label>}
+ <nav aria-label="帳戶及私隱" className="flex flex-wrap gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm font-semibold"><Link className="text-purple-700 hover:underline" href="/privacy">私隱政策</Link><Link className="text-slate-700 hover:underline" href="/data-deletion">申請刪除帳戶或資料</Link></nav>
+ </div>:<><div aria-label="帳戶操作" className="grid grid-cols-2 gap-2 rounded-2xl bg-slate-50 p-2 sm:grid-cols-4">{(["login","register","forgot","resend"] as const).map(m=><button key={m} disabled={busy} aria-pressed={mode===m} type="button" className={"min-h-11 rounded-xl px-2 py-2 text-xs font-semibold transition focus-visible:outline focus-visible:outline-purple-600 "+(mode===m?"bg-white font-bold text-purple-800 shadow-sm ring-1 ring-purple-200":"text-slate-600 hover:bg-white")} onClick={()=>{clearPasswords();setMode(m);setError("");setNotice("");}}>{m==="login"?"登入":m==="register"?"註冊":m==="resend"?"重發確認電郵":"忘記密碼"}</button>)}</div>
+ {mode==="reset"&&!user?<p role="alert">重設連結已過期或未能驗證，請選擇「忘記密碼」重新申請。</p>:<form onSubmit={submit} className="space-y-5">{mode==="register"&&<label className="block text-sm font-semibold text-slate-800">稱呼<input className={field} maxLength={60} value={name} required onChange={e=>setName(e.target.value)} /></label>}
+ {mode!=="reset"&&<label className="block text-sm font-semibold text-slate-800">電郵<input type="email" name="email" autoCapitalize="none" required className={field} value={email} autoComplete="username" onChange={e=>setEmail(e.target.value)}/></label>}
  {(mode==="forgot"||mode==="resend")&&<p className="text-sm">請輸入註冊時的完整電郵，包括「+」及其後的字元。{mode==="resend"?" 已驗證的帳戶請直接登入或重設密碼。":""}</p>}
  {mode==="reset"&&<label className="block break-all text-sm">重設帳戶<input readOnly className={field} autoComplete="username" name="email" value={user?.email??""}/></label>}
  {mode!=="forgot"&&mode!=="resend"&&<>
- <label className="block text-sm">{mode==="reset"?"新密碼（最少 8 個字元）":"密碼"}<input name="password" type={visible?"text":"password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} required minLength={mode==="login"?1:8} className={field} value={password} autoComplete={mode==="login"?"current-password":"new-password"} onChange={e=>setPassword(e.target.value)}/></label>
- {mode==="reset"&&<label className="block text-sm">確認新密碼<input type={visible?"text":"password"} name="confirmPassword" required minLength={8} autoComplete="new-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}
+ <label className="block text-sm font-semibold text-slate-800">{mode==="reset"?"新密碼（最少 8 個字元）":"密碼"}<input name="password" type={visible?"text":"password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} required minLength={mode==="login"?1:8} className={field} value={password} autoComplete={mode==="login"?"current-password":"new-password"} onChange={e=>setPassword(e.target.value)}/></label>
+ {mode==="reset"&&<label className="block text-sm font-semibold text-slate-800">確認新密碼<input type={visible?"text":"password"} name="confirmPassword" required minLength={8} autoComplete="new-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}
  <button type="button" className="min-h-11 text-sm font-bold text-purple-700" disabled={busy} onClick={()=>setVisible(v=>!v)}>{visible?"隱藏密碼":"顯示密碼"}</button>
  {password!==password.trim()&&<p role="status" className="text-sm text-amber-900">密碼開頭或結尾有空格，請確認是否需要保留。</p>}
  </>}
  {mode==="register"&&<label className="flex gap-2 text-sm"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意<Link href="/terms" className="text-purple-700">使用條款</Link>及<Link href="/privacy" className="text-purple-700">私隱政策</Link></span></label>}
- <button type="submit" disabled={busy} className={button}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="resend"?"重發確認電郵":mode==="reset"?"更新密碼":"會員登入"}</button></form>}
+ <button type="submit" disabled={busy} className={button+" w-full"}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="resend"?"重發確認電郵":mode==="reset"?"更新密碼":"會員登入"}</button></form>}
  {mode==="login"&&providers.length>0&&<section className="space-y-3 border-t pt-4">
   <h2 className="font-bold">使用其他帳戶登入</h2>
   <label className="flex gap-2 text-sm"><input data-testid="member-social-consent" type="checkbox" checked={socialConsent} onChange={e=>setSocialConsent(e.target.checked)}/><span>首次登入會建立帳戶。我同意<Link href="/terms" className="underline">使用條款</Link>及<Link href="/privacy" className="underline">私隱政策</Link>。</span></label>
