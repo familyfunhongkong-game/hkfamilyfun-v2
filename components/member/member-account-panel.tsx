@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase/client";
 import MemberDashboard from "./member-dashboard";
 import { socialSignInAvailability } from "@/lib/merchant-google-provider";
 type Provider = "google" | "facebook";
-type Mode = "login" | "register" | "forgot" | "reset";
+type Mode = "login" | "register" | "forgot" | "reset" | "resend";
 const field = "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base";
 const button = "rounded-xl bg-purple-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50";
 export default function MemberAccountPanel() {
@@ -77,7 +77,13 @@ export default function MemberAccountPanel() {
     if(!consent||!name.trim())throw Error("consent");
     const {error:failure}=await client.auth.signUp({email:email.trim(),password,options:{data:{account_type:"member",display_name:name.trim(),terms_accepted:true,privacy_accepted:true},emailRedirectTo:window.location.origin+"/member/account"}});
     if(failure)throw failure;
-    setNotice("請查看電郵確認帳戶。如已登記，可直接登入。");setMode("login");
+    setEmail(email.trim());
+    setNotice("如屬新註冊且可寄送，請查看收件匣及垃圾郵件完成驗證。若已驗證，請使用原有密碼登入，或選擇忘記密碼。未收到確認電郵，可選擇重發確認電郵。");setMode("login");
+   }else if(mode==="resend"){
+    const {error:failure}=await client.auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:window.location.origin+"/member/account"}});
+    if(failure)throw failure;
+    setEmail(email.trim());
+    setNotice("如帳戶仍待驗證且符合寄送條件，將收到新的確認電郵。請查看垃圾郵件；若已驗證，請直接登入或重設密碼。");
    }else if(mode==="forgot"){
     const {error:failure}=await client.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin+"/member/account?mode=reset"});
     if(failure)throw failure;
@@ -96,12 +102,13 @@ export default function MemberAccountPanel() {
    clearPasswords();
   }catch(err){
    const {code,status,name}=(err??{}) as {code?:string;status?:number;name?:string};
-   if(status===429)setError("嘗試次數過多，請稍後再試。");
+   if(status===429||code==="over_email_send_rate_limit"||code==="over_request_rate_limit")setError("嘗試次數過多，請稍後再試，避免重複發送電郵。");
    else if(name==="AuthRetryableFetchError"||err instanceof TypeError)setError("暫時無法連接帳戶服務，請檢查網絡後重試。");
    else if(mode==="reset"&&code==="same_password")setError("新密碼不能與目前密碼相同，請選用另一組密碼。");
    else if(code==="weak_password")setError("密碼強度不足，請使用更長、更難猜的密碼。");
    else if(mode==="login"&&code==="invalid_credentials")setError("電郵或密碼不正確。請核對完整電郵，清除自動填入的密碼，再手動輸入最新密碼。");
-   else if(mode==="login"&&code==="email_not_confirmed")setError("請先開啟註冊確認電郵完成驗證，再登入。");
+   else if(mode==="login"&&code==="email_not_confirmed")setError("請先開啟註冊確認電郵完成驗證，或選擇「重發確認電郵」。");
+   else if(mode==="resend")setNotice("如帳戶仍待驗證且符合寄送條件，將收到確認電郵。如仍無法收到，請稍後再試或聯絡客服。");
    else setError("操作未能完成，請檢查資料、電郵驗證及密碼後重試。");
   }
   finally{setBusy(false);}
@@ -129,19 +136,19 @@ export default function MemberAccountPanel() {
    <Link href="/privacy">私隱政策</Link><Link href="/data-deletion">申請刪除帳戶或資料</Link>
  </nav>
  <MemberDashboard key={user.id} userId={user.id}/>
- </div>:<><div className="flex flex-wrap gap-3">{(["login","register","forgot"] as const).map(m=><button key={m} disabled={busy} aria-pressed={mode===m} type="button" className={"rounded-full border px-3 py-2 text-sm "+(mode===m?"bg-purple-100 font-bold":"")} onClick={()=>{clearPasswords();setMode(m);setError("");setNotice("");}}>{m==="login"?"登入":m==="register"?"註冊":"忘記密碼"}</button>)}</div>
+ </div>:<><div className="flex flex-wrap gap-3">{(["login","register","forgot","resend"] as const).map(m=><button key={m} disabled={busy} aria-pressed={mode===m} type="button" className={"rounded-full border px-3 py-2 text-sm "+(mode===m?"bg-purple-100 font-bold":"")} onClick={()=>{clearPasswords();setMode(m);setError("");setNotice("");}}>{m==="login"?"登入":m==="register"?"註冊":m==="resend"?"重發確認電郵":"忘記密碼"}</button>)}</div>
  {mode==="reset"&&!user?<p role="alert">重設連結已過期或未能驗證，請選擇「忘記密碼」重新申請。</p>:<form onSubmit={submit} className="space-y-4">{mode==="register"&&<label className="block text-sm">稱呼<input className={field} maxLength={60} value={name} required onChange={e=>setName(e.target.value)} /></label>}
  {mode!=="reset"&&<label className="block text-sm">電郵<input type="email" name="email" autoCapitalize="none" required className={field} value={email} autoComplete="username" onChange={e=>setEmail(e.target.value)}/></label>}
- {mode==="forgot"&&<p className="text-sm">請輸入註冊時的完整電郵，包括「+」及其後的字元。</p>}
+ {(mode==="forgot"||mode==="resend")&&<p className="text-sm">請輸入註冊時的完整電郵，包括「+」及其後的字元。{mode==="resend"?" 已驗證的帳戶請直接登入或重設密碼。":""}</p>}
  {mode==="reset"&&<label className="block break-all text-sm">重設帳戶<input readOnly className={field} autoComplete="username" name="email" value={user?.email??""}/></label>}
- {mode!=="forgot"&&<>
+ {mode!=="forgot"&&mode!=="resend"&&<>
  <label className="block text-sm">{mode==="reset"?"新密碼（最少 8 個字元）":"密碼"}<input name="password" type={visible?"text":"password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} required minLength={mode==="login"?1:8} className={field} value={password} autoComplete={mode==="login"?"current-password":"new-password"} onChange={e=>setPassword(e.target.value)}/></label>
  {mode==="reset"&&<label className="block text-sm">確認新密碼<input type={visible?"text":"password"} name="confirmPassword" required minLength={8} autoComplete="new-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>}
  <button type="button" className="min-h-11 text-sm font-bold text-purple-700" disabled={busy} onClick={()=>setVisible(v=>!v)}>{visible?"隱藏密碼":"顯示密碼"}</button>
  {password!==password.trim()&&<p role="status" className="text-sm text-amber-900">密碼開頭或結尾有空格，請確認是否需要保留。</p>}
  </>}
  {mode==="register"&&<label className="flex gap-2 text-sm"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>同意<Link href="/terms" className="text-purple-700">使用條款</Link>及<Link href="/privacy" className="text-purple-700">私隱政策</Link></span></label>}
- <button type="submit" disabled={busy} className={button}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="reset"?"更新密碼":"會員登入"}</button></form>}
+ <button type="submit" disabled={busy} className={button}>{busy?"處理中…":mode==="register"?"建立會員帳戶":mode==="forgot"?"發送重設指示":mode==="resend"?"重發確認電郵":mode==="reset"?"更新密碼":"會員登入"}</button></form>}
  {mode==="login"&&providers.length>0&&<section className="space-y-3 border-t pt-4">
   <h2 className="font-bold">使用其他帳戶登入</h2>
   <label className="flex gap-2 text-sm"><input data-testid="member-social-consent" type="checkbox" checked={socialConsent} onChange={e=>setSocialConsent(e.target.checked)}/><span>首次登入會建立帳戶。我同意<Link href="/terms" className="underline">使用條款</Link>及<Link href="/privacy" className="underline">私隱政策</Link>。</span></label>
