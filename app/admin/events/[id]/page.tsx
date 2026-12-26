@@ -914,12 +914,16 @@ export default function AdminEventReviewPage() {
         adminNote || "資料未符合發布要求，請商戶補充後再提交。";
     }
 
-    const { data, error } = await client
-      .from("events")
-      .update(payload)
-      .eq("id", event.id)
-      .select("*")
-      .maybeSingle();
+    // Public publication and revision approval must commit together.
+    // Never bypass the verified-revision gate with a direct status update.
+    const { data, error } = nextStatus === "published"
+      ? await client.rpc("hkff_admin_publish_verified_revision", {
+          p_id: event.id,
+          p_expected_revision: event.updated_at ?? null,
+          p_review_note: adminNote || null,
+        }).single()
+      : await client.from("events").update(payload)
+          .eq("id", event.id).select("*").maybeSingle();
 
     if (error) {
       setErrorText(error.message || "更新審批狀態失敗。");
@@ -946,7 +950,7 @@ export default function AdminEventReviewPage() {
       const { data: sessionData } = await client.auth.getSession();
       const accessToken = sessionData.session?.access_token;
 
-      if (accessToken && nextStatus === "published") {
+      if (accessToken && nextStatus === "published" && safeText(event.status).toLowerCase() !== "published") {
         try {
           const socialResponse = await fetch("/api/admin/social-draft", {
             method: "POST",
@@ -1501,14 +1505,14 @@ export default function AdminEventReviewPage() {
                 </button>
               ) : null}
 
-              {safeText(event.status).toLowerCase() === "approved" ? (
+              {["approved", "published"].includes(safeText(event.status).toLowerCase()) ? (
                 <button
                   type="button"
                   onClick={() => updateEventStatus("published")}
                   disabled={saving || blocked}
                   className="rounded-2xl bg-emerald-600 px-5 py-4 text-sm font-black text-white hover:bg-emerald-700 disabled:bg-slate-300"
                 >
-                  {saving ? "處理中..." : "正式發布"}
+                  {saving ? "處理中..." : safeText(event.status).toLowerCase() === "published" ? "審批並重新發布" : "正式發布"}
                 </button>
               ) : null}
 
