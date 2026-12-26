@@ -760,12 +760,16 @@ export default function AdminEventsPage() {
       payload.admin_review_note = payload.rejection_reason;
     }
 
-    const { data, error } = await client
-      .from("events")
-      .update(payload)
-      .eq("id", event.id)
-      .select("*")
-      .maybeSingle();
+    // Public publication and revision approval must commit together.
+    // Never bypass the verified-revision gate with a direct status update.
+    const { data, error } = nextStatus === "published"
+      ? await client.rpc("hkff_admin_publish_verified_revision", {
+          p_id: event.id,
+          p_expected_revision: event.updated_at ?? null,
+          p_review_note: null,
+        }).single()
+      : await client.from("events").update(payload)
+          .eq("id", event.id).select("*").maybeSingle();
 
     if (error) {
       setErrorText(error.message || "更新活動狀態失敗。");
@@ -1255,14 +1259,14 @@ export default function AdminEventsPage() {
                           </button>
                         ) : null}
 
-                        {status === "approved" ? (
+                        {["approved", "published"].includes(status) ? (
                           <button
                             type="button"
                             onClick={() => updateEventStatus(event, "published")}
                             disabled={isSaving || !ready}
                             className="rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-black text-white hover:bg-emerald-700 disabled:bg-slate-300"
                           >
-                            {isSaving ? "處理中..." : "正式發布"}
+                            {isSaving ? "處理中..." : status === "published" ? "審批並重新發布" : "正式發布"}
                           </button>
                         ) : null}
 
